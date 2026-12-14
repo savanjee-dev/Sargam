@@ -44,7 +44,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Metrolist"
+rootProject.name = "Sargam."
 if (useLocalInnerTubeX) {
     includeBuild("../innertubex") {
         dependencySubstitution {
