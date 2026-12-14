@@ -453,14 +453,14 @@ fun LazyListScope.renderHomeShelves(
                             .widthIn(max = ContentMaxWidth)
                             .fillMaxWidth()
                             .padding(horizontal = if (isWide) 24.dp else 16.dp)
-                            .padding(top = 16.dp, bottom = 8.dp),
+                            .padding(top = 18.dp, bottom = 10.dp),
                     ) {
-                        HorizontalDivider()
-                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(Modifier.height(12.dp))
                         Text(
                             title,
-                            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
@@ -533,7 +533,7 @@ fun LazyListScope.renderHomeShelves(
                             placementSpec = itemPlacementSpec ?: MaterialTheme.motionScheme.defaultSpatialSpec(),
                             fadeOutSpec = itemFadeOutSpec ?: MaterialTheme.motionScheme.fastEffectsSpec(),
                         ).fillMaxWidth()
-                        .padding(bottom = if (isWide) 24.dp else 16.dp),
+                        .padding(bottom = if (isWide) 24.dp else 18.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 Box(modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth()) {
