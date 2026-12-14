@@ -6,6 +6,7 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,6 +65,7 @@ fun AboutScreen(
     onNavigateBack: (() -> Unit)? = null,
     onDevtoolsUnlocked: () -> Unit = {},
 ) {
+    var logoTapCount by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(
         modifier = modifier,
         containerColor = if (onNavigateBack == null) Color.Transparent else colorScheme.surface,
@@ -101,7 +107,13 @@ fun AboutScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Surface(
-                        modifier = Modifier.size(104.dp),
+                        modifier = Modifier.size(104.dp).clickable {
+                            logoTapCount += 1
+                            if (logoTapCount >= 3) {
+                                logoTapCount = 0
+                                onDevtoolsUnlocked()
+                            }
+                        },
                         shape = RoundedCornerShape(28.dp),
                         color = colorScheme.primaryContainer,
                     ) {
