@@ -83,7 +83,8 @@ on:
 jobs:
   build:
     name: APK
-    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-8vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2604' }}
+    # Use GitHub-hosted runners so this fork does not depend on upstream Blacksmith capacity.
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Check out repository
