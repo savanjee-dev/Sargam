@@ -76,6 +76,7 @@ fun AboutScreen(
                             )
                         }
                     },
+                    scrollBehavior = null,
                 )
             }
         },
