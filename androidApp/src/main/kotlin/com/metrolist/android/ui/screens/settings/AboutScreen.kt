@@ -12,7 +12,7 @@ import com.metrolist.android.BuildConfig
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
-import com.metrolist.shared.generated.resources.logo
+import com.metrolist.shared.generated.resources.logo_foreground
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
 import org.jetbrains.compose.resources.painterResource
@@ -24,7 +24,7 @@ fun AndroidAboutScreen(
     onDevtoolsUnlocked: () -> Unit = {},
 ) {
     AboutScreen(
-        logo = painterResource(Res.drawable.logo),
+        logo = painterResource(Res.drawable.logo_foreground),
         appName = stringResource(Res.string.app_name),
         version = BuildConfig.VERSION_NAME,
         architecture = "ANDROID",
