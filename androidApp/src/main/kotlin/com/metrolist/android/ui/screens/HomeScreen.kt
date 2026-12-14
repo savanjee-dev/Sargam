@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -371,7 +372,7 @@ fun HomeScreen(
                             painter = painterResource(Res.drawable.logo_foreground),
                             contentDescription = null,
                             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                            modifier = Modifier.padding(2.dp).fillMaxWidth(0.0f),
+                            modifier = Modifier.size(36.dp).padding(2.dp),
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
