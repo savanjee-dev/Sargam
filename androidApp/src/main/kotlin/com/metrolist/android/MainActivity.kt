@@ -121,7 +121,8 @@ import kotlin.time.Duration.Companion.milliseconds
 private fun SurSargamBrandSplash(onFinished: () -> Unit) {
     val logoScale = remember { Animatable(0.76f) }
     val textAlpha = remember { Animatable(0f) }
-    val contentAlpha = remember { Animatable(1f) }
+    val exitScale = remember { Animatable(1f) }
+    val exitProgress = remember { Animatable(0f) }
     val waves = rememberInfiniteTransition(label = "surSargamSplashWaves")
     val waveProgress by waves.animateFloat(
         initialValue = 0f,
@@ -133,9 +134,11 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
     LaunchedEffect(Unit) {
         logoScale.animateTo(1f, animationSpec = tween(560, easing = FastOutSlowInEasing))
         textAlpha.animateTo(1f, animationSpec = tween(300))
-        delay(220)
-        logoScale.animateTo(1.12f, animationSpec = tween(320, easing = FastOutSlowInEasing))
-        contentAlpha.animateTo(0f, animationSpec = tween(320))
+        delay(1970)
+        // Reveal the already-rendered home screen by shrinking the opaque splash
+        // surface inward; this avoids fading the splash background to transparency.
+        exitScale.animateTo(0.90f, animationSpec = tween(450, easing = FastOutSlowInEasing))
+        exitProgress.animateTo(1f, animationSpec = tween(450, easing = FastOutSlowInEasing))
         onFinished()
     }
 
@@ -143,6 +146,12 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
         modifier =
             Modifier
                 .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = exitScale.value
+                    scaleY = exitScale.value
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp * exitProgress.value)
+                    clip = true
+                }
                 .background(
                     Brush.radialGradient(
                         colors =
@@ -164,7 +173,6 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                 Modifier.graphicsLayer {
                     scaleX = logoScale.value
                     scaleY = logoScale.value
-                    alpha = contentAlpha.value
                 },
         ) {
             Box(
