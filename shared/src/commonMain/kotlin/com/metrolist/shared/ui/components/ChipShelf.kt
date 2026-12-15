@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -140,7 +141,7 @@ fun ExpressiveFilterChip(
     label: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    accentIndex: Int = 0,
+    accentIndex: Int? = null,
 ) {
     val palettes =
         listOf(
@@ -148,7 +149,7 @@ fun ExpressiveFilterChip(
             MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer,
             MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer,
         )
-    val palette = palettes[accentIndex.coerceIn(0, palettes.lastIndex)]
+    val palette = accentIndex?.let { palettes[it.coerceIn(0, palettes.lastIndex)] }
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
@@ -156,15 +157,16 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = palette.first.copy(alpha = 0.22f),
+                containerColor = palette?.first?.copy(alpha = 0.22f) ?: MaterialTheme.colorScheme.surfaceContainer,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = palette.first,
-                checkedContentColor = palette.second,
+                checkedContainerColor = palette?.first ?: MaterialTheme.colorScheme.primaryContainer,
+                checkedContentColor = palette?.second ?: MaterialTheme.colorScheme.onPrimaryContainer,
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
             modifier
                 .height(ButtonDefaults.ExtraSmallContainerHeight)
+                .then(if (accentIndex != null) Modifier.shadow(2.dp, ToggleButtonDefaults.shape) else Modifier)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {
