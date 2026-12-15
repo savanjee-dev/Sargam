@@ -1,5 +1,6 @@
 package com.metrolist.android
 
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -13,25 +14,25 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -40,19 +41,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
@@ -65,20 +66,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.compose.currentStateAsState
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.display.applyRefreshRatePreference
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.OnboardingDestination
 import com.metrolist.android.onboarding.OnboardingScreen
-import com.metrolist.android.playback.playbackAudioQuality
 import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.android.playback.playbackAudioQuality
 import com.metrolist.android.playback.prefetchIncomingAudio
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.toAndroidContentHints
@@ -91,30 +92,30 @@ import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.state.applyContentRegion
+import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
-import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
+import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.theme.appearanceDensity
 import com.metrolist.shared.youtube.playback.AndroidTokenProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
-import java.util.UUID
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 private fun SurSargamBrandSplash(onFinished: () -> Unit) {
@@ -142,12 +143,12 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
         modifier =
             Modifier
                 .fillMaxSize()
-            .background(
+                .background(
                 Brush.radialGradient(
                     colors =
                         listOf(
                             Color(0xFF00DFFF).copy(alpha = 0.16f),
-                        Color(0xFFE94DB4).copy(alpha = 0.09f),
+                                                    Color(0xFFE94DB4).copy(alpha = 0.09f),
                             Color(0xFFFFB84D).copy(alpha = 0.06f),
                             Color(0xFF171A1E),
                         ),
@@ -162,7 +163,7 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             modifier =
                 Modifier.graphicsLayer {
                     scaleX = logoScale.value
-                scaleY = logoScale.value
+                    scaleY = logoScale.value
                     alpha = contentAlpha.value
                 },
         ) {
@@ -189,8 +190,8 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                             Brush.radialGradient(
                                 colors =
                                     listOf(
-                                        Color(0xFFFFB84D).copy(alpha = 0.16f),
-                                Color(0xFF00DFFF).copy(alpha = 0.08f),
+                                                                                Color(0xFFFFB84D).copy(alpha = 0.16f),
+                                        Color(0xFF00DFFF).copy(alpha = 0.08f),
                                         Color.Transparent,
                                     ),
                             ),
@@ -215,8 +216,7 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             )
             Text(
                 text = "Every note has a feeling.",
-                style =
-                    androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
+                style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
                 color = Color.White.copy(alpha = 0.82f),
                 modifier = Modifier.graphicsLayer { alpha = textAlpha.value },
             )
