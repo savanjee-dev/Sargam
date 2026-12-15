@@ -94,6 +94,8 @@ import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.library_albums_liked_empty
 import com.metrolist.shared.generated.resources.library_load_failed
 import com.metrolist.shared.generated.resources.liked
+import com.metrolist.shared.generated.resources.library
+import com.metrolist.shared.generated.resources.sargam_library_subtitle
 import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
@@ -130,6 +132,7 @@ import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.ChipShelf
+import com.metrolist.shared.ui.components.SargamPageHeader
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
@@ -798,6 +801,11 @@ private fun LibraryHeader(
         }
     val visibleFilter = selectedFilter.takeIf { it in filterOptions }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SargamPageHeader(
+            title = stringResource(Res.string.library),
+            subtitle = stringResource(Res.string.sargam_library_subtitle),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
         ChipShelf(
             options = filterOptions,
             selectedOption = visibleFilter,
