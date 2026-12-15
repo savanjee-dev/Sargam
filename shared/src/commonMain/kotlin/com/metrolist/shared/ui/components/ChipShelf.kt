@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.chip_content_description
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.absoluteValue
 
 private val ChipShelfHeight = 48.dp
 
@@ -140,6 +141,13 @@ fun ExpressiveFilterChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val palettes =
+        listOf(
+            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer,
+            MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer,
+            MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+    val palette = palettes[text.hashCode().absoluteValue % palettes.size]
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
@@ -147,10 +155,10 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = palette.first.copy(alpha = 0.22f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                checkedContainerColor = palette.first,
+                checkedContentColor = palette.second,
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
