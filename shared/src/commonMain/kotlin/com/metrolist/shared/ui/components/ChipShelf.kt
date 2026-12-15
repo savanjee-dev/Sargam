@@ -34,7 +34,6 @@ import com.metrolist.shared.generated.resources.chip_content_description
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.absoluteValue
 
 private val ChipShelfHeight = 48.dp
 
@@ -147,7 +146,7 @@ fun ExpressiveFilterChip(
             MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer,
             MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer,
         )
-    val palette = palettes[text.hashCode().absoluteValue % palettes.size]
+    val palette = palettes[text.hashCode().ushr(1) % palettes.size]
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
