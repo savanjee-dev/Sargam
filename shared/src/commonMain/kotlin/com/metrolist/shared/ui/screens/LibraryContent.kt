@@ -1063,6 +1063,8 @@ private fun AutoPlaylistItem(
                 thumbnail = Settings.shared.collectionCovers[playlist.type],
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                artworkShape = RoundedCornerShape(18.dp),
+                artworkShape = RoundedCornerShape(18.dp),
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
         }
@@ -1179,6 +1181,7 @@ private fun LibraryItem(
                 artworkModifier = artworkModifier,
                 artworkOverlay = artworkOverlay,
                 artworkAspectRatio = item.thumbnailAspectRatio,
+                artworkShape = if (artistId == null) RoundedCornerShape(18.dp) else null,
                 isCurrent = isCurrent,
                 isPlaying = isPlaying,
             )
@@ -1207,6 +1210,7 @@ private fun LibraryItem(
                     artworkModifier = artworkModifier,
                     artworkOverlay = artworkOverlay,
                     artworkAspectRatio = item.thumbnailAspectRatio,
+                    artworkShape = if (artistId == null) RoundedCornerShape(18.dp) else null,
                     isCurrent = isCurrent,
                     isPlaying = isPlaying,
                 )
