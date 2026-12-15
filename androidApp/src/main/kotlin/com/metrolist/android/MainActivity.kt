@@ -46,6 +46,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -63,6 +64,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -200,13 +202,13 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             }
             Text(
                 text = "SurSargam.",
-                style = MaterialTheme.typography.headlineMedium,
+                style = androidx.compose.ui.text.TextStyle(fontSize = 28.sp, fontWeight = FontWeight.SemiBold),
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = "Every note has a feeling.",
-                style = MaterialTheme.typography.bodyMedium,
+                style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
                 color = Color.White.copy(alpha = 0.82f),
                 modifier = Modifier.graphicsLayer { alpha = textAlpha.value },
             )
