@@ -1,6 +1,8 @@
 name: Build Android
 
 on:
+  push:
+    branches: [ui/sargam-vibrant-home]
   workflow_dispatch:
     inputs:
       variant:
@@ -22,7 +24,7 @@ jobs:
       contents: read
     with:
       variant: ${{ inputs.variant || 'debug' }}
-      upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
+      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/ui/sargam-vibrant-home' }}
       require-signing: ${{ inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
