@@ -128,7 +128,15 @@ fun AboutScreen(
                     }
                     Spacer(Modifier.height(18.dp))
                     Text(
-                        text = buildAnnotatedString {\n                            val name = appName.ifBlank { "SurSargam" }\n                            withStyle(SpanStyle(color = colorScheme.primary, fontWeight = FontWeight.Bold)) { append(name.take(3)) }\n                            withStyle(SpanStyle(color = colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)) { append(name.drop(3)) }\n                        },
+                        text = buildAnnotatedString {
+                            val name = appName.ifBlank { "SurSargam" }
+                            withStyle(SpanStyle(color = colorScheme.primary, fontWeight = FontWeight.Bold)) {
+                                append(name.take(3))
+                            }
+                            withStyle(SpanStyle(color = colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)) {
+                                append(name.drop(3))
+                            }
+                        },
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         color = colorScheme.onSurface,
