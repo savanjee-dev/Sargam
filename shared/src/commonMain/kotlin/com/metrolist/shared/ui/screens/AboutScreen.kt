@@ -1,4 +1,4 @@
-/**
+/** 
  * Derived application component.
  * Licensed under GPL-3.0; retain upstream notices in the repository.
  */
@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -116,13 +115,12 @@ fun AboutScreen(
                             }
                         },
                         shape = RoundedCornerShape(28.dp),
-                        color = colorScheme.primaryContainer,
+                        color = Color(0xFF171A1E),
                     ) {
                         Image(
                             painter = logo,
                             contentDescription = "Sargam. app icon",
-                            colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer),
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier.padding(10.dp),
                         )
                     }
                     Spacer(Modifier.height(18.dp))
