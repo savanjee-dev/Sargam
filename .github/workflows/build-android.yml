@@ -25,6 +25,7 @@ jobs:
     with:
       variant: ${{ inputs.variant || (github.ref == 'refs/heads/fix/sursargam-brand-integration' && 'foss' || 'debug') }}
       artifact-name: sursargam-android-apk
+      upload-source-artifact: true
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/ui/sargam-vibrant-home' || github.ref == 'refs/heads/fix/sursargam-brand-integration' }}
       require-signing: ${{ inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
