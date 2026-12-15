@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -215,7 +216,7 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             )
             Text(
                 text = "Every note has a feeling.",
-                style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
+                style = TextStyle(fontSize = 14.sp),
                 color = Color.White.copy(alpha = 0.82f),
                 modifier = Modifier.graphicsLayer { alpha = textAlpha.value },
             )
