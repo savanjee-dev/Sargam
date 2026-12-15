@@ -13,6 +13,25 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -95,6 +114,105 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
+
+
+@Composable
+private fun SurSargamBrandSplash(onFinished: () -> Unit) {
+    val logoScale = remember { Animatable(0.76f) }
+    val textAlpha = remember { Animatable(0f) }
+    val contentAlpha = remember { Animatable(1f) }
+    val waves = rememberInfiniteTransition(label = "surSargamSplashWaves")
+    val waveProgress by waves.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(animation = tween(2400, easing = LinearOutSlowInEasing)),
+        label = "surSargamWaveProgress",
+    )
+
+    LaunchedEffect(Unit) {
+        logoScale.animateTo(1f, animationSpec = tween(560, easing = FastOutSlowInEasing))
+        textAlpha.animateTo(1f, animationSpec = tween(300))
+        delay(220)
+        logoScale.animateTo(1.12f, animationSpec = tween(320, easing = FastOutSlowInEasing))
+        contentAlpha.animateTo(0f, animationSpec = tween(320))
+        onFinished()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF00DFFF).copy(alpha = 0.16f),
+                        Color(0xFFE94DB4).copy(alpha = 0.09f),
+                        Color(0xFFFFB84D).copy(alpha = 0.06f),
+                        Color(0xFF171A1E),
+                    ),
+                    radius = 900f,
+                ),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.graphicsLayer {
+                scaleX = logoScale.value
+                scaleY = logoScale.value
+                alpha = contentAlpha.value
+            },
+        ) {
+            Box(
+                modifier = Modifier.size(184.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val firstRadius = size.minDimension * (0.39f + waveProgress * 0.10f)
+                    val secondProgress = (waveProgress + 0.48f) % 1f
+                    val secondRadius = size.minDimension * (0.39f + secondProgress * 0.10f)
+                    drawCircle(
+                        color = Color(0xFF00DFFF).copy(alpha = (1f - waveProgress) * 0.19f),
+                        radius = firstRadius,
+                        style = Stroke(width = 2.dp.toPx()),
+                    )
+                    drawCircle(
+                        color = Color(0xFFE94DB4).copy(alpha = (1f - secondProgress) * 0.13f),
+                        radius = secondRadius,
+                        style = Stroke(width = 1.5.dp.toPx()),
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFFFFB84D).copy(alpha = 0.16f),
+                                Color(0xFF00DFFF).copy(alpha = 0.08f),
+                                Color.Transparent,
+                            ),
+                        ),
+                        radius = size.minDimension * 0.43f,
+                    )
+                }
+                Image(
+                    painter = painterResource(com.metrolist.android.R.drawable.ic_launcher_foreground),
+                    contentDescription = "SurSargam",
+                    modifier = Modifier.size(132.dp),
+                )
+            }
+            Text(
+                text = "SurSargam.",
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = "Every note has a feeling.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.82f),
+                modifier = Modifier.graphicsLayer { alpha = textAlpha.value },
+            )
+        }
+    }
+}
 
 internal class NavigationRestorationViewModel(
     private val savedState: SavedStateHandle,
@@ -335,6 +453,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 val app = application as App
                 var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
+                var showBrandSplash by remember { mutableStateOf(app.onboardingManager.isComplete) }
                 Box(Modifier.fillMaxSize().onGloballyPositioned { startupPresentation.contentLaidOut = true }) {
                     if (onboardingComplete) {
                         MetrolistApp(
@@ -370,6 +489,9 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                    }
+                    if (showBrandSplash) {
+                        SurSargamBrandSplash(onFinished = { showBrandSplash = false })
                     }
                 }
             }
