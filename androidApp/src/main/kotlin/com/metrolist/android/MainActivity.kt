@@ -121,96 +121,138 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 private fun SurSargamBrandSplash(onFinished: () -> Unit) {
-    val isDarkTheme = isSystemInDarkTheme()
-    val splashBackground = if (isDarkTheme) Color(0xFF171A1E) else Color(0xFFF7F8FC)
-    val primaryWave = if (isDarkTheme) Color(0xFF00DFFF) else Color(0xFF007F9E)
-    val secondaryWave = if (isDarkTheme) Color(0xFFE94DB4) else Color(0xFFB51F78)
-    val tertiaryWave = if (isDarkTheme) Color(0xFFFFB84D) else Color(0xFF9A5A00)
-    val foreground = if (isDarkTheme) Color.White else Color(0xFF171A1E)
-    val logoScale = remember { Animatable(0.76f) }
-    val textAlpha = remember { Animatable(0f) }
+    val background = Color(0xFF080B18)
+    val logoScale = remember { Animatable(0.88f) }
+    val contentAlpha = remember { Animatable(0f) }
+    val exitAlpha = remember { Animatable(1f) }
     val exitScale = remember { Animatable(1f) }
-    val exitProgress = remember { Animatable(0f) }
-    val waves = rememberInfiniteTransition(label = "surSargamSplashWaves")
-    val waveProgress by waves.animateFloat(
+    val motion = rememberInfiniteTransition(label = "surSargamSoundscape")
+    val flow by motion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(animation = tween(2400, easing = LinearOutSlowInEasing)),
-        label = "surSargamWaveProgress",
+        animationSpec = infiniteRepeatable(
+            animation = tween(7200, easing = androidx.compose.animation.core.LinearEasing),
+        ),
+        label = "soundscapeFlow",
+    )
+    val shimmer by motion.animateFloat(
+        initialValue = 0.82f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "soundscapeShimmer",
     )
 
     LaunchedEffect(Unit) {
-        logoScale.animateTo(1f, animationSpec = tween(560, easing = FastOutSlowInEasing))
-        textAlpha.animateTo(1f, animationSpec = tween(300))
-        delay(1970)
-        // Reveal the already-rendered home screen by shrinking the opaque splash
-        // surface inward; this avoids fading the splash background to transparency.
-        exitScale.animateTo(0.90f, animationSpec = tween(450, easing = FastOutSlowInEasing))
-        exitProgress.animateTo(1f, animationSpec = tween(450, easing = FastOutSlowInEasing))
+        logoScale.animateTo(1f, animationSpec = tween(720, easing = FastOutSlowInEasing))
+        contentAlpha.animateTo(1f, animationSpec = tween(420))
+        delay(1450)
+        exitAlpha.animateTo(0f, animationSpec = tween(360, easing = FastOutSlowInEasing))
+        exitScale.animateTo(1.035f, animationSpec = tween(360, easing = FastOutSlowInEasing))
         onFinished()
     }
 
     Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = exitScale.value
-                    scaleY = exitScale.value
-                    shape = RoundedCornerShape(28.dp * exitProgress.value)
-                    clip = true
-                }.background(
-                    Brush.radialGradient(
-                        colors =
-                            listOf(
-                                primaryWave.copy(alpha = 0.16f),
-                                secondaryWave.copy(alpha = 0.09f),
-                                tertiaryWave.copy(alpha = 0.06f),
-                                splashBackground,
-                            ),
-                        radius = 900f,
-                    ),
-                ),
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                alpha = exitAlpha.value
+                scaleX = exitScale.value
+                scaleY = exitScale.value
+            },
         contentAlignment = Alignment.Center,
     ) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF080B18),
+                        Color(0xFF11152B),
+                        Color(0xFF090D1C),
+                        Color(0xFF080B18),
+                    ),
+                ),
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF1A91A8).copy(alpha = 0.25f * shimmer), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(size.width * (0.16f + flow * 0.12f), size.height * 0.28f),
+                    radius = size.minDimension * 0.78f,
+                ),
+                radius = size.minDimension * 0.78f,
+                center = androidx.compose.ui.geometry.Offset(size.width * (0.16f + flow * 0.12f), size.height * 0.28f),
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFB13F91).copy(alpha = 0.20f * shimmer), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(size.width * (0.86f - flow * 0.10f), size.height * 0.70f),
+                    radius = size.minDimension * 0.72f,
+                ),
+                radius = size.minDimension * 0.72f,
+                center = androidx.compose.ui.geometry.Offset(size.width * (0.86f - flow * 0.10f), size.height * 0.70f),
+            )
+            val ribbonColors = listOf(
+                Color(0xFF49D8D0).copy(alpha = 0.54f),
+                Color(0xFF688BFF).copy(alpha = 0.42f),
+                Color(0xFFD66BC2).copy(alpha = 0.34f),
+            )
+            repeat(3) { index ->
+                val offset = index * 0.105f
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(-size.width * 0.12f, size.height * (0.34f + offset))
+                    cubicTo(
+                        size.width * (0.28f + flow * 0.10f), size.height * (0.12f + offset),
+                        size.width * (0.58f - flow * 0.08f), size.height * (0.56f + offset),
+                        size.width * 1.12f, size.height * (0.30f + offset),
+                    )
+                }
+                drawPath(
+                    path = path,
+                    brush = Brush.linearGradient(ribbonColors),
+                    style = Stroke(width = (1.2f + index * 0.55f).dp.toPx()),
+                )
+            }
+            repeat(22) { index ->
+                val x = ((index * 0.173f + flow * (if (index % 2 == 0) 0.12f else -0.08f)) % 1f) * size.width
+                val y = ((index * 0.317f) % 1f) * size.height
+                val radius = (1.1f + (index % 3) * 0.55f).dp.toPx()
+                drawCircle(
+                    color = if (index % 3 == 0) Color(0xFF75E7E0).copy(alpha = 0.48f) else Color.White.copy(alpha = 0.24f),
+                    radius = radius,
+                    center = androidx.compose.ui.geometry.Offset(x, y),
+                )
+            }
+        }
+
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier =
-                Modifier.graphicsLayer {
-                    scaleX = logoScale.value
-                    scaleY = logoScale.value
-                },
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            modifier = Modifier.graphicsLayer {
+                scaleX = logoScale.value
+                scaleY = logoScale.value
+            },
         ) {
             Box(
-                modifier = Modifier.size(184.dp),
+                modifier = Modifier.size(190.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.fillMaxSize()) {
-                    val firstRadius = size.minDimension * (0.39f + waveProgress * 0.10f)
-                    val secondProgress = (waveProgress + 0.48f) % 1f
-                    val secondRadius = size.minDimension * (0.39f + secondProgress * 0.10f)
                     drawCircle(
-                        color = primaryWave.copy(alpha = (1f - waveProgress) * 0.19f),
-                        radius = firstRadius,
-                        style = Stroke(width = 2.dp.toPx()),
-                    )
-                    drawCircle(
-                        color = secondaryWave.copy(alpha = (1f - secondProgress) * 0.13f),
-                        radius = secondRadius,
-                        style = Stroke(width = 1.5.dp.toPx()),
-                    )
-                    drawCircle(
-                        brush =
-                            Brush.radialGradient(
-                                colors =
-                                    listOf(
-                                        tertiaryWave.copy(alpha = 0.16f),
-                                        primaryWave.copy(alpha = 0.08f),
-                                        Color.Transparent,
-                                    ),
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF68DCD5).copy(alpha = 0.17f * shimmer),
+                                Color(0xFF8C69D8).copy(alpha = 0.08f),
+                                Color.Transparent,
                             ),
+                        ),
+                        radius = size.minDimension * 0.49f,
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.10f),
                         radius = size.minDimension * 0.43f,
+                        style = Stroke(width = 0.7.dp.toPx()),
                     )
                 }
                 Image(
@@ -221,24 +263,19 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             }
             Text(
                 text = "SurSargam.",
-                style =
-                    androidx.compose.ui.text.TextStyle(
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                color = foreground,
-                fontWeight = FontWeight.SemiBold,
+                style = TextStyle(fontSize = 29.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
+                color = Color.White,
+                modifier = Modifier.graphicsLayer { alpha = contentAlpha.value },
             )
             Text(
-                text = "Every note has a feeling.",
-                style = TextStyle(fontSize = 14.sp),
-                color = foreground.copy(alpha = 0.76f),
-                modifier = Modifier.graphicsLayer { alpha = textAlpha.value },
+                text = "A world in every note.",
+                style = TextStyle(fontSize = 13.sp, letterSpacing = 2.1.sp, fontWeight = FontWeight.Medium),
+                color = Color(0xFFB8C7D9),
+                modifier = Modifier.graphicsLayer { alpha = contentAlpha.value * 0.82f },
             )
         }
     }
 }
-
 internal class NavigationRestorationViewModel(
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
