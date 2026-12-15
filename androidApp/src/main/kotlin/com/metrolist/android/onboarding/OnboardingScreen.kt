@@ -247,7 +247,7 @@ internal fun OnboardingScreen(
                     }
 
                     OnboardingPage.FINISH -> {
-                        onComplete(sendCrashReports, OnboardingDestination.HOME)
+                        onComplete(false, OnboardingDestination.HOME)
                     }
                 }
             },
