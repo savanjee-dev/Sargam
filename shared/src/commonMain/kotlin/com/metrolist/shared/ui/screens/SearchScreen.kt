@@ -75,12 +75,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.remove_recent_search_action
+import com.metrolist.shared.generated.resources.sargam_search_subtitle
+import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.DropdownMenu
+import com.metrolist.shared.ui.components.SargamPageHeader
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
@@ -155,6 +158,16 @@ fun SearchScreen(
             val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
 
             Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (showSearchBar && query.isEmpty()) {
+                    Box(
+                        modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth(),
+                    ) {
+                        SargamPageHeader(
+                            title = stringResource(Res.string.search),
+                            subtitle = stringResource(Res.string.sargam_search_subtitle),
+                        )
+                    }
+                }
                 if (showSearchBar) {
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),
@@ -277,10 +290,10 @@ fun SearchBar(
         if (!isWide && !isTv) {
             val searchBarColors =
                 SearchBarDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 )
             Surface(
-                shape = SearchBarDefaults.inputFieldShape,
+                shape = RoundedCornerShape(22.dp),
                 content = {
                     SearchBarDefaults.InputField(
                         textFieldState = textFieldState,
@@ -330,7 +343,10 @@ fun SearchBar(
                         colors = searchBarColors.inputFieldColors,
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), RoundedCornerShape(22.dp)),
                 color = searchBarColors.containerColor,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
@@ -345,7 +361,8 @@ fun SearchBar(
                     Modifier
                         .fillMaxWidth()
                         .height(barHeight)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(18.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(

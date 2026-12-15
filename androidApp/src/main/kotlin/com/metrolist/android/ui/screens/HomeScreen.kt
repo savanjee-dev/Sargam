@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -81,6 +82,7 @@ import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.home_offline_empty
@@ -91,6 +93,9 @@ import com.metrolist.shared.generated.resources.player_not_ready
 import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.refreshing
+import com.metrolist.shared.generated.resources.sargam_brand_byline
+import com.metrolist.shared.generated.resources.sargam_home_supporting
+import com.metrolist.shared.generated.resources.sargam_home_tagline
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
@@ -366,50 +371,51 @@ fun HomeScreen(
                 }
                 item(key = "sargam_brand_header") {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        androidx.compose.foundation.layout.Row(
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(13.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = stringResource(Res.string.app_name),
+                                    style = MaterialTheme.typography.displaySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                                )
+                                Text(
+                                    text = stringResource(Res.string.sargam_brand_byline),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             Surface(
-                                modifier = Modifier.size(54.dp),
+                                modifier = Modifier.size(48.dp),
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.primaryContainer,
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Image(
                                         painter = painterResource(Res.drawable.logo_foreground),
-                                        contentDescription = "Sargam. logo",
+                                        contentDescription = stringResource(Res.string.app_name),
                                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer),
-                                        modifier = Modifier.size(32.dp),
+                                        modifier = Modifier.size(28.dp),
                                     )
                                 }
-                            }
-                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(
-                                    text = "Sargam.",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                )
-                                Text(
-                                    text = "BY SAVAN JEE",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
                             }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
-                                text = "Your sound. Your space.",
-                                style = MaterialTheme.typography.titleLarge,
+                                text = stringResource(Res.string.sargam_home_tagline),
+                                style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             )
                             Text(
-                                text = "Find the music that moves you.",
+                                text = stringResource(Res.string.sargam_home_supporting),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

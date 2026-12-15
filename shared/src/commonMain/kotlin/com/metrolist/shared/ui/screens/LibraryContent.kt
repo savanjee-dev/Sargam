@@ -91,9 +91,11 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_library
+import com.metrolist.shared.generated.resources.library
 import com.metrolist.shared.generated.resources.library_albums_liked_empty
 import com.metrolist.shared.generated.resources.library_load_failed
 import com.metrolist.shared.generated.resources.liked
+import com.metrolist.shared.generated.resources.sargam_library_subtitle
 import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
@@ -137,6 +139,7 @@ import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.SargamPageHeader
 import com.metrolist.shared.ui.components.albumPlayOverlay
 import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.libraryArtwork
@@ -798,6 +801,11 @@ private fun LibraryHeader(
         }
     val visibleFilter = selectedFilter.takeIf { it in filterOptions }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SargamPageHeader(
+            title = stringResource(Res.string.library),
+            subtitle = stringResource(Res.string.sargam_library_subtitle),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
         ChipShelf(
             options = filterOptions,
             selectedOption = visibleFilter,
@@ -1055,6 +1063,7 @@ private fun AutoPlaylistItem(
                 thumbnail = Settings.shared.collectionCovers[playlist.type],
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                artworkShape = RoundedCornerShape(18.dp),
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
         }
@@ -1067,6 +1076,7 @@ private fun AutoPlaylistItem(
                 thumbnail = Settings.shared.collectionCovers[playlist.type],
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                artworkShape = RoundedCornerShape(18.dp),
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }
         }
@@ -1171,6 +1181,7 @@ private fun LibraryItem(
                 artworkModifier = artworkModifier,
                 artworkOverlay = artworkOverlay,
                 artworkAspectRatio = item.thumbnailAspectRatio,
+                artworkShape = if (artistId == null) RoundedCornerShape(18.dp) else null,
                 isCurrent = isCurrent,
                 isPlaying = isPlaying,
             )
@@ -1199,6 +1210,7 @@ private fun LibraryItem(
                     artworkModifier = artworkModifier,
                     artworkOverlay = artworkOverlay,
                     artworkAspectRatio = item.thumbnailAspectRatio,
+                    artworkShape = if (artistId == null) RoundedCornerShape(18.dp) else null,
                     isCurrent = isCurrent,
                     isPlaying = isPlaying,
                 )
