@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
@@ -36,7 +38,13 @@ fun LibraryItemContainer(
     Row(
         Modifier
             .clip(shape)
-            .onSecondaryClick(onMenuClick)
+            .then(
+                if (isGridView) {
+                    Modifier
+                } else {
+                    Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
+                },
+            ).onSecondaryClick(onMenuClick)
             .then(modifier)
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
