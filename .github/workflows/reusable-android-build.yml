@@ -140,10 +140,18 @@ jobs:
           fi
           # FOSS reads Last.fm constants from lastfm.properties for reproducible builds.
           if [[ "$BUILD_VARIANT" == "release" ]]; then
-            test -n "$LASTFM_API_KEY" || { echo "LASTFM_API_KEY is required for release builds" >&2; exit 1; }
-            test -n "$LASTFM_SECRET" || { echo "LASTFM_SECRET is required for release builds" >&2; exit 1; }
-            test -n "$LYPRIO_BASE_URL" || { echo "LYPRIO_BASE_URL is required for release builds" >&2; exit 1; }
-            test -n "$LYPRIO_HMAC_KEY" || { echo "LYPRIO_HMAC_KEY is required for release builds" >&2; exit 1; }
+            # Standard builds may use repository Actions secrets, but the
+            # committed public Last.fm client values are the reproducible fallback.
+            lastfm_api_key="$LASTFM_API_KEY"
+            lastfm_secret="$LASTFM_SECRET"
+            if [[ -f lastfm.properties ]]; then
+              [[ -n "$lastfm_api_key" ]] || lastfm_api_key="$(sed -n 's/^LASTFM_API_KEY=//p' lastfm.properties | head -n 1)"
+              [[ -n "$lastfm_secret" ]] || lastfm_secret="$(sed -n 's/^LASTFM_SECRET=//p' lastfm.properties | head -n 1)"
+            fi
+            test -n "$lastfm_api_key" || { echo "LASTFM_API_KEY is missing from Actions secrets and lastfm.properties" >&2; exit 1; }
+            test -n "$lastfm_secret" || { echo "LASTFM_SECRET is missing from Actions secrets and lastfm.properties" >&2; exit 1; }
+            # Lyprio is optional; Gradle validates that its URL and HMAC key
+            # are either both configured or both omitted.
           fi
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
