@@ -30,12 +30,12 @@ jobs:
     permissions:
       contents: read
     with:
-      # Push-triggered builds default to debug; manual selection remains available.
-      variant: ${{ inputs.variant || 'debug' }}
+      # Pull requests use debug validation; working-branch pushes produce signed release APKs.
+      variant: ${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'release' }}
       # Keep the APK downloadable for both automatic and manual builds.
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request' }}
-      # A push build defaults to debug and must not require release signing.
-      require-signing: ${{ (inputs.variant || 'debug') != 'debug' }}
+      # Release builds on the working branch must pass the signing verification gate.
+      require-signing: ${{ github.event_name != 'pull_request' && (inputs.variant || 'release') != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
