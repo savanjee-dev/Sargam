@@ -6,9 +6,19 @@ on:
   push:
     branches:
       - sargam/phase-1-foundation
+    # Documentation-only edits do not need an Android build.
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
   pull_request:
     branches:
       - sargam/phase-1-foundation
+    # Documentation-only edits do not need an Android build.
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 concurrency:
@@ -24,10 +34,12 @@ jobs:
     permissions:
       contents: read
     with:
-      # Pull requests use debug validation; working-branch pushes produce signed release APKs.
+      # Pull requests run debug checks without the extra APK assembly; working-branch pushes produce signed release APKs.
       variant: ${{ github.event_name == 'pull_request' && 'debug' || 'release' }}
-      # Only publish the installable release APK. PR debug builds are validation-only and never appear as downloadable app artifacts.
+      # APK artifacts are published only for manual and push release builds.
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+      # PR lint/tests still run, but skip the final APK packaging task.
+      assemble: ${{ github.event_name != 'pull_request' }}
       # Every distributable build must use the release signing key.
       require-signing: ${{ github.event_name != 'pull_request' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
