@@ -1,10 +1,7 @@
 package com.metrolist.android.onboarding
 
-import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,7 +43,6 @@ import com.metrolist.shared.generated.resources.onboarding_migration_description
 import com.metrolist.shared.generated.resources.onboarding_migration_failed
 import com.metrolist.shared.generated.resources.onboarding_migration_recovery_description
 import com.metrolist.shared.generated.resources.onboarding_migration_title
-import com.metrolist.shared.generated.resources.onboarding_notifications_denied
 import com.metrolist.shared.generated.resources.onboarding_notifications_description
 import com.metrolist.shared.generated.resources.onboarding_notifications_title
 import com.metrolist.shared.generated.resources.onboarding_playback_description
@@ -65,7 +61,6 @@ import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
-import com.metrolist.shared.utils.isCrashReportingAvailable
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,15 +83,9 @@ internal fun OnboardingScreen(
                 add(OnboardingPage.WELCOME)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION_COMPLETE)
-                if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
-                add(OnboardingPage.NOTIFICATIONS)
-                add(OnboardingPage.LANGUAGE_LYRICS)
-                add(OnboardingPage.PLAYBACK)
-                add(OnboardingPage.FINISH)
             }
         }
     var currentPageName by rememberSaveable { mutableStateOf(OnboardingPage.WELCOME.name) }
-    var sendCrashReports by rememberSaveable { mutableStateOf(false) }
     var startingFresh by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -110,7 +99,7 @@ internal fun OnboardingScreen(
         if (currentIndex < pages.lastIndex) {
             currentPageName = pages[currentIndex + 1].name
         } else {
-            onComplete(sendCrashReports, OnboardingDestination.HOME)
+            onComplete(false, OnboardingDestination.HOME)
         }
     }
 
@@ -121,12 +110,6 @@ internal fun OnboardingScreen(
         scope.launch { migration.migrate() }
     }
 
-    val notificationsDenied = stringResource(Res.string.onboarding_notifications_denied)
-    val notificationsLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            Settings.shared.updateNotifications = granted
-            if (granted) nextPage() else error = notificationsDenied
-        }
     val safePageIndex = pages.indexOfFirst { it.name == currentPageName }.coerceAtLeast(0)
     val page = pages[safePageIndex]
 
@@ -140,8 +123,7 @@ internal fun OnboardingScreen(
                 if (startingFresh) {
                     libraryStartedFresh = true
                     error = null
-                    currentPageName =
-                        if (isCrashReportingAvailable()) OnboardingPage.CRASH_REPORTS.name else OnboardingPage.NOTIFICATIONS.name
+                    onComplete(false, OnboardingDestination.HOME)
                 } else {
                     nextPage()
                 }
@@ -260,20 +242,6 @@ internal fun OnboardingScreen(
                         nextPage()
                     }
 
-                    OnboardingPage.CRASH_REPORTS -> {
-                        sendCrashReports = true
-                        nextPage()
-                    }
-
-                    OnboardingPage.NOTIFICATIONS -> {
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            Settings.shared.updateNotifications = true
-                            nextPage()
-                        } else {
-                            notificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    }
-
                     OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
                         nextPage()
                     }
@@ -304,24 +272,6 @@ internal fun OnboardingScreen(
 
                     OnboardingPage.MIGRATION_COMPLETE -> {
                         null
-                    }
-
-                    OnboardingPage.CRASH_REPORTS -> {
-                        (
-                            {
-                                sendCrashReports = false
-                                nextPage()
-                            }
-                        )
-                    }
-
-                    OnboardingPage.NOTIFICATIONS -> {
-                        (
-                            {
-                                Settings.shared.updateNotifications = false
-                                nextPage()
-                            }
-                        )
                     }
 
                     OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
@@ -375,8 +325,8 @@ internal fun OnboardingScreen(
                 } else {
                     emptyList()
                 },
-            onLogin = { onComplete(sendCrashReports, OnboardingDestination.LOGIN) },
-            onRestore = { onComplete(sendCrashReports, OnboardingDestination.BACKUP_RESTORE) },
+            onLogin = { onComplete(false, OnboardingDestination.LOGIN) },
+            onRestore = { onComplete(false, OnboardingDestination.BACKUP_RESTORE) },
         )
     }
 }
