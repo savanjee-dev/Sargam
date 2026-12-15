@@ -12,14 +12,27 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -27,6 +40,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -36,14 +50,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -90,12 +112,170 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
+@Composable
+private fun SurSargamBrandSplash(onFinished: () -> Unit) {
+    val background = Color(0xFF080B18)
+    val logoScale = remember { Animatable(0.88f) }
+    val contentAlpha = remember { Animatable(0f) }
+    val exitAlpha = remember { Animatable(1f) }
+    val exitScale = remember { Animatable(1f) }
+    val motion = rememberInfiniteTransition(label = "surSargamSoundscape")
+    val flow by motion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(7200, easing = androidx.compose.animation.core.LinearEasing),
+        ),
+        label = "soundscapeFlow",
+    )
+    val shimmer by motion.animateFloat(
+        initialValue = 0.82f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "soundscapeShimmer",
+    )
+
+    LaunchedEffect(Unit) {
+        logoScale.animateTo(1f, animationSpec = tween(720, easing = FastOutSlowInEasing))
+        contentAlpha.animateTo(1f, animationSpec = tween(420))
+        delay(1450)
+        exitAlpha.animateTo(0f, animationSpec = tween(360, easing = FastOutSlowInEasing))
+        exitScale.animateTo(1.035f, animationSpec = tween(360, easing = FastOutSlowInEasing))
+        onFinished()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                alpha = exitAlpha.value
+                scaleX = exitScale.value
+                scaleY = exitScale.value
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF080B18),
+                        Color(0xFF11152B),
+                        Color(0xFF090D1C),
+                        Color(0xFF080B18),
+                    ),
+                ),
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF1A91A8).copy(alpha = 0.25f * shimmer), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(size.width * (0.16f + flow * 0.12f), size.height * 0.28f),
+                    radius = size.minDimension * 0.78f,
+                ),
+                radius = size.minDimension * 0.78f,
+                center = androidx.compose.ui.geometry.Offset(size.width * (0.16f + flow * 0.12f), size.height * 0.28f),
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFB13F91).copy(alpha = 0.20f * shimmer), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(size.width * (0.86f - flow * 0.10f), size.height * 0.70f),
+                    radius = size.minDimension * 0.72f,
+                ),
+                radius = size.minDimension * 0.72f,
+                center = androidx.compose.ui.geometry.Offset(size.width * (0.86f - flow * 0.10f), size.height * 0.70f),
+            )
+            val ribbonColors = listOf(
+                Color(0xFF49D8D0).copy(alpha = 0.54f),
+                Color(0xFF688BFF).copy(alpha = 0.42f),
+                Color(0xFFD66BC2).copy(alpha = 0.34f),
+            )
+            repeat(3) { index ->
+                val offset = index * 0.105f
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(-size.width * 0.12f, size.height * (0.34f + offset))
+                    cubicTo(
+                        size.width * (0.28f + flow * 0.10f), size.height * (0.12f + offset),
+                        size.width * (0.58f - flow * 0.08f), size.height * (0.56f + offset),
+                        size.width * 1.12f, size.height * (0.30f + offset),
+                    )
+                }
+                drawPath(
+                    path = path,
+                    brush = Brush.linearGradient(ribbonColors),
+                    style = Stroke(width = (1.2f + index * 0.55f).dp.toPx()),
+                )
+            }
+            repeat(22) { index ->
+                val x = ((index * 0.173f + flow * (if (index % 2 == 0) 0.12f else -0.08f)) % 1f) * size.width
+                val y = ((index * 0.317f) % 1f) * size.height
+                val radius = (1.1f + (index % 3) * 0.55f).dp.toPx()
+                drawCircle(
+                    color = if (index % 3 == 0) Color(0xFF75E7E0).copy(alpha = 0.48f) else Color.White.copy(alpha = 0.24f),
+                    radius = radius,
+                    center = androidx.compose.ui.geometry.Offset(x, y),
+                )
+            }
+        }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            modifier = Modifier.graphicsLayer {
+                scaleX = logoScale.value
+                scaleY = logoScale.value
+            },
+        ) {
+            Box(
+                modifier = Modifier.size(190.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF68DCD5).copy(alpha = 0.17f * shimmer),
+                                Color(0xFF8C69D8).copy(alpha = 0.08f),
+                                Color.Transparent,
+                            ),
+                        ),
+                        radius = size.minDimension * 0.49f,
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.10f),
+                        radius = size.minDimension * 0.43f,
+                        style = Stroke(width = 0.7.dp.toPx()),
+                    )
+                }
+                Image(
+                    painter = painterResource(com.metrolist.android.R.drawable.ic_launcher_foreground),
+                    contentDescription = "SurSargam",
+                    modifier = Modifier.size(132.dp),
+                )
+            }
+            Text(
+                text = "SurSargam.",
+                style = TextStyle(fontSize = 29.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
+                color = Color.White,
+                modifier = Modifier.graphicsLayer { alpha = contentAlpha.value },
+            )
+            Text(
+                text = "A world in every note.",
+                style = TextStyle(fontSize = 13.sp, letterSpacing = 2.1.sp, fontWeight = FontWeight.Medium),
+                color = Color(0xFFB8C7D9),
+                modifier = Modifier.graphicsLayer { alpha = contentAlpha.value * 0.82f },
+            )
+        }
+    }
+}
 internal class NavigationRestorationViewModel(
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -335,6 +515,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 val app = application as App
                 var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
+                var showBrandSplash by remember { mutableStateOf(app.onboardingManager.isComplete) }
                 Box(Modifier.fillMaxSize().onGloballyPositioned { startupPresentation.contentLaidOut = true }) {
                     if (onboardingComplete) {
                         MetrolistApp(
@@ -370,6 +551,9 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                    }
+                    if (showBrandSplash) {
+                        SurSargamBrandSplash(onFinished = { showBrandSplash = false })
                     }
                 }
             }

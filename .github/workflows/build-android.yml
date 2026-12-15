@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - sargam/phase-1-foundation
+      - feat/sargam-swara-brand-icon
     # Documentation-only edits do not need an Android build.
     paths-ignore:
       - '**/*.md'
@@ -14,6 +15,7 @@ on:
   pull_request:
     branches:
       - sargam/phase-1-foundation
+      - feat/sargam-swara-brand-icon
     # Documentation-only edits do not need an Android build.
     paths-ignore:
       - '**/*.md'

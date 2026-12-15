@@ -314,12 +314,21 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ inputs.artifact-name }}
-          path: |
-            dist/*.apk
-            dist/*-mapping.txt
+          path: dist/*.apk
           compression-level: 0
           if-no-files-found: error
           retention-days: 4
+
+      # Keep the R8 mapping for crash deobfuscation, but do not bundle it with the APK.
+      - name: Upload Android mapping
+        if: inputs.upload-artifact && inputs.variant == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: android-mapping
+          path: dist/*-mapping.txt
+          compression-level: 6
+          if-no-files-found: error
+          retention-days: 14
 
       # GitHub normally archives workflow artifacts as ZIP files. Upload a
       # second, single-file artifact so users can download the APK directly.

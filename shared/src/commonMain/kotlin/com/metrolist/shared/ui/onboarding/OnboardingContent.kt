@@ -183,7 +183,7 @@ private fun OnboardingPageLayout(
     Box(
         modifier.fillMaxSize().clipToBounds().semantics {
             paneTitle = content.title
-            stateDescription = stepDescription
+            if (content.stepCount > 1) stateDescription = stepDescription
         },
     ) {
         AnimatedVisibility(visible = welcome, enter = fadeIn(tween(320)), exit = fadeOut(tween(320))) {
@@ -238,12 +238,14 @@ private fun OnboardingPageLayout(
                                     )
                                     Spacer(Modifier.height(24.dp))
                                 }
-                                Text(
-                                    stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(bottom = 8.dp),
-                                )
+                                if (pageContent.stepCount > 1) {
+                                    Text(
+                                        stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(bottom = 8.dp),
+                                    )
+                                }
                                 Text(
                                     pageContent.title,
                                     style = MaterialTheme.typography.headlineLarge,
