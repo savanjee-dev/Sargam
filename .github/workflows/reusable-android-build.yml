@@ -321,6 +321,7 @@ jobs:
           path: |
             dist/*.apk
             dist/*-mapping.txt
+          compression-level: 0
           if-no-files-found: error
           retention-days: 4
 
