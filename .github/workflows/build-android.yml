@@ -2,7 +2,7 @@ name: Build SurSargam APK
 
 on:
   push:
-    branches: [ui/sargam-vibrant-home, fix/sursargam-brand-integration]
+    branches: [ui/sargam-vibrant-home, fix/sursargam-brand-integration, fix/sursargam-splash-home-wordmark]
   workflow_dispatch:
     inputs:
       variant:
