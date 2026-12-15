@@ -48,10 +48,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -105,6 +105,9 @@ import com.metrolist.shared.ui.theme.appearanceDensity
 import com.metrolist.shared.youtube.playback.AndroidTokenProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
+import org.koin.android.ext.android.get
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -112,9 +115,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import org.koin.android.ext.android.get
-import java.util.UUID
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 private fun SurSargamBrandSplash(onFinished: () -> Unit) {
@@ -144,14 +144,14 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                    colors =
-                        listOf(
-                            Color(0xFF00DFFF).copy(alpha = 0.16f),
-                            Color(0xFFE94DB4).copy(alpha = 0.09f),
-                            Color(0xFFFFB84D).copy(alpha = 0.06f),
-                            Color(0xFF171A1E),
-                        ),
-                    radius = 900f,
+                        colors =
+                            listOf(
+                                Color(0xFF00DFFF).copy(alpha = 0.16f),
+                                Color(0xFFE94DB4).copy(alpha = 0.09f),
+                                Color(0xFFFFB84D).copy(alpha = 0.06f),
+                                Color(0xFF171A1E),
+                            ),
+                        radius = 900f,
                     ),
                 ),
         contentAlignment = Alignment.Center,
