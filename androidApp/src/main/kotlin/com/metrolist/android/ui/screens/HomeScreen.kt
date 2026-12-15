@@ -424,8 +424,7 @@ fun HomeScreen(
                             MaterialTheme.colorScheme.surface,
                         ),
                     ),
-                )
-                .nestedScroll(fabNestedScrollConnection),
+                ).nestedScroll(fabNestedScrollConnection),
     ) {
         if (enablePullToRefresh) {
             val pullToRefreshState = rememberPullToRefreshState()
