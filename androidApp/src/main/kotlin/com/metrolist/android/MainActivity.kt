@@ -20,6 +20,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,6 +108,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
@@ -122,6 +125,7 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
     val contentAlpha = remember { Animatable(0f) }
     val exitAlpha = remember { Animatable(1f) }
     val exitScale = remember { Animatable(1f) }
+    val exitTranslationY = remember { Animatable(0f) }
     val motion = rememberInfiniteTransition(label = "surSargamSoundscape")
     val flow by motion.animateFloat(
         initialValue = 0f,
@@ -146,8 +150,11 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
         logoScale.animateTo(1f, animationSpec = tween(720, easing = FastOutSlowInEasing))
         contentAlpha.animateTo(1f, animationSpec = tween(420))
         delay(1450)
-        exitAlpha.animateTo(0f, animationSpec = tween(360, easing = FastOutSlowInEasing))
-        exitScale.animateTo(1.035f, animationSpec = tween(360, easing = FastOutSlowInEasing))
+        coroutineScope {
+            launch { exitAlpha.animateTo(0f, animationSpec = tween(420, easing = FastOutSlowInEasing)) }
+            launch { exitScale.animateTo(1.025f, animationSpec = tween(420, easing = FastOutSlowInEasing)) }
+            launch { exitTranslationY.animateTo(-28f, animationSpec = tween(420, easing = FastOutSlowInEasing)) }
+        }
         onFinished()
     }
 
@@ -159,6 +166,7 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                 alpha = exitAlpha.value
                 scaleX = exitScale.value
                 scaleY = exitScale.value
+                translationY = exitTranslationY.value
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -253,11 +261,16 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                         style = Stroke(width = 0.7.dp.toPx()),
                     )
                 }
-                Image(
-                    painter = painterResource(com.metrolist.android.R.drawable.ic_launcher_foreground),
-                    contentDescription = "SurSargam",
-                    modifier = Modifier.size(132.dp),
-                )
+                Box(
+                    modifier = Modifier.size(132.dp).background(Color(0xFF111A2B), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(com.metrolist.android.R.drawable.ic_launcher_foreground),
+                        contentDescription = "SurSargam",
+                        modifier = Modifier.size(108.dp),
+                    )
+                }
             }
             Text(
                 text = "SurSargam.",
