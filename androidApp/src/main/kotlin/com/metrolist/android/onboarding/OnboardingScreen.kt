@@ -242,6 +242,10 @@ internal fun OnboardingScreen(
                         nextPage()
                     }
 
+                    OnboardingPage.CRASH_REPORTS, OnboardingPage.NOTIFICATIONS -> {
+                        nextPage()
+                    }
+
                     OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
                         nextPage()
                     }
@@ -271,6 +275,10 @@ internal fun OnboardingScreen(
                     }
 
                     OnboardingPage.MIGRATION_COMPLETE -> {
+                        null
+                    }
+
+                    OnboardingPage.CRASH_REPORTS, OnboardingPage.NOTIFICATIONS -> {
                         null
                     }
 
