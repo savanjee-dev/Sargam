@@ -33,7 +33,7 @@ jobs:
       # Push-triggered builds default to debug; manual selection remains available.
       variant: ${{ inputs.variant || 'debug' }}
       # Keep the APK downloadable for both automatic and manual builds.
-      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request' }}
       # A push build defaults to debug and must not require release signing.
       require-signing: ${{ (inputs.variant || 'debug') != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
