@@ -14,7 +14,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +59,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -410,7 +414,19 @@ fun HomeScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().nestedScroll(fabNestedScrollConnection),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
+                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.07f),
+                            MaterialTheme.colorScheme.surface,
+                        ),
+                    ),
+                ).nestedScroll(fabNestedScrollConnection),
     ) {
         if (enablePullToRefresh) {
             val pullToRefreshState = rememberPullToRefreshState()
@@ -490,9 +506,9 @@ private fun HomeFloatingActions(
         ) {
             SmallFloatingActionButton(
                 onClick = onRecognizeMusic,
-                shape = RoundedCornerShape(8.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.AudioCapture,
@@ -501,7 +517,9 @@ private fun HomeFloatingActions(
             }
             FloatingActionButton(
                 onClick = onShuffle,
-                shape = RoundedCornerShape(12.dp),
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.Shuffle,
