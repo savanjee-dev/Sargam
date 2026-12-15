@@ -2295,7 +2295,7 @@ private fun AppTitleWithUpdateWarning(
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (title == "SUR SARGAM") {
             Image(
-                painter = painterResource(com.metrolist.android.R.mipmap.ic_launcher),
+                painter = painterResource(com.metrolist.android.R.drawable.ic_launcher_foreground),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp).clip(CircleShape),
                 contentScale = ContentScale.Crop,
