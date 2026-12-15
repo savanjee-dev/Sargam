@@ -37,6 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,7 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 fun AboutScreen(
     logo: Painter,
     modifier: Modifier = Modifier,
-    appName: String = "Sargam.",
+    appName: String = "SurSargam",
     version: String = BuildConfig.APP_VERSION,
     architecture: String = "ANDROID",
     isDebug: Boolean = BuildConfig.DEBUG,
@@ -73,7 +76,7 @@ fun AboutScreen(
         topBar = {
             if (onNavigateBack != null) {
                 CollapsingTopAppBar(
-                    title = "About Sargam.",
+                    title = "About SurSargam",
                     navigationIcon = {
                         androidx.compose.material3.IconButton(onClick = onNavigateBack) {
                             androidx.compose.material3.Icon(
@@ -119,13 +122,13 @@ fun AboutScreen(
                     ) {
                         Image(
                             painter = logo,
-                            contentDescription = "Sargam. app icon",
+                            contentDescription = "SurSargam app icon",
                             modifier = Modifier.padding(10.dp),
                         )
                     }
                     Spacer(Modifier.height(18.dp))
                     Text(
-                        text = appName.ifBlank { "Sargam." },
+                        text = buildAnnotatedString {\n                            val name = appName.ifBlank { "SurSargam" }\n                            withStyle(SpanStyle(color = colorScheme.primary, fontWeight = FontWeight.Bold)) { append(name.take(3)) }\n                            withStyle(SpanStyle(color = colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)) { append(name.drop(3)) }\n                        },
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         color = colorScheme.onSurface,
@@ -155,13 +158,13 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "The idea behind Sargam.",
+                        text = "The idea behind SurSargam.",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = colorScheme.onSurface,
                     )
                     Text(
-                        text = "Sargam. is built around one simple thought: listening should feel effortless. A focused interface, thoughtful details and a smooth everyday experience — keeping the music at the centre.",
+                        text = "SurSargam brings two parts of music together: Sur, the feeling of a note, and Sargam, the language of melody. It is built around one simple thought: listening should feel effortless, personal and joyful.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colorScheme.onSurfaceVariant,
                     )
