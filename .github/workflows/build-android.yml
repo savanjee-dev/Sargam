@@ -6,6 +6,9 @@ on:
   push:
     branches:
       - sargam/phase-1-foundation
+  pull_request:
+    branches:
+      - sargam/phase-1-foundation
   workflow_dispatch:
     inputs:
       variant:
