@@ -18,10 +18,9 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -106,6 +106,8 @@ import com.metrolist.shared.ui.theme.appearanceDensity
 import com.metrolist.shared.youtube.playback.AndroidTokenProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -115,8 +117,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
-import java.util.UUID
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 private fun SurSargamBrandSplash(onFinished: () -> Unit) {
@@ -130,9 +130,11 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
     val flow by motion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec =
-            infiniteRepeatable(
-            animation = tween(7200, easing = androidx.compose.animation.core.LinearEasing),
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 7200,
+                easing = androidx.compose.animation.core.LinearEasing,
+            ),
         ),
         label = "soundscapeFlow",
     )
@@ -147,20 +149,37 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
     )
 
     LaunchedEffect(Unit) {
-        logoScale.animateTo(1f, animationSpec = tween(720, easing = FastOutSlowInEasing))
+        logoScale.animateTo(
+            1f,
+            animationSpec = tween(720, easing = FastOutSlowInEasing),
+        )
         contentAlpha.animateTo(1f, animationSpec = tween(420))
         delay(1450)
         coroutineScope {
-            launch { exitAlpha.animateTo(0f, animationSpec = tween(420, easing = FastOutSlowInEasing)) }
-            launch { exitScale.animateTo(1.025f, animationSpec = tween(420, easing = FastOutSlowInEasing)) }
-            launch { exitTranslationY.animateTo(-28f, animationSpec = tween(420, easing = FastOutSlowInEasing)) }
+            launch {
+                exitAlpha.animateTo(
+                    0f,
+                    animationSpec = tween(420, easing = FastOutSlowInEasing),
+                )
+            }
+            launch {
+                exitScale.animateTo(
+                    1.025f,
+                    animationSpec = tween(420, easing = FastOutSlowInEasing),
+                )
+            }
+            launch {
+                exitTranslationY.animateTo(
+                    -28f,
+                    animationSpec = tween(420, easing = FastOutSlowInEasing),
+                )
+            }
         }
         onFinished()
     }
 
     Box(
-        modifier =
-            Modifier
+        modifier = Modifier
             .fillMaxSize()
             .graphicsLayer {
                 alpha = exitAlpha.value
@@ -183,21 +202,39 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF1A91A8).copy(alpha = 0.25f * shimmer), Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(size.width * (0.16f + flow * 0.12f), size.height * 0.28f),
+                    colors = listOf(
+                        Color(0xFF1A91A8).copy(alpha = 0.25f * shimmer),
+                        Color.Transparent,
+                    ),
+                    center = androidx.compose.ui.geometry.Offset(
+                        size.width * (0.16f + flow * 0.12f),
+                        size.height * 0.28f,
+                    ),
                     radius = size.minDimension * 0.78f,
                 ),
                 radius = size.minDimension * 0.78f,
-                center = androidx.compose.ui.geometry.Offset(size.width * (0.16f + flow * 0.12f), size.height * 0.28f),
+                center = androidx.compose.ui.geometry.Offset(
+                    size.width * (0.16f + flow * 0.12f),
+                    size.height * 0.28f,
+                ),
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFB13F91).copy(alpha = 0.20f * shimmer), Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(size.width * (0.86f - flow * 0.10f), size.height * 0.70f),
+                    colors = listOf(
+                        Color(0xFFB13F91).copy(alpha = 0.20f * shimmer),
+                        Color.Transparent,
+                    ),
+                    center = androidx.compose.ui.geometry.Offset(
+                        size.width * (0.86f - flow * 0.10f),
+                        size.height * 0.70f,
+                    ),
                     radius = size.minDimension * 0.72f,
                 ),
                 radius = size.minDimension * 0.72f,
-                center = androidx.compose.ui.geometry.Offset(size.width * (0.86f - flow * 0.10f), size.height * 0.70f),
+                center = androidx.compose.ui.geometry.Offset(
+                    size.width * (0.86f - flow * 0.10f),
+                    size.height * 0.70f,
+                ),
             )
             val ribbonColors = listOf(
                 Color(0xFF49D8D0).copy(alpha = 0.54f),
@@ -209,9 +246,12 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                 val path = androidx.compose.ui.graphics.Path().apply {
                     moveTo(-size.width * 0.12f, size.height * (0.34f + offset))
                     cubicTo(
-                        size.width * (0.28f + flow * 0.10f), size.height * (0.12f + offset),
-                        size.width * (0.58f - flow * 0.08f), size.height * (0.56f + offset),
-                        size.width * 1.12f, size.height * (0.30f + offset),
+                        size.width * (0.28f + flow * 0.10f),
+                        size.height * (0.12f + offset),
+                        size.width * (0.58f - flow * 0.08f),
+                        size.height * (0.56f + offset),
+                        size.width * 1.12f,
+                        size.height * (0.30f + offset),
                     )
                 }
                 drawPath(
@@ -221,11 +261,17 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                 )
             }
             repeat(22) { index ->
-                val x = ((index * 0.173f + flow * (if (index % 2 == 0) 0.12f else -0.08f)) % 1f) * size.width
+                val x = (
+                    (index * 0.173f + flow * (if (index % 2 == 0) 0.12f else -0.08f)) % 1f
+                    ) * size.width
                 val y = ((index * 0.317f) % 1f) * size.height
                 val radius = (1.1f + (index % 3) * 0.55f).dp.toPx()
                 drawCircle(
-                    color = if (index % 3 == 0) Color(0xFF75E7E0).copy(alpha = 0.48f) else Color.White.copy(alpha = 0.24f),
+                    color = if (index % 3 == 0) {
+                        Color(0xFF75E7E0).copy(alpha = 0.48f)
+                    } else {
+                        Color.White.copy(alpha = 0.24f)
+                    },
                     radius = radius,
                     center = androidx.compose.ui.geometry.Offset(x, y),
                 )
@@ -262,7 +308,9 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                     )
                 }
                 Box(
-                    modifier = Modifier.size(132.dp).background(Color(0xFF111A2B), CircleShape),
+                    modifier = Modifier
+                        .size(132.dp)
+                        .background(Color(0xFF111A2B), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
@@ -274,20 +322,27 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             }
             Text(
                 text = "SurSargam.",
-                style = TextStyle(fontSize = 29.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
+                style = TextStyle(
+                    fontSize = 29.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.2.sp,
+                ),
                 color = Color.White,
                 modifier = Modifier.graphicsLayer { alpha = contentAlpha.value },
             )
             Text(
                 text = "A world in every note.",
-                style = TextStyle(fontSize = 13.sp, letterSpacing = 2.1.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(
+                    fontSize = 13.sp,
+                    letterSpacing = 2.1.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
                 color = Color(0xFFB8C7D9),
                 modifier = Modifier.graphicsLayer { alpha = contentAlpha.value * 0.82f },
             )
         }
     }
 }
-
 internal class NavigationRestorationViewModel(
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
