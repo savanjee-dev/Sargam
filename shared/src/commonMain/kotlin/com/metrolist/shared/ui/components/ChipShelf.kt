@@ -110,6 +110,7 @@ private fun ShelfChip(
     val chipDescription = stringResource(Res.string.chip_content_description, text)
     ExpressiveFilterChip(
         selected = selected,
+        accentIndex = text.hashCode().ushr(1) % 3,
         onClick = onClick,
         modifier =
             Modifier.height(containerHeight).clearAndSetSemantics {
@@ -139,6 +140,7 @@ fun ExpressiveFilterChip(
     label: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    accentIndex: Int = 0,
 ) {
     val palettes =
         listOf(
@@ -146,7 +148,7 @@ fun ExpressiveFilterChip(
             MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer,
             MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer,
         )
-    val palette = palettes[text.hashCode().ushr(1) % palettes.size]
+    val palette = palettes[accentIndex.coerceIn(0, palettes.lastIndex)]
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
