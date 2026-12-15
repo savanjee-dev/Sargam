@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -119,6 +120,12 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 private fun SurSargamBrandSplash(onFinished: () -> Unit) {
+    val isDarkTheme = isSystemInDarkTheme()
+    val splashBackground = if (isDarkTheme) Color(0xFF171A1E) else Color(0xFFF7F8FC)
+    val primaryWave = if (isDarkTheme) Color(0xFF00DFFF) else Color(0xFF007F9E)
+    val secondaryWave = if (isDarkTheme) Color(0xFFE94DB4) else Color(0xFFB51F78)
+    val tertiaryWave = if (isDarkTheme) Color(0xFFFFB84D) else Color(0xFF9A5A00)
+    val foreground = if (isDarkTheme) Color.White else Color(0xFF171A1E)
     val logoScale = remember { Animatable(0.76f) }
     val textAlpha = remember { Animatable(0f) }
     val exitScale = remember { Animatable(1f) }
@@ -156,10 +163,10 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                     Brush.radialGradient(
                         colors =
                             listOf(
-                                Color(0xFF00DFFF).copy(alpha = 0.16f),
-                                Color(0xFFE94DB4).copy(alpha = 0.09f),
-                                Color(0xFFFFB84D).copy(alpha = 0.06f),
-                                Color(0xFF171A1E),
+                                primaryWave.copy(alpha = 0.16f),
+                                secondaryWave.copy(alpha = 0.09f),
+                                tertiaryWave.copy(alpha = 0.06f),
+                                splashBackground,
                             ),
                         radius = 900f,
                     ),
@@ -184,12 +191,12 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                     val secondProgress = (waveProgress + 0.48f) % 1f
                     val secondRadius = size.minDimension * (0.39f + secondProgress * 0.10f)
                     drawCircle(
-                        color = Color(0xFF00DFFF).copy(alpha = (1f - waveProgress) * 0.19f),
+                        color = primaryWave.copy(alpha = (1f - waveProgress) * 0.19f),
                         radius = firstRadius,
                         style = Stroke(width = 2.dp.toPx()),
                     )
                     drawCircle(
-                        color = Color(0xFFE94DB4).copy(alpha = (1f - secondProgress) * 0.13f),
+                        color = secondaryWave.copy(alpha = (1f - secondProgress) * 0.13f),
                         radius = secondRadius,
                         style = Stroke(width = 1.5.dp.toPx()),
                     )
@@ -198,8 +205,8 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                             Brush.radialGradient(
                                 colors =
                                     listOf(
-                                        Color(0xFFFFB84D).copy(alpha = 0.16f),
-                                        Color(0xFF00DFFF).copy(alpha = 0.08f),
+                                        tertiaryWave.copy(alpha = 0.16f),
+                                        primaryWave.copy(alpha = 0.08f),
                                         Color.Transparent,
                                     ),
                             ),
@@ -219,13 +226,13 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                         fontSize = 28.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                color = Color.White,
+                color = foreground,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = "Every note has a feeling.",
                 style = TextStyle(fontSize = 14.sp),
-                color = Color.White.copy(alpha = 0.82f),
+                color = foreground.copy(alpha = 0.76f),
                 modifier = Modifier.graphicsLayer { alpha = textAlpha.value },
             )
         }
