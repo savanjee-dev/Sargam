@@ -28,6 +28,11 @@ on:
         required: false
         default: false
         type: boolean
+      upload-source-artifact:
+        description: Upload a separate source archive as a workflow artifact
+        required: false
+        default: false
+        type: boolean
       artifact-name:
         description: Workflow artifact name
         required: false
@@ -312,6 +317,23 @@ jobs:
           path: |
             dist/*.apk
             dist/*-mapping.txt
+          if-no-files-found: error
+          retention-days: 4
+
+      - name: Create SurSargam source archive
+        if: inputs.upload-source-artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p source-dist
+          git archive --format=zip --output=source-dist/SurSargam-Source.zip HEAD
+
+      - name: Upload SurSargam source archive
+        if: inputs.upload-source-artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sursargam-source-zip
+          path: source-dist/SurSargam-Source.zip
           if-no-files-found: error
           retention-days: 4
 
