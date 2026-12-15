@@ -10,12 +10,6 @@ on:
     branches:
       - sargam/phase-1-foundation
   workflow_dispatch:
-    inputs:
-      variant:
-        description: APK variant to build and upload as an artifact
-        type: choice
-        options: [release, debug, foss]
-        default: release
 
 concurrency:
   # Keep manual builds isolated; branch pushes share a group so newer commits
@@ -31,11 +25,11 @@ jobs:
       contents: read
     with:
       # Pull requests use debug validation; working-branch pushes produce signed release APKs.
-      variant: ${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'release' }}
-      # Keep the APK downloadable for both automatic and manual builds.
-      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request' }}
-      # Release builds on the working branch must pass the signing verification gate.
-      require-signing: ${{ github.event_name != 'pull_request' && (inputs.variant || 'release') != 'debug' }}
+      variant: ${{ github.event_name == 'pull_request' && 'debug' || 'release' }}
+      # Only publish the installable release APK. PR debug builds are validation-only and never appear as downloadable app artifacts.
+      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+      # Every distributable build must use the release signing key.
+      require-signing: ${{ github.event_name != 'pull_request' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
@@ -43,8 +37,8 @@ jobs:
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
-      LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
-      LASTFM_SECRET: ${{ inputs.variant != 'foss' && secrets.LASTFM_SECRET || '' }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY || '' }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET || '' }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      LYPRIO_BASE_URL: ${{ inputs.variant != 'foss' && secrets.LYPRIO_BASE_URL || '' }}
-      LYPRIO_HMAC_KEY: ${{ inputs.variant != 'foss' && secrets.LYPRIO_HMAC_KEY || '' }}
+      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL || '' }}
+      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY || '' }}
