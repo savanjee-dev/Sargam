@@ -2294,21 +2294,30 @@ private fun AppTitleWithUpdateWarning(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (title == "SUR SARGAM") {
-            Image(
-                painter = painterResource(com.metrolist.android.R.drawable.ic_launcher_foreground),
-                contentDescription = null,
-                modifier = Modifier.size(28.dp).clip(CircleShape),
-                contentScale = ContentScale.Crop,
-            )
             Text(
-                text =
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("SUR ") }
-                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.tertiary)) { append("SARGAM") }
-                    },
+                text = "Sur",
+                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleLargeEmphasized,
+                overflow = TextOverflow.Clip,
+                style = MaterialTheme.typography.titleMediumEmphasized,
+            )
+            Box(
+                modifier = Modifier.size(22.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(com.metrolist.android.R.drawable.ic_launcher_foreground),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    contentScale = ContentScale.Fit,
+                )
+            }
+            Text(
+                text = "Sangam",
+                color = MaterialTheme.colorScheme.tertiary,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                style = MaterialTheme.typography.titleMediumEmphasized,
             )
         } else {
             Text(
