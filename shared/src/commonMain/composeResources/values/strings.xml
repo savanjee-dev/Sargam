@@ -36,6 +36,9 @@
     </plurals>
 
     <!-- Home -->
+    <string name="sargam_brand_byline" translatable="false">BY SAVAN JEE</string>
+    <string name="sargam_home_tagline">Your sound. Your space.</string>
+    <string name="sargam_home_supporting">Find the music that moves you.</string>
     <!-- Translators: Home-screen destination that opens listening history. -->
     <string name="history">Listening history</string>
 
@@ -81,6 +84,8 @@
     <!-- Search -->
     <!-- Translators: Imperative action label for search in the multiple app screens. -->
     <string name="search">Search</string>
+    <string name="sargam_search_subtitle">Find tracks, artists, albums and playlists.</string>
+    <string name="sargam_library_subtitle">Your saved music, all in one place.</string>
     <!-- Translators: Imperative action label for library in the search. -->
     <string name="search_library">Search your library</string>
     <!-- Translators: Label for filter library in the multiple app screens. -->
