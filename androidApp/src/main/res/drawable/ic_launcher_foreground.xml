@@ -1,17 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:height="108dp"
     android:width="108dp"
-    android:viewportWidth="30.0"
-    android:viewportHeight="32.0">
-    <group
-        android:scaleX="0.47"
-        android:scaleY="0.5"
-        android:translateX="7.8"
-        android:translateY="8.0">
-        <path
-            android:fillColor="#00000000"
-            android:pathData="M9.5,15.5L3.707,21.293C3.317,21.684 3.317,22.317 3.707,22.707L9.293,28.293C9.683,28.684 10.317,28.684 10.707,28.293L16.707,22.293C16.895,22.105 17,21.851 17,21.586V4.468C17,3.578 18.074,3.132 18.705,3.759L28,13"
-            android:strokeColor="@color/ic_launcher_glyph"
-            android:strokeWidth="5.0" />
-    </group>
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Hand-drawn Sur/Sargam sound-swirl with a bansuri woven through the melody. -->
+    <path android:pathData="M24,43 C34,22 57,20 68,33 C79,46 65,58 51,53 C39,49 33,60 42,69 C51,78 72,75 83,62"
+        android:strokeColor="#A0000000" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M24,43 C34,22 57,20 68,33 C79,46 65,58 51,53 C39,49 33,60 42,69 C51,78 72,75 83,62"
+        android:strokeColor="#00DFFF" android:strokeWidth="5.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M29,79 C40,87 56,88 70,80 C78,76 83,69 87,62"
+        android:strokeColor="#A64DFF" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M23,72 L82,39" android:strokeColor="#A0000000" android:strokeWidth="10" android:strokeLineCap="round"/>
+    <path android:pathData="M23,72 L82,39" android:strokeColor="#FFB84D" android:strokeWidth="6.4" android:strokeLineCap="round"/>
+    <path android:pathData="M34,65 L34,68 M45,59 L45,62 M56,53 L56,56 M67,47 L67,50 M77,41 L77,44"
+        android:strokeColor="#542B22" android:strokeWidth="2.5" android:strokeLineCap="round"/>
+    <path android:pathData="M18,34 C15,29 17,24 22,22" android:strokeColor="#FF6A75" android:strokeWidth="3.4" android:strokeLineCap="round"/>
+    <path android:pathData="M83,27 C88,28 91,32 90,37" android:strokeColor="#FF6A75" android:strokeWidth="3.4" android:strokeLineCap="round"/>
+    <path android:pathData="M20,84 C17,88 19,92 24,94" android:strokeColor="#FFAD45" android:strokeWidth="3.4" android:strokeLineCap="round"/>
+    <path android:pathData="M27.2,27 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0" android:fillColor="#FF6A75"/>
+    <path android:pathData="M85.2,52 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0" android:fillColor="#E94DB4"/>
+    <path android:pathData="M69.2,88 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0" android:fillColor="#00DFFF"/>
 </vector>
