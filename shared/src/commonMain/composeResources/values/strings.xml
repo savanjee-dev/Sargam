@@ -773,7 +773,7 @@
     <!-- Translators: Label for credits desktop lead in the About screen. -->
     <string name="credits_desktop_lead">Lead Desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
-    <string name="credits_creator">Creator of Metrolist</string>
+    <string name="credits_creator">Creator of SurSargam</string>
     <!-- Translators: Heading for Rich Presence in the Discord integration. -->
     <string name="discord_rpc_title" translatable="false">Discord Rich Presence</string>
     <!-- Translators: Label for credits android developer in the About screen. -->
@@ -4528,7 +4528,7 @@
     <!-- Translators: Imperative action label for sign in before spotify import; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about unknown; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for filename in the Backup & Restore. -->
-    <string name="backup_filename_prefix" translatable="false">metrolist-backup</string>
+    <string name="backup_filename_prefix" translatable="false">sursargam-backup</string>
     <!-- Translators: Imperative action label for create backup countdown in the Backup & Restore. %1$d is the seconds remaining before backup creation. -->
     <string name="create_backup_countdown">Create backup (%1$d)</string>
 
@@ -5403,7 +5403,7 @@
     <string name="import_error_playlist_tracks_unavailable">Could not load the playlist's tracks from %1$s. Export the playlist and paste the track list.</string>
     <string name="import_error_album_tracks_unavailable">Could not load the album's tracks from %1$s. Export the album and paste the track list.</string>
 <string name="audio_boost">Preamp</string>
-<string name="equalizer_usage_warning">The Metrolist team assumes no responsibility for your use of MetroEQ.</string>
+<string name="equalizer_usage_warning">The SurSargam team assumes no responsibility for your use of MetroEQ.</string>
 <string name="playlist_cover_updated">Playlist cover updated</string>
 <string name="playlist_cover_removed">Custom cover removed</string>
 <string name="login">Login</string>
