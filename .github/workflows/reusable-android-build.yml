@@ -175,10 +175,6 @@ jobs:
           accept-android-sdk-licenses: false
           packages: ''
 
-      - name: Install Android SDK packages
-        shell: bash
-        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
-
       - name: Prepare Android signing
         if: inputs.variant != 'debug'
         id: signing
