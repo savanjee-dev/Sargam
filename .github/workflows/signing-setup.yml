@@ -1,0 +1,60 @@
+name: Signing Setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sargam-signing-setup
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate protected Android signing key
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate signing password
+        shell: bash
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SIGNING_PASSWORD" || ${#SIGNING_PASSWORD} -lt 20 ]]; then
+            echo "::error::Add a strong SIGNING_PASSWORD repository secret of at least 20 characters before running this workflow."
+            exit 1
+          fi
+
+      - name: Generate keystore and protected Base64 copy
+        shell: bash
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p signing-backup
+          keytool -genkeypair \
+            -v \
+            -keystore "$RUNNER_TEMP/sargam-release.jks" \
+            -storetype JKS \
+            -storepass "$SIGNING_PASSWORD" \
+            -keypass "$SIGNING_PASSWORD" \
+            -alias sargam-release \
+            -keyalg RSA \
+            -keysize 4096 \
+            -validity 10000 \
+            -dname "CN=Sargam Release, OU=Android, O=Savan Jee, C=IN" \
+            -noprompt
+          base64 -w 0 "$RUNNER_TEMP/sargam-release.jks" > signing-backup/KEYSTORE_PATH.txt
+          chmod 600 signing-backup/KEYSTORE_PATH.txt
+          test -s signing-backup/KEYSTORE_PATH.txt
+
+      - name: Upload protected keystore copy (1 day)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sargam-signing-backup
+          path: signing-backup/KEYSTORE_PATH.txt
+          if-no-files-found: error
+          retention-days: 1
