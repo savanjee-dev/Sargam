@@ -1113,6 +1113,7 @@ fun GridCard(
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    artworkShape: Shape? = null,
 ) {
     val isArtist = artistId != null
     Column(
@@ -1128,7 +1129,7 @@ fun GridCard(
                 localArtwork = localArtwork,
                 iconSize = 56.dp,
                 cornerRadius = uiEnhanced(ThumbnailCornerRadius, 12.dp),
-                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
+                shape = artworkShape ?: artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
                 iconModifier = iconModifier,
                 overlay = artworkOverlay,
                 isPlaylistArtwork = isPlaylistArtwork,
@@ -1181,6 +1182,7 @@ fun ListCard(
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    artworkShape: Shape? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().height(48.dp),
@@ -1194,7 +1196,7 @@ fun ListCard(
             cover = cover,
             localArtwork = localArtwork,
             cornerRadius = ThumbnailCornerRadius,
-            shape = artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
+            shape = artworkShape ?: artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
             iconModifier = iconModifier,
             overlay = artworkOverlay,
             isPlaylistArtwork = isPlaylistArtwork,
