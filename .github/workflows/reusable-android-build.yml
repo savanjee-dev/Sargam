@@ -309,14 +309,23 @@ jobs:
             "${apksigners[-1]}" verify --verbose --print-certs "$apk"
           done
 
-      - name: Upload Android artifact
+      - name: Upload Android APK (uncompressed)
         if: inputs.upload-artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ${{ inputs.artifact-name }}
-          path: |
-            dist/*.apk
-            dist/*-mapping.txt
+          # Exactly one APK is collected for each build variant.
+          # archive:false makes the downloaded artifact the actual .apk file.
+          path: dist/*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 4
+
+      - name: Upload Android mapping file
+        if: inputs.upload-artifact && inputs.variant == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.artifact-name }}-mapping
+          path: dist/*-mapping.txt
           if-no-files-found: error
           retention-days: 4
 
