@@ -859,7 +859,7 @@ fun MetrolistApp(
         val shouldShowTopBar =
             navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
 
-        val useFloatingTopBar = (Settings.shared.floatingTopBar || displayedTopBarRoute == Screen.Home) && !hasDesktopCaption
+        val useFloatingTopBar = (Settings.shared.floatingTopBar || currentRoute == Screen.Home) && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
