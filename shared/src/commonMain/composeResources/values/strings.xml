@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Sargam.</string>
-    <string name="app_name_debug" translatable="false">Sargam. Debug</string>
+    <string name="app_name" translatable="false">SurSargam</string>
+    <string name="app_name_debug" translatable="false">SurSargam Debug</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -945,7 +945,7 @@
     <!-- Translators: Supporting text beneath the available option in the settings. -->
     <string name="settings_updates_available_description">A new Metrolist update is available</string>
     <!-- Translators: Heading for about in the settings. -->
-    <string name="settings_about_title">About Metrolist</string>
+    <string name="settings_about_title">About SurSargam</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
