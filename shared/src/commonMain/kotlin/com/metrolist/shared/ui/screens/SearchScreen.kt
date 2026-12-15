@@ -75,12 +75,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.remove_recent_search_action
+import com.metrolist.shared.generated.resources.sargam_search_subtitle
+import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.DropdownMenu
+import com.metrolist.shared.ui.components.SargamPageHeader
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
@@ -155,6 +158,16 @@ fun SearchScreen(
             val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
 
             Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (showSearchBar && query.isEmpty()) {
+                    Box(
+                        modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth(),
+                    ) {
+                        SargamPageHeader(
+                            title = stringResource(Res.string.search),
+                            subtitle = stringResource(Res.string.sargam_search_subtitle),
+                        )
+                    }
+                }
                 if (showSearchBar) {
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),
