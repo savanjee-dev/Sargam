@@ -1,6 +1,5 @@
 package com.metrolist.android
 
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -144,17 +143,17 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
             Modifier
                 .fillMaxSize()
                 .background(
-                Brush.radialGradient(
+                    Brush.radialGradient(
                     colors =
                         listOf(
                             Color(0xFF00DFFF).copy(alpha = 0.16f),
-                                                    Color(0xFFE94DB4).copy(alpha = 0.09f),
+                            Color(0xFFE94DB4).copy(alpha = 0.09f),
                             Color(0xFFFFB84D).copy(alpha = 0.06f),
                             Color(0xFF171A1E),
                         ),
                     radius = 900f,
+                    ),
                 ),
-            ),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -190,7 +189,7 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
                             Brush.radialGradient(
                                 colors =
                                     listOf(
-                                                                                Color(0xFFFFB84D).copy(alpha = 0.16f),
+                                        Color(0xFFFFB84D).copy(alpha = 0.16f),
                                         Color(0xFF00DFFF).copy(alpha = 0.08f),
                                         Color.Transparent,
                                     ),
