@@ -240,7 +240,7 @@
     <string name="about">Hum</string>
     <string name="credits_android_lead">Mukhya Android ka developer</string>
     <string name="credits_desktop_lead">Mukhya computer app developer</string>
-    <string name="credits_creator">Metrolist banane wale</string>
+    <string name="credits_creator">Creator</string>
     <string name="credits_android_developer">Android ke developer</string>
     <string name="credits_desktop_developer">Computer app ke developer</string>
     <string name="credits_macos_developer">macOS ke developer</string>
@@ -252,7 +252,7 @@
     <string name="open_github_profile">Github ki profile khole</string>
     <string name="sponsor_developer">Developer ki madad kare</string>
     <string name="credits_license_name">License</string>
-    <string name="credits_license_desc">Metrolist GPL-3.0 license ke antargat aata hai.</string>
+    <string name="credits_license_desc">Licensed under GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Devmode pehle se hi chaalu hai</string>
     <string name="discord_enable_rich_presence">Discord par dikhaye ki kya sun rahe hai</string>
     <string name="discord_listen_to_metrolist">Metrolist me sune</string>
@@ -295,8 +295,8 @@
     <string name="settings_application_about">App aur baare me</string>
     <string name="settings_open_supported_links_title">Samarthit link kholein</string>
     <string name="settings_updates_title">Badlaw</string>
-    <string name="settings_updates_available_description">Metrolist ki ek nayi badlaw uplabdh hai</string>
-    <string name="settings_about_title">Metrolist ke baare me</string>
+    <string name="settings_updates_available_description">SurSargam ki ek nayi badlaw uplabdh hai</string>
+    <string name="settings_about_title">SurSargam ke baare me</string>
     <string name="settings_search_placeholder">Settings khoje</string>
     <string name="settings_search_no_results">Koi settings nahi mili</string>
     <string name="settings_search_no_results_desc">%1$s ke jaisi kuch nahi mili</string>
@@ -463,11 +463,11 @@
         <item quantity="other">Aayat kiye gaye %1$d gaane</item>
     </plurals>
     <string name="backup_restore_export_desc">ZIP file me settings, library ki database, geet suchiya, pasand, aur itihas niryat kare</string>
-    <string name="backup_restore_import_desc">Metrolist backup ko vapas laye. Safaltapurwak vapas liye jaane par app fir se shuru hoga.</string>
+    <string name="backup_restore_import_desc">SurSargam backup ko vapas laye. Safaltapurwak vapas liye jaane par app fir se shuru hoga.</string>
     <string name="backup_restore_busy">Kiya jaa raha…</string>
     <string name="backup_sensitive_title">Samwedansheel backup</string>
     <string name="backup_sensitive_message">Backup me aapke API chabhiya, authentication cookies, session tokens, aur anya samwedansheel jaankariya hai. File jiske pas hogi wo aapke account tak pohonch sakte hain. Ise SURAKSHIT ROOP se rakhe aur kabhi SAJHA NA KARE.</string>
-    <string name="restore_in_progress">Backup vapas liya jaa raha hai…\nMetrolist apne aap fir se shuru hoga.</string>
+    <string name="restore_in_progress">Backup vapas liya jaa raha hai…\nSurSargam apne aap fir se shuru hoga.</string>
     <string name="scrobble_tap_to_disconnect">Jod hatane ke liye dabaye</string>
     <string name="scrobble_enable">Sunne ka record shuru kare</string>
     <string name="scrobble_now_playing">Ab badlaw chalaye jaa rahe</string>
@@ -488,7 +488,7 @@
     <string name="listenbrainz_now_playing_description">Chal rahe gaane ko ListenBrainz par dikhaye</string>
     <string name="listenbrainz_connect_title">ListenBrainz jode</string>
     <string name="listenbrainz_user_token">Upyogta ki token</string>
-    <string name="restore_database_incompatible">Ye vapas laane ke liye %1$d database version ka prayog karta hai, par humara app %2$d version ka prayog karta hai. Metrolist ke badlaw ko pura kare aur fir se koshish kare.</string>
+    <string name="restore_database_incompatible">Ye vapas laane ke liye %1$d database version ka prayog karta hai, par humara app %2$d version ka prayog karta hai. SurSargam ke badlaw ko pura kare aur fir se koshish kare.</string>
     <string name="restore_failed_detail">%1$s ke dauran vapas nahi liya gaya..\n\nKaaran: %2$s</string>
     <string name="restore_error_unknown">Koi adhik jaankariya uplabdh nahi.</string>
     <string name="restore_stage_reading_backup">Vapas li jaa rahi file ko padha jaa raha hai</string>
@@ -715,7 +715,7 @@
     <string name="onboarding_continue_without_migration">Khaali library ke saath aage badhein</string>
     <string name="onboarding_migration_recovery_description">Aap dobara koshish kar sakte hain ya khaali library ke saath aage badh sakte hain. Aapke purane database ki recovery copy is device par rahegi. Setup ke baad aap backup restore kar sakte hain.</string>
     <string name="onboarding_migration_failed">Aapki library taiyar nahi ho saki. Aapka purana data surakshit hai.</string>
-    <string name="onboarding_library_migrated_description">Aapki geet suchiyan, itihaas, pasand kiye gaye gaane aur library ka data Metrolist ke is version mein taiyar hain.</string>
+    <string name="onboarding_library_migrated_description">Aapki geet suchiyan, itihaas, pasand kiye gaye gaane aur library ka data SurSargam ke is version mein taiyar hain.</string>
     <string name="onboarding_notifications_denied">Notifications band hain. Aap inhe baad mein Android ki app settings mein chalu kar sakte hain, ya aage badhne ke liye Nahi chunein.</string>
     <string name="mini_player_video_prerequisite">Pehle Gaane chalana settings mein Music video chalaen chalu karein</string>
     <string name="download_folder_access_failed">Is folder ki access save nahi ho saki. Aisa folder chunein jise padhne aur likhne ki anumati ho.</string>
@@ -804,8 +804,8 @@
     <string name="theme_color_rose">Gulabi</string>
     <string name="theme_color_red">Laal</string>
     <string name="theme_color_gold">Sunehra</string>
-    <string name="backup_unsupported_format">Metrolist ka yeh version is backup format ko support nahi karta.</string>
-    <string name="backup_unsupported_database">Is backup mein database ka version Metrolist ke is version mein samarthit nahi hai.</string>
+    <string name="backup_unsupported_format">SurSargam ka yeh version is backup format ko support nahi karta.</string>
+    <string name="backup_unsupported_database">Is backup mein database ka version SurSargam ke is version mein samarthit nahi hai.</string>
     <string name="backup_too_large">Backup ka aakar ya entries ki sankhya tay seema se zyada hai.</string>
     <string name="backup_invalid_data">Backup padha ya satyapit nahi kiya ja saka. Yeh kharab ho sakta hai ya ismein asamarthit data ho sakta hai.</string>
     <string name="search_history_removal_failed">Account ka khoj itihaas saaf nahi ho saka. Internet se judne par dobara koshish karein.</string>
@@ -816,9 +816,9 @@
     <string name="top_period_past_year">Pichhla saal</string>
     <string name="onboarding_welcome_description">Pehli baar sunne se pehle gopniyata aur system ki anumatiyan set karein.</string>
     <string name="onboarding_migration_title">Aapki v13 library yahan hai</string>
-    <string name="onboarding_migration_description">Hamein Metrolist ka ek alag database mila hai. Geet suchiyan, sunne ka itihas, pasand kiye gaye gaane aur library ka data yahin migrate karein. Migration fail hone par aap asli database vapas la sakte hain.</string>
+    <string name="onboarding_migration_description">Hamein SurSargam ka ek alag database mila hai. Geet suchiyan, sunne ka itihas, pasand kiye gaye gaane aur library ka data yahin migrate karein. Migration fail hone par aap asli database vapas la sakte hain.</string>
     <string name="onboarding_migration_complete_title">Aapka khata migrate ho gaya</string>
-    <string name="onboarding_migration_complete_description">Aapka khata, geet suchiyan, sunne ka itihas, pasand kiye gaye gaane aur library ka data Metrolist ke is version mein taiyar hain.</string>
+    <string name="onboarding_migration_complete_description">Aapka khata, geet suchiyan, sunne ka itihas, pasand kiye gaye gaane aur library ka data SurSargam ke is version mein taiyar hain.</string>
     <string name="onboarding_crash_reports_title">Metrolist ko behtar banane mein madad karein</string>
     <string name="onboarding_crash_reports_description">Samasyaon ko dhoondhne aur theek karne mein hamari madad ke liye Sentry se vaikalpik diagnostic jaankari saajha karein. Aap ise kabhi bhi Settings mein badal sakte hain.</string>
     <string name="onboarding_notifications_title">Suchnaon ki anumati dein</string>
@@ -838,7 +838,7 @@
     <string name="onboarding_settings_hint">Metrolist ko apne hisaab se badalne ke liye upar daayein menu se Settings kholein.</string>
     <string name="onboarding_no_saved_accounts">Koi juda hua khata nahi mila.</string>
     <string name="onboarding_account_picture">%1$s ki profile tasveer</string>
-    <string name="onboarding_backup_picker_title">Metrolist ka backup vapas layein</string>
+    <string name="onboarding_backup_picker_title">SurSargam ka backup vapas layein</string>
     <string name="onboarding_backup_picker_error">Backup chunne ka vikalp khul nahi saka: %1$s</string>
     <string name="onboarding_backup_restore_failed">Backup vapas nahi laya ja saka: %1$s</string>
     <string name="new_badge">Naya</string>
@@ -854,7 +854,7 @@
     <string name="settings_appearance_overview">Theme, fonts aur player ka roop</string>
     <string name="settings_android_auto_overview">Car ki playlists aur jaldi jodne ki manzil</string>
     <string name="settings_about_overview">Yogdan dene wale, samuday ke links aur license</string>
-    <string name="settings_supported_links_overview">Chune ki kaun se YouTube links Metrolist me khulenge</string>
+    <string name="settings_supported_links_overview">Chune ki kaun se YouTube links SurSargam me khulenge</string>
     <string name="settings_equalizer_overview">Aawaz ke presets, frequency bands aur profiles</string>
     <string name="settings_fonts_overview">Font chunna aur import karna</string>
     <string name="settings_artwork_overview">Animated covers, tasviro ke srot aur video ki gunvatta</string>
@@ -870,7 +870,7 @@
     <string name="settings_listen_together_overview">Server, judne ki maange aur gaano ke sujhav</string>
     <string name="settings_device_connect_overview">Aas-paas ke devices, pairing aur door se playback</string>
     <string name="settings_release_overview">Release ki jaankari aur install karne ke vikalp</string>
-    <string name="settings_notification_access_summary">Chune ki Android, Metrolist ki kaun si notifications dikhayega</string>
+    <string name="settings_notification_access_summary">Chune ki Android, SurSargam ki kaun si notifications dikhayega</string>
     <string name="settings_crash_reports_summary">Bachayi hui crash reports padhe aur share kare</string>
     <string name="settings_content_language_summary">YouTube Music ki khoj aur sujhavo ki bhasha</string>
     <string name="settings_content_country_summary">YouTube Music ki lokpriya gaano ki suchi aur sujhavo ka kshetra</string>
@@ -890,7 +890,7 @@
     <string name="settings_canvas_playback_summary">Player ke peeche chhote clips ya poora music video chalaye</string>
     <string name="settings_normalization_summary">Gaano ki aawaz barabar kare taaki bada antar na ho</string>
     <string name="settings_loudness_target_summary">Audio normalization chalu hone par aawaz ka lakshya star tay kare</string>
-    <string name="settings_stop_on_close_summary">Haal ke apps se Metrolist hatane par playback roke</string>
+    <string name="settings_stop_on_close_summary">Haal ke apps se SurSargam hatane par playback roke</string>
     <string name="settings_screen_awake_summary">Chune ki player ya lyrics screen ko chalu rakhenge ya nahi</string>
     <string name="settings_translation_mode_summary">Shabdo ka anuvad kare ya unka uchcharan chuni hui lipi me likhe</string>
     <string name="settings_translation_provider_summary">Lyrics ka anuvad karne wali seva chune</string>
@@ -909,7 +909,7 @@
     <string name="settings_reset_download_folder_summary">Download kiye gaye gaano ke liye default folder istemal kare</string>
     <string name="settings_diagnostic_logs_summary">App ka jaanch log padhe aur copy kare</string>
     <string name="settings_log_directory_summary">File manager me bachayi hui log files dekhe</string>
-    <string name="settings_check_releases_summary">GitHub par Metrolist ka naya version khoje</string>
+    <string name="settings_check_releases_summary">GitHub par SurSargam ka naya version khoje</string>
     <string name="settings_share_apk_summary">Install kiye gaye app ka package file ke roop me share kare</string>
     <string name="settings_system_font_summary">Operating system ka diya hua font istemal kare</string>
     <string name="settings_thumbnail_shape_summary">Bade player me cover ka aakar chune</string>
