@@ -28,6 +28,11 @@ on:
         required: false
         default: false
         type: boolean
+      publish-release:
+        description: Publish the APK and source ZIP as separate GitHub release assets
+        required: false
+        default: false
+        type: boolean
       artifact-name:
         description: Workflow artifact name
         required: false
@@ -303,6 +308,36 @@ jobs:
           for apk in dist/*.apk; do
             "${apksigners[-1]}" verify --verbose --print-certs "$apk"
           done
+
+      - name: Prepare separate SurSargam release files
+        if: inputs.publish-release && inputs.assemble
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          apk=$(find dist -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$apk"
+          cp "$apk" dist/SurSargam.apk
+          git archive --format=zip --prefix=SurSargam-Source/ HEAD -o dist/SurSargam-Source.zip
+          test -s dist/SurSargam.apk
+          test -s dist/SurSargam-Source.zip
+          echo "Prepared separate assets:"
+          ls -lh dist/SurSargam.apk dist/SurSargam-Source.zip
+
+      - name: Publish separate APK and source ZIP downloads
+        if: inputs.publish-release && inputs.assemble
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="sursargam-${APP_VERSION}-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/SurSargam.apk dist/SurSargam-Source.zip \
+            --title "SurSargam ${APP_VERSION} (Build ${GITHUB_RUN_NUMBER})" \
+            --notes "Separate installable APK and complete source ZIP from commit ${GITHUB_SHA}." \
+            --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
 
       - name: Upload Android artifact
         if: inputs.upload-artifact
