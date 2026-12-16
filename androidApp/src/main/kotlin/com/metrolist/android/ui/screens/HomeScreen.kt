@@ -398,43 +398,14 @@ fun HomeScreen(
                     else -> {
                         item(key = "sursargam_welcome") {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(14.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
-                                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f),
-                                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
-                                                ),
-                                            ),
-                                            RoundedCornerShape(26.dp),
-                                        )
-                                        .padding(horizontal = 20.dp, vertical = 22.dp),
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Text(
-                                            text = "YOUR SOUNDTRACK",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                        Text(
-                                            text = "Good music. Good mood.",
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                        Text(
-                                            text = "Your library and new discoveries, together.",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                                Text("Your music", style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    text = "Quick access",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     LibraryQuickAccessTile(
                                         title = "Liked Songs",
@@ -479,7 +450,7 @@ fun HomeScreen(
                                         onClick = { onNavigateToLibrary(LibraryFilterType.TRACKS) },
                                     )
                                 }
-                                Text("Discover", style = MaterialTheme.typography.titleLarge)
+                                Text("Discover", style = MaterialTheme.typography.titleMedium)
                                 ChipShelf(
                                     options = uiState.chips,
                                     selectedOption = selectedChip,
@@ -505,16 +476,8 @@ fun HomeScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
-                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.07f),
-                            MaterialTheme.colorScheme.surface,
-                        ),
-                    ),
-                ).nestedScroll(fabNestedScrollConnection),
+                .background(MaterialTheme.colorScheme.surface)
+                .nestedScroll(fabNestedScrollConnection),
     ) {
         if (enablePullToRefresh) {
             val pullToRefreshState = rememberPullToRefreshState()
@@ -662,15 +625,18 @@ private fun LibraryQuickAccessTile(
 ) {
     Column(
         modifier = modifier
-            .background(Brush.linearGradient(colors), RoundedCornerShape(20.dp))
+            .background(
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+                RoundedCornerShape(16.dp),
+            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 15.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
             text = symbol,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
         )
         Text(
             text = title,
