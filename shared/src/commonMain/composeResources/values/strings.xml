@@ -940,7 +940,7 @@
     <!-- Translators: Supporting text beneath the available option in the settings. -->
     <string name="settings_updates_available_description">A new SurSargam update is available</string>
     <!-- Translators: Heading for about in the settings. -->
-    <string name="settings_about_title"></string>
+    <string name="settings_about_title">About</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
