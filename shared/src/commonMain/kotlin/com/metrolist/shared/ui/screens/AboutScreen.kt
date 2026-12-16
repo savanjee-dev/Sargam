@@ -84,7 +84,6 @@ import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.generated.resources.metro_easter_egg_disabled
 import com.metrolist.shared.generated.resources.metro_easter_egg_enabled
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.stands_with_palestine
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
@@ -129,6 +128,7 @@ fun AboutScreen(
     val playLabel = stringResource(Res.string.play)
     val uriHandler = LocalUriHandler.current
     var selectedContributor by remember { mutableStateOf<AboutContributor?>(null) }
+    var showOriginalProjectCredits by rememberSaveable { mutableStateOf(false) }
     val openCommunityLink =
         onOpenCommunityLink ?: { link: AboutCommunityLink ->
             val _ = runCatching { uriHandler.openUri(link.url) }
@@ -186,11 +186,16 @@ fun AboutScreen(
         containerColor = if (onNavigateBack == null) Color.Transparent else colorScheme.surface,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (onNavigateBack != null) {
+            if (onNavigateBack != null || showOriginalProjectCredits) {
                 CollapsingTopAppBar(
-                    title = text.title,
+                    title = if (showOriginalProjectCredits) "Credits" else "",
                     navigationIcon = {
-                        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = {
+                                if (showOriginalProjectCredits) showOriginalProjectCredits = false else onNavigateBack?.invoke()
+                            },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back),
@@ -224,6 +229,17 @@ fun AboutScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (showOriginalProjectCredits) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text("Original project", style = MaterialTheme.typography.labelLarge, color = colorScheme.onSurfaceVariant)
+                    Text("Metrolist", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    Text("License", style = MaterialTheme.typography.labelLarge, color = colorScheme.onSurfaceVariant)
+                    Text("GNU General Public License v3.0 (GPL-3.0)", style = MaterialTheme.typography.bodyLarge)
+                }
+            } else {
             AppHeaderCard(
                 logo = logo,
                 appName = appName,
@@ -272,26 +288,42 @@ fun AboutScreen(
                 onContributorLongClick = onContributorLongClick,
             )
 
-            Text(
-                text = text.licenseDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable(role = Role.Button, onClickLabel = text.license) { openCommunityLink(aboutLicenseLink) }
-                        .padding(16.dp),
-            )
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showOriginalProjectCredits = true },
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(MetrolistIcons.Outlined.Info, contentDescription = null, tint = colorScheme.onSurfaceVariant)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Credits", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text("Original project and license", style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
+                    }
+                    Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = colorScheme.onSurfaceVariant)
+                }
+            }
 
-            Text(
-                text = stringResource(Res.string.stands_with_palestine),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("🇮🇳", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = "  संगीत ही साधना है।",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
+            }
         }
     }
 
