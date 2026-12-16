@@ -170,6 +170,27 @@ object HomeShelfBuilder {
                 }
             }
 
+            if (isVisible("quick_picks", text.quickPicks)) {
+                val uniqueQuickPicks =
+                    state.quickPicks
+                        .distinctBy(::canonicalHomeItemId)
+                        .filterNot { canonicalHomeItemId(it) in heardInShortsIds }
+                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                if (uniqueQuickPicks.isNotEmpty() && seenShelfTitles.add(text.quickPicks.trim().lowercase())) {
+                    add(
+                        HomeShelf(
+                            key = "quick_picks",
+                            title = text.quickPicks,
+                            items = uniqueQuickPicks,
+                            style = HomeShelfStyle.SONG_GRID,
+                            headerAction = HomeShelfHeaderAction.PLAY_ALL,
+                            rows = 4,
+                            excludedItemIds = heardInShortsIds,
+                        ),
+                    )
+                }
+            }
+
             if (isVisible("keep_listening", text.keepListening)) {
                 val listenAgainSection =
                     state.data?.firstOrNull { section ->
@@ -193,27 +214,6 @@ object HomeShelfBuilder {
                                 if (listenAgainSection != null) HomeShelfHeaderAction.BROWSE else HomeShelfHeaderAction.LOCAL,
                             browseId = listenAgainSection?.browseId,
                             params = listenAgainSection?.params,
-                        ),
-                    )
-                }
-            }
-
-            if (isVisible("quick_picks", text.quickPicks)) {
-                val uniqueQuickPicks =
-                    state.quickPicks
-                        .distinctBy(::canonicalHomeItemId)
-                        .filterNot { canonicalHomeItemId(it) in heardInShortsIds }
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
-                if (uniqueQuickPicks.isNotEmpty() && seenShelfTitles.add(text.quickPicks.trim().lowercase())) {
-                    add(
-                        HomeShelf(
-                            key = "quick_picks",
-                            title = text.quickPicks,
-                            items = uniqueQuickPicks,
-                            style = HomeShelfStyle.SONG_GRID,
-                            headerAction = HomeShelfHeaderAction.PLAY_ALL,
-                            rows = 4,
-                            excludedItemIds = heardInShortsIds,
                         ),
                     )
                 }
