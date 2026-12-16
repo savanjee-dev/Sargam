@@ -23,11 +23,11 @@ jobs:
     permissions:
       contents: write
     with:
-      variant: ${{ inputs.variant || (github.ref == 'refs/heads/fix/sursargam-original-metrolist-ui' && 'foss' || 'debug') }}
+      variant: ${{ inputs.variant || 'release' }}
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/fix/sursargam-original-metrolist-ui' }}
       artifact-name: SurSargam-APK
       publish-release: true
-      require-signing: ${{ inputs.variant != 'debug' }}
+      require-signing: ${{ (inputs.variant || 'release') != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
