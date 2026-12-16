@@ -327,9 +327,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Keep CI FOSS release APKs installable when a private release keystore is unavailable.
-            // Production standard releases still require the configured release keystore.
-            signingConfig = if (hasReleaseSigning) signingConfigs["release"] else signingConfigs.getByName("debug")
+            // Never sign a distributable release with the debug key. CI separately enforces
+            // that the original release keystore is configured before any release build runs.
+            signingConfig = if (hasReleaseSigning) signingConfigs["release"] else null
         }
         create("benchmark") {
             initWith(getByName("release"))
