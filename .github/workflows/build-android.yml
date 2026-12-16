@@ -23,6 +23,7 @@ jobs:
     permissions:
       contents: write
     with:
+      # Push builds must use the standard release flavor and its persistent signing key.
       variant: ${{ inputs.variant || 'release' }}
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/fix/sursargam-original-metrolist-ui' }}
       artifact-name: SurSargam-APK
