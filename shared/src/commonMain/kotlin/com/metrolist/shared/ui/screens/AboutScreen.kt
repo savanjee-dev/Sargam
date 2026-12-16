@@ -8,6 +8,10 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -55,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -128,6 +133,7 @@ fun AboutScreen(
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var creatorTapCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
@@ -186,7 +192,7 @@ fun AboutScreen(
 
     Scaffold(
         modifier = if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier,
-        containerColor = if (onNavigateBack == null) Color.Transparent else colorScheme.surface,
+        containerColor = Color(0xFF101827),
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null || showLicenses) {
@@ -235,15 +241,23 @@ fun AboutScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(
-                        text = stringResource(Res.string.about_license_heading),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = stringResource(Res.string.about_license_name),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    Card(
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF263B58)),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = stringResource(Res.string.about_license_heading),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color(0xFF9EDCFB),
+                            )
+                            Text(
+                                text = stringResource(Res.string.about_license_name),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Color.White,
+                            )
+                        }
+                    }
                 }
             } else {
                 AppHeaderCard(
@@ -259,20 +273,25 @@ fun AboutScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                 ) {
                     Text(
                         text = stringResource(Res.string.about_description),
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Brush.linearGradient(listOf(Color(0xFF174B58), Color(0xFF253B68), Color(0xFF44336C))))
+                            .padding(horizontal = 20.dp, vertical = 20.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colorScheme.onSurfaceVariant,
+                        color = Color(0xFFEAF7FF),
                         textAlign = TextAlign.Center,
                     )
                 }
 
                 CreatorCard(
                     colorScheme = colorScheme,
-                    onClick = ::handleCreatorTap,
+                    onClick = {
+                        handleCreatorTap()
+                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
+                    },
                 )
 
                 Card(
@@ -280,40 +299,48 @@ fun AboutScreen(
                         .fillMaxWidth()
                         .clickable { showLicenses = true },
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Brush.linearGradient(listOf(Color(0xFF57365F), Color(0xFF8B426C), Color(0xFF744D3C))))
+                            .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
                             MetrolistIcons.Outlined.Info,
                             contentDescription = null,
-                            tint = colorScheme.onSurfaceVariant,
+                            tint = Color(0xFFFFD4A6),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 stringResource(Res.string.about_licenses_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
                             )
                             Text(
                                 stringResource(Res.string.about_licenses_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = colorScheme.onSurfaceVariant,
+                                color = Color(0xFFFFE5D4),
                             )
                         }
                         Icon(
                             MetrolistIcons.Outlined.ChevronRight,
                             contentDescription = null,
-                            tint = colorScheme.onSurfaceVariant,
+                            tint = Color(0xFFFFD4A6),
                         )
                     }
                 }
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(listOf(Color(0xFF234D63), Color(0xFF44365F))),
+                            RoundedCornerShape(22.dp),
+                        )
+                        .padding(horizontal = 14.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -328,7 +355,7 @@ fun AboutScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
-                            color = colorScheme.onSurfaceVariant,
+                            color = Color(0xFFF3EFFF),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -364,19 +391,21 @@ private fun CreatorCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(Brush.linearGradient(listOf(Color(0xFF164D83), Color(0xFF4B3E91), Color(0xFF784477))))
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Surface(
                 modifier = Modifier.size(54.dp),
                 shape = CircleShape,
-                color = colorScheme.primaryContainer,
-                contentColor = colorScheme.onPrimaryContainer,
+                color = Color(0xFFBCEBFF),
+                contentColor = Color(0xFF173A60),
             ) {
                 Text(
                     text = "SJ",
@@ -390,24 +419,24 @@ private fun CreatorCard(
                 Text(
                     stringResource(Res.string.about_creator_title),
                     style = MaterialTheme.typography.labelMedium,
-                    color = colorScheme.primary,
+                    color = Color(0xFFBCEBFF),
                 )
                 Text(
                     stringResource(Res.string.about_creator_name),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = colorScheme.onSurface,
+                    color = Color.White,
                 )
                 Text(
                     stringResource(Res.string.about_creator_role),
                     style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
+                    color = Color(0xFFE0D9FF),
                 )
             }
             Icon(
                 MetrolistIcons.Outlined.ChevronRight,
                 contentDescription = null,
-                tint = colorScheme.onSurfaceVariant,
+                tint = Color(0xFFD7C9FF),
             )
         }
     }
@@ -423,6 +452,13 @@ private fun AppHeaderCard(
     colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
+    val gradientMotion = rememberInfiniteTransition(label = "aboutHeaderGradient")
+    val gradientProgress by gradientMotion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Reverse),
+        label = "aboutHeaderGradientProgress",
+    )
     val headerColors = listOf(
         Color(0xFF174B8F),
         Color(0xFF5540A8),
@@ -438,7 +474,13 @@ private fun AppHeaderCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.linearGradient(headerColors))
+                .background(
+                    Brush.linearGradient(
+                        colors = headerColors,
+                        start = Offset(gradientProgress * 360f, 0f),
+                        end = Offset(1_000f, 1_100f),
+                    ),
+                )
                 .logoStripes(logo, Color.White.copy(alpha = 0.07f))
                 .padding(horizontal = 24.dp, vertical = 26.dp),
         ) {
