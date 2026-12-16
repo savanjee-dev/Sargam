@@ -106,6 +106,8 @@ import com.metrolist.shared.ui.theme.appearanceDensity
 import com.metrolist.shared.youtube.playback.AndroidTokenProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -115,8 +117,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
-import java.util.UUID
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 private fun SurSargamBrandSplash(onFinished: () -> Unit) {
@@ -130,7 +130,8 @@ private fun SurSargamBrandSplash(onFinished: () -> Unit) {
     val flow by motion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(
+        animationSpec =
+            infiniteRepeatable(
             animation = tween(
                 durationMillis = 7200,
                 easing = androidx.compose.animation.core.LinearEasing,
