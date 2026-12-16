@@ -1,15 +1,17 @@
 /**
- * Metrolist Project (C) 2026
- * Licensed under GPL-3.0 | See git history for contributors
+ * SurSargam
+ * Licensed under GPL-3.0.
  */
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -23,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,21 +35,19 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,25 +55,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.about_play_favorite_song
+import com.metrolist.shared.generated.resources.about_creator_name
+import com.metrolist.shared.generated.resources.about_creator_role
+import com.metrolist.shared.generated.resources.about_creator_title
+import com.metrolist.shared.generated.resources.about_description
+import com.metrolist.shared.generated.resources.about_license_heading
+import com.metrolist.shared.generated.resources.about_license_name
+import com.metrolist.shared.generated.resources.about_licenses_subtitle
+import com.metrolist.shared.generated.resources.about_licenses_title
+import com.metrolist.shared.generated.resources.about_quote_heart
+import com.metrolist.shared.generated.resources.about_quote_life
+import com.metrolist.shared.generated.resources.about_quote_notes
+import com.metrolist.shared.generated.resources.about_quote_rhythm
+import com.metrolist.shared.generated.resources.about_quote_words
+import com.metrolist.shared.generated.resources.about_tagline
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.build_type_debug
@@ -81,20 +93,18 @@ import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.generated.resources.metro_easter_egg_disabled
 import com.metrolist.shared.generated.resources.metro_easter_egg_enabled
-import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.sursargam_indian_quote
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
-import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.sound.playMetroHonk
-import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
+@Suppress("UNUSED_PARAMETER")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
@@ -114,53 +124,29 @@ fun AboutScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
-    var showClickCount by rememberSaveable { mutableIntStateOf(0) }
+    var creatorTapCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
+    var showLicenses by rememberSaveable { mutableStateOf(false) }
+    var quoteIndex by rememberSaveable { mutableIntStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val text = rememberAboutScreenText()
     val devtoolsEnabledMessage = stringResource(Res.string.devtools_enabled)
     val devmodeAlreadyActiveMessage = stringResource(Res.string.devmode_already_active)
     val metroEnabledMessage = stringResource(Res.string.metro_easter_egg_enabled)
     val metroDisabledMessage = stringResource(Res.string.metro_easter_egg_disabled)
-    val playFavoriteMessage = stringResource(Res.string.about_play_favorite_song)
-    val playLabel = stringResource(Res.string.play)
-    val uriHandler = LocalUriHandler.current
-    var selectedContributor by remember { mutableStateOf<AboutContributor?>(null) }
-    var showOriginalProjectCredits by rememberSaveable { mutableStateOf(false) }
-    val openCommunityLink =
-        onOpenCommunityLink ?: { link: AboutCommunityLink ->
-            val _ = runCatching { uriHandler.openUri(link.url) }
-            Unit
-        }
+    val quotes = listOf(
+        stringResource(Res.string.about_quote_heart),
+        stringResource(Res.string.about_quote_notes),
+        stringResource(Res.string.about_quote_rhythm),
+        stringResource(Res.string.about_quote_words),
+        stringResource(Res.string.about_quote_life),
+    )
 
-    val onContributorLongClick: ((AboutContributor) -> Unit)? =
-        onPlayFavoriteSong?.let { play ->
-            { contributor ->
-                contributor.favoriteSongVideoId?.let { videoId ->
-                    coroutineScope.launch {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        if (snackbarHostState.showSnackbar(playFavoriteMessage, playLabel) == SnackbarResult.ActionPerformed) play(videoId)
-                    }
-                }
-            }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(7_000)
+            quoteIndex = (quoteIndex + 1) % quotes.size
         }
-
-    fun handleShowProfileClick(): Boolean {
-        if (++showClickCount >= 7) {
-            showClickCount = 0
-            val enableMetro = Settings.shared.sliderStyle != SliderStyle.METRO
-            Settings.shared.sliderStyle = if (enableMetro) SliderStyle.METRO else SliderStyle.DEFAULT
-            Settings.shared.metroEasterEggUnlocked = true
-            selectedContributor = null
-            if (enableMetro) playMetroHonk()
-            coroutineScope.launch {
-                snackbarHostState.currentSnackbarData?.dismiss()
-                snackbarHostState.showSnackbar(if (enableMetro) metroEnabledMessage else metroDisabledMessage)
-            }
-            return true
-        }
-        return false
     }
 
     fun handleLogoClick() {
@@ -175,23 +161,32 @@ fun AboutScreen(
         }
     }
 
+    fun handleCreatorTap() {
+        if (++creatorTapCount >= 7) {
+            creatorTapCount = 0
+            val enableMetro = Settings.shared.sliderStyle != SliderStyle.METRO
+            Settings.shared.sliderStyle = if (enableMetro) SliderStyle.METRO else SliderStyle.DEFAULT
+            Settings.shared.metroEasterEggUnlocked = true
+            if (enableMetro) playMetroHonk()
+            coroutineScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(if (enableMetro) metroEnabledMessage else metroDisabledMessage)
+            }
+        }
+    }
+
     Scaffold(
-        modifier =
-            if (onNavigateBack != null) {
-                modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
-            } else {
-                modifier
-            },
+        modifier = if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier,
         containerColor = if (onNavigateBack == null) Color.Transparent else colorScheme.surface,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (onNavigateBack != null || showOriginalProjectCredits) {
+            if (onNavigateBack != null || showLicenses) {
                 CollapsingTopAppBar(
-                    title = if (showOriginalProjectCredits) "Credits" else "",
+                    title = if (showLicenses) stringResource(Res.string.about_licenses_title) else "",
                     navigationIcon = {
                         IconButton(
                             onClick = {
-                                if (showOriginalProjectCredits) showOriginalProjectCredits = false else onNavigateBack?.invoke()
+                                if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
                             },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
@@ -201,11 +196,10 @@ fun AboutScreen(
                             )
                         }
                     },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor = colorScheme.surface,
-                            scrolledContainerColor = colorScheme.surfaceContainerHigh,
-                        ),
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = colorScheme.surface,
+                        scrolledContainerColor = colorScheme.surfaceContainerHigh,
+                    ),
                     scrollBehavior = scrollBehavior,
                 )
             }
@@ -218,144 +212,183 @@ fun AboutScreen(
         },
     ) { paddingValues ->
         Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScrollWithDrag(rememberScrollState())
-                    .padding(contentPadding)
-                    .padding(bottom = bottomInset),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScrollWithDrag(rememberScrollState())
+                .padding(contentPadding)
+                .padding(bottom = bottomInset),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            if (showOriginalProjectCredits) {
+            if (showLicenses) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("License", style = MaterialTheme.typography.labelLarge, color = colorScheme.onSurfaceVariant)
-                    Text("GNU General Public License v3.0 (GPL-3.0)", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = stringResource(Res.string.about_license_heading),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(Res.string.about_license_name),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
             } else {
-            AppHeaderCard(
-                logo = logo,
-                appName = appName,
-                version = version,
-                architecture = architecture,
-                isDebug = isDebug,
-                colorScheme = colorScheme,
-                onLogoClick = ::handleLogoClick,
-            )
+                AppHeaderCard(
+                    logo = logo,
+                    appName = appName,
+                    version = version,
+                    architecture = architecture,
+                    isDebug = isDebug,
+                    colorScheme = colorScheme,
+                    onLogoClick = ::handleLogoClick,
+                )
 
-            CommunitySection(
-                text = text,
-                onOpenLink = openCommunityLink,
-            )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.about_description),
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
 
-            CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),
-                text = text,
-                title = text.creatorSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
+                CreatorCard(
+                    colorScheme = colorScheme,
+                    onClick = ::handleCreatorTap,
+                )
 
-            CollaboratorsList(
-                contributors = AboutContributors.leads,
-                text = text,
-                title = text.leadsSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
-
-            CollaboratorsList(
-                contributors = AboutContributors.collaborators,
-                text = text,
-                colorScheme = colorScheme,
-                onContributorClick = { contributor ->
-                    val unlockedNow = isShowProfile(contributor) && handleShowProfileClick()
-                    if (!unlockedNow) {
-                        selectedContributor = contributor
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showLicenses = true },
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            MetrolistIcons.Outlined.Info,
+                            contentDescription = null,
+                            tint = colorScheme.onSurfaceVariant,
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(Res.string.about_licenses_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                stringResource(Res.string.about_licenses_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            MetrolistIcons.Outlined.ChevronRight,
+                            contentDescription = null,
+                            tint = colorScheme.onSurfaceVariant,
+                        )
                     }
-                },
-                onContributorLongClick = onContributorLongClick,
-            )
+                }
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showOriginalProjectCredits = true },
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
-            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(MetrolistIcons.Outlined.Info, contentDescription = null, tint = colorScheme.onSurfaceVariant)
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Credits", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text("Original project and license", style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
+                    Crossfade(
+                        targetState = quotes[quoteIndex],
+                        animationSpec = tween(durationMillis = 900),
+                        label = "aboutQuoteFade",
+                        modifier = Modifier.weight(1f),
+                    ) { quote ->
+                        Text(
+                            text = quote,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            color = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
-                    Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = colorScheme.onSurfaceVariant)
+                    Text(
+                        text = "🇮🇳",
+                        fontSize = 28.sp,
+                        modifier = Modifier.padding(end = 2.dp),
+                    )
                 }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("🇮🇳", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    text = "  " + stringResource(Res.string.sursargam_indian_quote),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    color = colorScheme.onSurfaceVariant,
-                )
-            }
             }
         }
     }
-
-    selectedContributor?.let { contributor ->
-        AuthorInfoSheet(
-            contributor = contributor,
-            colorScheme = colorScheme,
-            onDismiss = { selectedContributor = null },
-            onOpenUrl = { url -> val _ = runCatching { uriHandler.openUri(url) } },
-            onProfileClick =
-                if (isShowProfile(contributor)) {
-                    { handleShowProfileClick() }
-                } else {
-                    null
-                },
-        )
-    }
 }
 
-private fun isShowProfile(contributor: AboutContributor): Boolean =
-    contributor.githubHandle.equals("showtc", ignoreCase = true) ||
-        contributor.name.equals("Show", ignoreCase = true)
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun contributorShape(contributor: AboutContributor): Shape =
-    when (contributor.avatarShape) {
-        AboutAvatarShape.COOKIE_4_SIDED -> MaterialShapes.Cookie4Sided.toPolygonShape()
-        AboutAvatarShape.COOKIE_6_SIDED -> MaterialShapes.Cookie6Sided.toPolygonShape()
-        AboutAvatarShape.COOKIE_9_SIDED -> MaterialShapes.Cookie9Sided.toPolygonShape()
-        AboutAvatarShape.BURST -> MaterialShapes.Cookie12Sided.toPolygonShape()
-        AboutAvatarShape.PUFFY_DIAMOND -> MaterialShapes.Cookie4Sided.toPolygonShape()
-        AboutAvatarShape.SUNNY -> MaterialShapes.Cookie9Sided.toPolygonShape()
-        AboutAvatarShape.GEM -> MaterialShapes.Cookie12Sided.toPolygonShape()
+private fun CreatorCard(
+    colorScheme: ColorScheme,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Surface(
+                modifier = Modifier.size(54.dp),
+                shape = CircleShape,
+                color = colorScheme.primaryContainer,
+                contentColor = colorScheme.onPrimaryContainer,
+            ) {
+                Text(
+                    text = "SJ",
+                    modifier = Modifier.padding(top = 15.dp),
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(Res.string.about_creator_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colorScheme.primary,
+                )
+                Text(
+                    stringResource(Res.string.about_creator_name),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.onSurface,
+                )
+                Text(
+                    stringResource(Res.string.about_creator_role),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                MetrolistIcons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = colorScheme.onSurfaceVariant,
+            )
+        }
     }
+}
 
 @Composable
 private fun AppHeaderCard(
@@ -367,60 +400,72 @@ private fun AppHeaderCard(
     colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
+    val headerColors = listOf(
+        Color(0xFF174B8F),
+        Color(0xFF5540A8),
+        Color(0xFFB83F91),
+        Color(0xFFE97848),
+    )
     Card(
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(headerColors))
+                .logoStripes(logo, Color.White.copy(alpha = 0.07f))
+                .padding(horizontal = 24.dp, vertical = 26.dp),
         ) {
+            Text(
+                text = "♫   ♪   ♬   ♪   ♫",
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White.copy(alpha = 0.58f),
+            )
+            Spacer(Modifier.height(14.dp))
             Surface(
                 onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
-                modifier = Modifier.size(112.dp),
+                shape = RoundedCornerShape(26.dp),
+                color = Color.White.copy(alpha = 0.18f),
+                contentColor = Color.White,
+                modifier = Modifier.size(104.dp),
             ) {
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
+                    colorFilter = ColorFilter.tint(Color.White, BlendMode.SrcIn),
                     modifier = Modifier.padding(12.dp),
                 )
             }
-
-            Spacer(Modifier.height(16.dp))
-
+            Spacer(Modifier.height(14.dp))
             Text(
                 text = appName.ifBlank { stringResource(Res.string.app_name) },
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
+                color = Color.White,
                 textAlign = TextAlign.Center,
             )
-
-            Spacer(Modifier.height(12.dp))
-
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(Res.string.about_tagline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                InfoBadge(
-                    version,
-                    colorScheme.surfaceContainerHighest,
-                    colorScheme.onSurfaceVariant,
-                )
-                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
+                InfoBadge(version, Color.White.copy(alpha = 0.18f), Color.White)
+                InfoBadge(architecture, Color.White.copy(alpha = 0.18f), Color.White)
                 InfoBadge(
                     stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    colorScheme.secondaryContainer,
-                    colorScheme.onSecondaryContainer,
+                    Color.White.copy(alpha = 0.24f),
+                    Color.White,
                 )
             }
         }
@@ -430,31 +475,32 @@ private fun AppHeaderCard(
 private fun Modifier.logoStripes(
     logo: Painter,
     tint: Color,
-): Modifier =
-    drawWithCache {
-        val iconSize = 20.dp.toPx()
-        val columnSpacing = 36.dp.toPx()
-        val rowSpacing = 56.dp.toPx()
-        val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
-        val reach = size.width + size.height
-        onDrawBehind {
-            clipRect {
-                rotate(-45f) {
-                    var row = 0
-                    var y = center.y - reach
-                    while (y < center.y + reach) {
-                        var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
-                        while (x < center.x + reach) {
-                            translate(x, y) { with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) } }
-                            x += columnSpacing
+): Modifier = drawWithCache {
+    val iconSize = 20.dp.toPx()
+    val columnSpacing = 36.dp.toPx()
+    val rowSpacing = 56.dp.toPx()
+    val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
+    val reach = size.width + size.height
+    onDrawBehind {
+        clipRect {
+            rotate(-45f) {
+                var row = 0
+                var y = center.y - reach
+                while (y < center.y + reach) {
+                    var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
+                    while (x < center.x + reach) {
+                        translate(x, y) {
+                            with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) }
                         }
-                        y += rowSpacing
-                        row++
+                        x += columnSpacing
                     }
+                    y += rowSpacing
+                    row++
                 }
             }
         }
     }
+}
 
 @Composable
 private fun InfoBadge(
@@ -471,105 +517,5 @@ private fun InfoBadge(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         )
-    }
-}
-
-@Composable
-private fun ContributorAvatar(
-    contributor: AboutContributor,
-    size: Dp,
-    colorScheme: ColorScheme,
-) {
-    val shape = contributorShape(contributor)
-    Surface(
-        modifier = Modifier.size(size),
-        shape = shape,
-        color = colorScheme.surfaceContainerHighest,
-        tonalElevation = 4.dp,
-    ) {
-        AsyncImage(
-            url = contributor.avatarUrl,
-            contentDescription = null,
-            shape = shape,
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
-}
-
-@Composable
-private fun CollaboratorsList(
-    contributors: List<AboutContributor>,
-    text: AboutScreenText,
-    colorScheme: ColorScheme,
-    onContributorClick: (AboutContributor) -> Unit,
-    onContributorLongClick: ((AboutContributor) -> Unit)?,
-    title: String? = text.collaborators,
-    avatarSize: Dp = 48.dp,
-) {
-    Column(Modifier.fillMaxWidth()) {
-        title?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                color = colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).semantics { heading() },
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            contributors.forEachIndexed { index, contributor ->
-                val shape =
-                    RoundedCornerShape(
-                        topStart = if (index == 0) 20.dp else 5.dp,
-                        topEnd = if (index == 0) 20.dp else 5.dp,
-                        bottomStart = if (index == contributors.lastIndex) 20.dp else 5.dp,
-                        bottomEnd = if (index == contributors.lastIndex) 20.dp else 5.dp,
-                    )
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = shape,
-                    color = colorScheme.surfaceContainer,
-                ) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onLongClick =
-                                        onContributorLongClick
-                                            ?.takeIf { contributor.favoriteSongVideoId != null }
-                                            ?.let { { it(contributor) } },
-                                    onClick = { onContributorClick(contributor) },
-                                ).padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        ContributorAvatar(
-                            contributor = contributor,
-                            size = avatarSize,
-                            colorScheme = colorScheme,
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = contributor.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colorScheme.onSurface,
-                            )
-                            Text(
-                                text = text.roleLabel(contributor.role),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Icon(
-                            imageVector = MetrolistIcons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-            }
-        }
     }
 }

@@ -5978,4 +5978,21 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">SurSargam uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+
+    <!-- SurSargam About page -->
+    <string name="about_tagline">Music, beautifully experienced.</string>
+    <string name="about_description">A personal music experience, designed around the joy of listening.</string>
+    <string name="about_creator_title">Creator</string>
+    <string name="about_creator_name">Savan Jee</string>
+    <string name="about_creator_role">Creator of SurSargam</string>
+    <string name="about_licenses_title">Licences</string>
+    <string name="about_licenses_subtitle">Open-source and third-party licence information</string>
+    <string name="about_license_heading">Open-source licence</string>
+    <string name="about_license_name">GNU General Public License v3.0 (GPL-3.0)</string>
+    <string name="about_quote_heart">❤️ “Music is the language of the heart.”</string>
+    <string name="about_quote_notes">🎶 “Every note tells a story.”</string>
+    <string name="about_quote_rhythm">🎧 “Let the rhythm take you somewhere beautiful.”</string>
+    <string name="about_quote_words">✨ “Where words fall short, music speaks.”</string>
+    <string name="about_quote_life">🎵 “Life sounds better with music.”</string>
+
 </resources>
