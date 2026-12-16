@@ -2,7 +2,7 @@ name: Build SurSargam APK
 
 on:
   push:
-    branches: [ui/sargam-vibrant-home, fix/sursargam-brand-integration, fix/sursargam-splash-home-wordmark]
+    branches: [ui/sargam-vibrant-home, fix/sursargam-brand-integration, fix/sursargam-splash-home-wordmark, feat/sursargam-home-redesign]
   workflow_dispatch:
     inputs:
       variant:
@@ -23,10 +23,10 @@ jobs:
     permissions:
       contents: read
     with:
-      variant: ${{ inputs.variant || ( (github.ref == 'refs/heads/fix/sursargam-brand-integration' || github.ref == 'refs/heads/fix/sursargam-splash-home-wordmark') && 'foss' || 'debug') }}
+      variant: ${{ inputs.variant || ( (github.ref == 'refs/heads/fix/sursargam-brand-integration' || github.ref == 'refs/heads/fix/sursargam-splash-home-wordmark' || github.ref == 'refs/heads/feat/sursargam-home-redesign') && 'foss' || 'debug') }}
       artifact-name: sursargam-android-apk
       upload-source-artifact: true
-      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/ui/sargam-vibrant-home' || github.ref == 'refs/heads/fix/sursargam-brand-integration' || github.ref == 'refs/heads/fix/sursargam-splash-home-wordmark' }}
+      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/ui/sargam-vibrant-home' || github.ref == 'refs/heads/fix/sursargam-brand-integration' || github.ref == 'refs/heads/fix/sursargam-splash-home-wordmark' || github.ref == 'refs/heads/feat/sursargam-home-redesign' }}
       require-signing: ${{ inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
