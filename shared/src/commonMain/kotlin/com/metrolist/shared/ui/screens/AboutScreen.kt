@@ -233,8 +233,6 @@ fun AboutScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("Original project", style = MaterialTheme.typography.labelLarge, color = colorScheme.onSurfaceVariant)
-                    Text("Metrolist", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                     Text("License", style = MaterialTheme.typography.labelLarge, color = colorScheme.onSurfaceVariant)
                     Text("GNU General Public License v3.0 (GPL-3.0)", style = MaterialTheme.typography.bodyLarge)
                 }
