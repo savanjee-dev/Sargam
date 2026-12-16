@@ -488,6 +488,7 @@ private fun CompactSettingsDetail(
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val nestedBackHandler = remember { SettingsNestedBackHandler() }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
