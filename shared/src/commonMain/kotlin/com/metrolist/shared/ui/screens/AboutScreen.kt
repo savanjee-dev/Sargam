@@ -48,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -106,6 +107,7 @@ import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
+import com.metrolist.shared.ui.settings.LocalSettingsNestedBackHandler
 import com.metrolist.shared.ui.sound.playMetroHonk
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -134,6 +136,7 @@ fun AboutScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val nestedBackHandler = LocalSettingsNestedBackHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var creatorTapCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
@@ -155,6 +158,19 @@ fun AboutScreen(
 
     NavigationBackHandler(enabled = showLicenses) {
         showLicenses = false
+    }
+
+    DisposableEffect(showLicenses, nestedBackHandler) {
+        nestedBackHandler?.handler =
+            if (showLicenses) {
+                {
+                    showLicenses = false
+                    true
+                }
+            } else {
+                null
+            }
+        onDispose { nestedBackHandler?.handler = null }
     }
 
     LaunchedEffect(Unit) {
@@ -199,16 +215,16 @@ fun AboutScreen(
                 CollapsingTopAppBar(
                     title = if (showLicenses) stringResource(Res.string.about_licenses_title) else "",
                     navigationIcon = {
-                        IconButton(
-                            onClick = {
-                                if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
-                            },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                            )
+                        if (onNavigateBack != null) {
+                            IconButton(
+                                onClick = onNavigateBack,
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.back),
+                                )
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
