@@ -181,7 +181,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Require Android signing
-        if: inputs.variant != 'debug' && inputs.require-signing && steps.signing.outputs.signing_available != 'true'
+        if: inputs.variant != 'debug' && steps.signing.outputs.signing_available != 'true'
         shell: bash
         run: |
           echo "Android release signing credentials are required" >&2
