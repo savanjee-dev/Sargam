@@ -100,6 +100,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.sound.playMetroHonk
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -145,6 +146,10 @@ fun AboutScreen(
         stringResource(Res.string.about_quote_words),
         stringResource(Res.string.about_quote_life),
     )
+
+    NavigationBackHandler(enabled = showLicenses) {
+        showLicenses = false
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
