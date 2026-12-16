@@ -278,7 +278,7 @@ internal fun SharedSettingsRegistryScreen(
                                 modifier = Modifier.weight(1f),
                             ) { pageId ->
                                 Text(
-                                    text = pageId?.let(registry::get)?.title.orEmpty(),
+                                    text = if (pageId == SettingsPageId.ABOUT) "" else pageId?.let(registry::get)?.title.orEmpty(),
                                     style = MaterialTheme.typography.headlineMediumEmphasized,
                                     maxLines = 1,
                                     modifier = Modifier.singleLineMarquee(),
@@ -484,7 +484,7 @@ private fun CompactSettingsDetail(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CollapsingTopAppBar(
-                title = page.title,
+                title = if (page.id == SettingsPageId.ABOUT) "" else page.title,
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
