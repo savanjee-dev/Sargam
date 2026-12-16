@@ -21,11 +21,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -390,14 +396,98 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
+                        item(key = "sursargam_welcome") {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            Brush.linearGradient(
+                                                listOf(
+                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
+                                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f),
+                                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
+                                                ),
+                                            ),
+                                            RoundedCornerShape(26.dp),
+                                        )
+                                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                                ) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(
+                                            text = "YOUR SOUNDTRACK",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Text(
+                                            text = "Good music. Good mood.",
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = "Your library and new discoveries, together.",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                Text("Your music", style = MaterialTheme.typography.titleLarge)
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    LibraryQuickAccessTile(
+                                        title = "Liked Songs",
+                                        symbol = "♥",
+                                        colors = listOf(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
+                                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.24f),
+                                        ),
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { onNavigateToLibrary(LibraryFilterType.LIKED) },
+                                    )
+                                    LibraryQuickAccessTile(
+                                        title = "Downloads",
+                                        symbol = "↓",
+                                        colors = listOf(
+                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.38f),
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                                        ),
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { onNavigateToLibrary(LibraryFilterType.DOWNLOADED) },
+                                    )
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    LibraryQuickAccessTile(
+                                        title = "Playlists",
+                                        symbol = "≡",
+                                        colors = listOf(
+                                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.36f),
+                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f),
+                                        ),
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { onNavigateToLibrary(LibraryFilterType.PLAYLISTS) },
+                                    )
+                                    LibraryQuickAccessTile(
+                                        title = "Your Library",
+                                        symbol = "♫",
+                                        colors = listOf(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.26f),
+                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.32f),
+                                        ),
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { onNavigateToLibrary(LibraryFilterType.TRACKS) },
+                                    )
+                                }
+                                Text("Discover", style = MaterialTheme.typography.titleLarge)
+                                ChipShelf(
+                                    options = uiState.chips,
+                                    selectedOption = selectedChip,
+                                    onSelectionChange = viewModel.shared::toggleChip,
+                                    label = { it.title },
+                                    modifier = Modifier.padding(top = 1.dp),
+                                )
+                            }
                         }
                         item(key = "wrapped_card") {
                             WrappedHomeCard(
@@ -558,5 +648,34 @@ private fun HomeSpeedDialSurpriseMenu(
                 Text(stringResource(if (isPinned) Res.string.unpin_from_speed_dial else Res.string.pin_to_speed_dial))
             }
         }
+    }
+}
+
+
+@Composable
+private fun LibraryQuickAccessTile(
+    title: String,
+    symbol: String,
+    colors: List<androidx.compose.ui.graphics.Color>,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .background(Brush.linearGradient(colors), RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 15.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        Text(
+            text = symbol,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
