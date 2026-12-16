@@ -84,6 +84,7 @@ import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.generated.resources.metro_easter_egg_disabled
 import com.metrolist.shared.generated.resources.metro_easter_egg_enabled
 import com.metrolist.shared.generated.resources.play
+import com.metrolist.shared.generated.resources.sursargam_indian_quote
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
@@ -316,7 +317,7 @@ fun AboutScreen(
             ) {
                 Text("🇮🇳", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = "  संगीत ही साधना है।",
+                    text = "  " + stringResource(Res.string.sursargam_indian_quote),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
