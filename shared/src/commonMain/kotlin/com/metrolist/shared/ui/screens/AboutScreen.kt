@@ -74,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
@@ -228,7 +229,7 @@ fun AboutScreen(
 
     Scaffold(
         modifier = (if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
-            .background(if (showLicenses) MaterialTheme.colorScheme.background else sharedAboutBackground),
+            .background(if (showLicenses) SolidColor(MaterialTheme.colorScheme.background) else sharedAboutBackground),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
