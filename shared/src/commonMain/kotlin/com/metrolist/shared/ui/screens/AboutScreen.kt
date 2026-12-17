@@ -14,6 +14,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,8 +62,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -410,18 +413,48 @@ private fun CreatorCard(
     colorScheme: ColorScheme,
     onClick: () -> Unit,
 ) {
+    val photoMotion = rememberInfiniteTransition(label = "creatorPhotoColourMotion")
+    val photoDrift by photoMotion.animateFloat(
+        initialValue = -18f,
+        targetValue = 18f,
+        animationSpec = infiniteRepeatable(tween(9_000), repeatMode = RepeatMode.Reverse),
+        label = "creatorPhotoColourDrift",
+    )
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF164D83), Color(0xFF4B3E91), Color(0xFF784477))))
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        Box {
+            Image(
+                painter = painterResource(Res.drawable.developer_photo),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+                    .graphicsLayer {
+                        alpha = 0.42f
+                        translationX = photoDrift
+                        scaleX = 1.18f
+                        scaleY = 1.18f
+                    }
+                    .blur(30.dp),
+            )
+            Box(
+                modifier = Modifier.fillMaxSize().background(
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0x66311D37),
+                            Color(0x55412A35),
+                            Color(0x663A2B22),
+                        ),
+                    ),
+                ),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
             Image(
                 painter = painterResource(Res.drawable.developer_photo),
                 contentDescription = "Savan Jee",
@@ -453,6 +486,7 @@ private fun CreatorCard(
                 contentDescription = null,
                 tint = Color(0xFFD7C9FF),
             )
+            }
         }
     }
 }
@@ -482,10 +516,11 @@ private fun AppHeaderCard(
         label = "aboutTileOffset",
     )
     val headerColors = listOf(
-        Color(0xFF174B8F),
-        Color(0xFF5540A8),
-        Color(0xFFB83F91),
-        Color(0xFFE97848),
+        Color(0xFF00DFFF),
+        Color(0xFFA64DFF),
+        Color(0xFFE94DB4),
+        Color(0xFFFF6A75),
+        Color(0xFFFFB84D),
     )
     Card(
         shape = RoundedCornerShape(28.dp),
