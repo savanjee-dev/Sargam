@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.developer_photo
 import com.metrolist.shared.generated.resources.about_creator_name
 import com.metrolist.shared.generated.resources.about_creator_role
 import com.metrolist.shared.generated.resources.about_creator_title
