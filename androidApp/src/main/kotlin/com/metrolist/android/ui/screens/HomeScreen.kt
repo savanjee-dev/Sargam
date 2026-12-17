@@ -343,6 +343,7 @@ fun HomeScreen(
                     .focusGroup()
                     .focusRestorer(),
             header = { horizontalShelves ->
+                // Brand identity occupies the former generic Home heading position.
                 item(key = "sursargam_brand_header") {
                     Row(
                         modifier = Modifier
