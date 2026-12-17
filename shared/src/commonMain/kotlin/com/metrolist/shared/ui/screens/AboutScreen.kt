@@ -59,6 +59,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -66,6 +67,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -114,6 +116,7 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Suppress("UNUSED_PARAMETER")
@@ -206,9 +209,20 @@ fun AboutScreen(
         }
     }
 
+    val sharedAboutBackground = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFF101827),
+            Color(0xFF142C45),
+            Color(0xFF202044),
+            Color(0xFF182F3B),
+            Color(0xFF101827),
+        ),
+    )
+
     Scaffold(
-        modifier = if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier,
-        containerColor = Color(0xFF101827),
+        modifier = (if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
+            .background(sharedAboutBackground),
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null || showLicenses) {
@@ -228,8 +242,8 @@ fun AboutScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = colorScheme.surface,
-                        scrolledContainerColor = colorScheme.surfaceContainerHigh,
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
                     ),
                     scrollBehavior = scrollBehavior,
                 )
@@ -417,20 +431,14 @@ private fun CreatorCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Surface(
-                modifier = Modifier.size(54.dp),
-                shape = CircleShape,
-                color = Color(0xFFBCEBFF),
-                contentColor = Color(0xFF173A60),
-            ) {
-                Text(
-                    text = "SJ",
-                    modifier = Modifier.padding(top = 15.dp),
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
+            Image(
+                painter = painterResource(Res.drawable.developer_photo),
+                contentDescription = "Savan Jee",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(width = 58.dp, height = 88.dp)
+                    .clip(RoundedCornerShape(16.dp)),
+            )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     stringResource(Res.string.about_creator_title),
