@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -45,6 +46,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -83,6 +85,7 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.developer_photo
+import com.metrolist.shared.generated.resources.logo_foreground
 import com.metrolist.shared.generated.resources.about_creator_name
 import com.metrolist.shared.generated.resources.about_creator_role
 import com.metrolist.shared.generated.resources.about_creator_title
@@ -222,17 +225,21 @@ fun AboutScreen(
 
     Scaffold(
         modifier = (if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
-            .background(sharedAboutBackground),
+            .background(if (showLicenses) MaterialTheme.colorScheme.background else sharedAboutBackground),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null || showLicenses) {
-                CollapsingTopAppBar(
-                    title = if (showLicenses) stringResource(Res.string.about_licenses_title) else "",
+                TopAppBar(
+                    title = {
+                        if (showLicenses) Text(stringResource(Res.string.about_licenses_title))
+                    },
                     navigationIcon = {
                         if (onNavigateBack != null) {
                             IconButton(
-                                onClick = onNavigateBack,
+                                onClick = {
+                                    if (showLicenses) showLicenses = false else onNavigateBack()
+                                },
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
@@ -246,7 +253,6 @@ fun AboutScreen(
                         containerColor = Color.Transparent,
                         scrolledContainerColor = Color.Transparent,
                     ),
-                    scrollBehavior = scrollBehavior,
                 )
             }
         },
@@ -273,26 +279,26 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF263B58)),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     ) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
                                 text = stringResource(Res.string.about_license_heading),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Color(0xFF9EDCFB),
+                                color = MaterialTheme.colorScheme.primary,
                             )
                             Text(
                                 text = stringResource(Res.string.about_license_name),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }
                 }
             } else {
                 AppHeaderCard(
-                    logo = logo,
+                    logo = painterResource(Res.drawable.logo_foreground),
                     appName = appName,
                     version = version,
                     architecture = architecture,
@@ -365,35 +371,19 @@ fun AboutScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(listOf(Color(0xFF234D63), Color(0xFF44365F))),
-                            RoundedCornerShape(22.dp),
-                        )
-                        .padding(horizontal = 14.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Crossfade(
-                        targetState = quotes[quoteIndex],
-                        animationSpec = tween(durationMillis = 900),
-                        label = "aboutQuoteFade",
-                        modifier = Modifier.weight(1f),
-                    ) { quote ->
-                        Text(
-                            text = quote,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Center,
-                            color = Color(0xFFF3EFFF),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                Crossfade(
+                    targetState = quotes[quoteIndex],
+                    animationSpec = tween(durationMillis = 900),
+                    label = "aboutQuoteFade",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                ) { quote ->
                     Text(
-                        text = "🇮🇳",
-                        fontSize = 28.sp,
-                        modifier = Modifier.padding(end = 2.dp),
+                        text = quote,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.82f),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -484,6 +474,13 @@ private fun AppHeaderCard(
         animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Reverse),
         label = "aboutHeaderGradientProgress",
     )
+    val tileMotion = rememberInfiniteTransition(label = "aboutTileMotion")
+    val tileOffset by tileMotion.animateFloat(
+        initialValue = -1.5f,
+        targetValue = 1.5f,
+        animationSpec = infiniteRepeatable(tween(3_800), repeatMode = RepeatMode.Reverse),
+        label = "aboutTileOffset",
+    )
     val headerColors = listOf(
         Color(0xFF174B8F),
         Color(0xFF5540A8),
@@ -493,7 +490,7 @@ private fun AppHeaderCard(
     Card(
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().offset(y = tileOffset.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -525,7 +522,6 @@ private fun AppHeaderCard(
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(Color.White, BlendMode.SrcIn),
                     modifier = Modifier.padding(12.dp),
                 )
             }
