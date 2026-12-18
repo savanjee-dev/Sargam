@@ -1,0 +1,10 @@
+{
+  "id": "welcome-to-sursargam-updates",
+  "enabled": false,
+  "title": "What's new in SurSargam",
+  "message": "A new SurSargam update is available. Add your release highlights here.",
+  "artworkUrl": null,
+  "releaseUrl": "https://github.com/savanjee-dev/Sargam/releases",
+  "actionLabel": "Explore Update",
+  "critical": false
+}
