@@ -44,22 +44,19 @@ object SurSargamAnnouncementManager {
                     .header("Cache-Control", "no-cache")
                     .build()
 
-            val latest =
+            val latestRaw =
                 runCatching {
                     client.newCall(request).execute().use { response ->
                         if (!response.isSuccessful) return@use null
                         response.body?.string()
                     }
                 }.getOrNull()
-                    ?.let(::decode)
-                    ?.takeIf { it.enabled }
+            val latest = latestRaw?.let(::decode)
 
             if (latest != null) {
-                val raw = runCatching {
-                    json.encodeToString(SurSargamAnnouncement.serializer(), latest)
-                }.getOrNull()
-                if (raw != null) preferences.edit().putString(CACHED_ANNOUNCEMENT, raw).apply()
-                return@withContext latest
+                // Cache disabled manifests too, so turning an announcement off takes effect immediately.
+                preferences.edit().putString(CACHED_ANNOUNCEMENT, latestRaw).apply()
+                return@withContext latest.takeIf { it.enabled }
             }
 
             val cached = preferences.getString(CACHED_ANNOUNCEMENT, null) ?: return@withContext null
@@ -71,13 +68,14 @@ object SurSargamAnnouncementManager {
         val dismissed = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             .getStringSet(DISMISSED_IDS, emptySet())
             .orEmpty()
+            .toSet()
         return announcement.id !in dismissed
     }
 
     fun dismiss(context: Context, announcementId: String) {
         if (announcementId.isBlank()) return
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-        val dismissed = preferences.getStringSet(DISMISSED_IDS, emptySet()).orEmpty().toMutableSet()
+        val dismissed = preferences.getStringSet(DISMISSED_IDS, emptySet()).orEmpty().toSet().toMutableSet()
         dismissed += announcementId
         preferences.edit().putStringSet(DISMISSED_IDS, dismissed).apply()
     }
@@ -85,5 +83,7 @@ object SurSargamAnnouncementManager {
     private fun decode(raw: String): SurSargamAnnouncement? =
         runCatching {
             json.decodeFromString<SurSargamAnnouncement>(raw)
-        }.getOrNull()
+        }.getOrNull()?.takeIf {
+            it.id.isNotBlank() && it.title.isNotBlank() && it.message.isNotBlank()
+        }
 }
