@@ -301,7 +301,7 @@ internal fun AccountMenuContent(
                         )
                         DropdownMenuItem(
                             text = { Text("Dark") },
-                            trailingIcon = { if (selectedThemeMode == ThemeMode.DARK) Text("✓") },
+                            trailingIcon = { if (selectedThemeMode == ThemeMode.DARK || selectedThemeMode == ThemeMode.PURE_BLACK) Text("✓") },
                             onClick = {
                                 Settings.shared.themeMode = ThemeMode.DARK
                                 showThemeMenu = false
