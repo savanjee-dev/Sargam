@@ -281,10 +281,10 @@ internal fun AccountMenuContent(
                         modifier = Modifier.size(40.dp),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(
-                            MetrolistIcons.Outlined.Palette,
-                            contentDescription = "Change theme",
-                            modifier = Modifier.size(21.dp),
+                        Text(
+                            "◐",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colorScheme.onSurfaceVariant,
                         )
                     }
                     DropdownMenu(
