@@ -1,0 +1,33 @@
+name: SurSargam announcement build check
+
+on:
+  push:
+    branches:
+      - feat/sursargam-release-announcements
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sursargam-announcement-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    name: Android debug build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android debug APK
+        run: ./gradlew :androidApp:assembleDebug --stacktrace
