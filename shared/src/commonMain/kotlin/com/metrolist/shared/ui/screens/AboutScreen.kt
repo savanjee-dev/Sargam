@@ -401,13 +401,15 @@ private fun CreatorCard(
         animationSpec = infiniteRepeatable(tween(9_000), repeatMode = RepeatMode.Reverse),
         label = "creatorPhotoAuraProgress",
     )
-    // Warm, muted tones keep the creator-card motion tied to the portrait rather than the app logo.
+    // Sampled visual palette from the creator portrait: charcoal clothing/night,
+    // warm amber skin highlights, and the muted deep green background.
     val photoColors = listOf(
-        Color(0xFF30252A).copy(alpha = 0.96f),
-        Color(0xFF805044).copy(alpha = 0.72f),
-        Color(0xFFB77A62).copy(alpha = 0.58f),
-        Color(0xFFD5A47C).copy(alpha = 0.48f),
-        Color(0xFF30252A).copy(alpha = 0.96f),
+        Color(0xFF15191A).copy(alpha = 0.98f),
+        Color(0xFF344238).copy(alpha = 0.82f),
+        Color(0xFFB96F43).copy(alpha = 0.70f),
+        Color(0xFFE0A16B).copy(alpha = 0.58f),
+        Color(0xFF33241F).copy(alpha = 0.88f),
+        Color(0xFF15191A).copy(alpha = 0.98f),
     )
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
