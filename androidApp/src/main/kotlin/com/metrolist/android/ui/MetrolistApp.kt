@@ -55,6 +55,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -245,6 +246,8 @@ import com.metrolist.android.ui.utils.resetHeightOffset
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
+import com.metrolist.android.update.SurSargamAnnouncement
+import com.metrolist.android.update.SurSargamAnnouncementManager
 import com.metrolist.android.utils.isAndroidAutomotive
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.utils.startActivitySafely
@@ -594,6 +597,7 @@ fun MetrolistApp(
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 
         var updatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
+        var surSargamAnnouncement by remember { mutableStateOf<SurSargamAnnouncement?>(null) }
         var installedReleaseNotes by remember { mutableStateOf<GitHubRelease?>(null) }
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
@@ -608,6 +612,13 @@ fun MetrolistApp(
 
                 else -> false
             }
+
+        LaunchedEffect(Unit) {
+            surSargamAnnouncement =
+                SurSargamAnnouncementManager.fetch(context)?.takeIf { announcement ->
+                    SurSargamAnnouncementManager.shouldShow(context, announcement)
+                }
+        }
 
         LaunchedEffect(Unit) {
             if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
@@ -719,6 +730,62 @@ fun MetrolistApp(
                 dismissButton = {
                     TextButton(onClick = { updatePrompt = null }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.action_not_now))
+                    }
+                },
+            )
+        }
+
+        if (surSargamAnnouncement != null && updatePrompt == null) {
+            val announcement = surSargamAnnouncement!!
+            AlertDialog(
+                onDismissRequest = {
+                    SurSargamAnnouncementManager.dismiss(context, announcement.id)
+                    surSargamAnnouncement = null
+                },
+                title = { Text(announcement.title) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (announcement.critical) {
+                            Text(
+                                text = "Important update",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        announcement.artworkUrl?.takeIf { it.isNotBlank() }?.let { artworkUrl ->
+                            AsyncImage(
+                                model = artworkUrl,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxWidth().height(152.dp).clip(MaterialTheme.shapes.large),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
+                        Text(announcement.message, style = MaterialTheme.typography.bodyMedium)
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            announcement.releaseUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                            }
+                            SurSargamAnnouncementManager.dismiss(context, announcement.id)
+                            surSargamAnnouncement = null
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(announcement.actionLabel?.takeIf { it.isNotBlank() } ?: "Explore Update")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            SurSargamAnnouncementManager.dismiss(context, announcement.id)
+                            surSargamAnnouncement = null
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text("Maybe Later")
                     }
                 },
             )
