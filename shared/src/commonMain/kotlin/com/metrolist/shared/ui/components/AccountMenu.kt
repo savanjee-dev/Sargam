@@ -25,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,6 +88,8 @@ import com.metrolist.shared.generated.resources.switch_youtube_channel
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
 import com.metrolist.shared.ui.utils.rememberCopyAppDiagnostics
@@ -237,6 +241,8 @@ internal fun AccountMenuContent(
     afterMenuContent: (@Composable ColumnScope.((() -> Unit) -> Unit) -> Unit)? = null,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val selectedThemeMode = Settings.shared.themeMode
+    var showThemeMenu by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     val showHistory = onNavigateToHistory != null
     val statisticsVisible = showStatistics && onNavigateToStatistics != null
@@ -247,22 +253,71 @@ internal fun AccountMenuContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         AccountMenuGroup(Modifier.expressiveEntrance(0)) {
-            AccountMenuHero(
-                isSignedIn = isSignedIn,
-                accountName = accountName,
-                accountSubtitle = accountSubtitle,
-                accountImageUrl = accountImageUrl,
-                onClick = {
-                    onDismiss(if (isSignedIn) onNavigateToSettings else onSignIn)
-                },
-                onAvatarClick = {
-                    onDismiss(if (isSignedIn) onSwitchChannel else onSignIn)
-                },
-                onLogout = { showLogoutDialog = true },
-                isLoggingOut = isLoggingOut,
-                initialFocusRequester = initialFocusRequester,
-                focusModifier = focusModifier,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                AccountMenuHero(
+                    isSignedIn = isSignedIn,
+                    accountName = accountName,
+                    accountSubtitle = accountSubtitle,
+                    accountImageUrl = accountImageUrl,
+                    onClick = {
+                        onDismiss(if (isSignedIn) onNavigateToSettings else onSignIn)
+                    },
+                    onAvatarClick = {
+                        onDismiss(if (isSignedIn) onSwitchChannel else onSignIn)
+                    },
+                    onLogout = { showLogoutDialog = true },
+                    isLoggingOut = isLoggingOut,
+                    initialFocusRequester = initialFocusRequester,
+                    modifier = Modifier.weight(1f),
+                    focusModifier = focusModifier,
+                )
+                Box {
+                    IconButton(
+                        onClick = { showThemeMenu = true },
+                        modifier = Modifier.size(40.dp),
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            MetrolistIcons.Outlined.Palette,
+                            contentDescription = "Change theme",
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showThemeMenu,
+                        onDismissRequest = { showThemeMenu = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Light") },
+                            trailingIcon = { if (selectedThemeMode == ThemeMode.LIGHT) Text("✓") },
+                            onClick = {
+                                Settings.shared.themeMode = ThemeMode.LIGHT
+                                showThemeMenu = false
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Dark") },
+                            trailingIcon = { if (selectedThemeMode == ThemeMode.DARK) Text("✓") },
+                            onClick = {
+                                Settings.shared.themeMode = ThemeMode.DARK
+                                showThemeMenu = false
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("System") },
+                            trailingIcon = { if (selectedThemeMode == ThemeMode.AUTO) Text("✓") },
+                            onClick = {
+                                Settings.shared.themeMode = ThemeMode.AUTO
+                                showThemeMenu = false
+                            },
+                        )
+                    }
+                }
+            }
             val tokenInteraction = remember { MutableInteractionSource() }
             val tokenPressed by tokenInteraction.collectIsPressedAsState()
             val tokenShape = segmentedGroupShape(isFirst = false, isLast = true, pressed = tokenPressed)
