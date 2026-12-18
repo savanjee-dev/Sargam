@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read
     with:
-      variant: ${{ inputs.variant || 'release' }}
+      variant: ${{ github.event_name == 'push' && 'foss' || inputs.variant || 'release' }}
       artifact-name: SurSargam-APK
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
       require-signing: ${{ github.event_name == 'push' || inputs.variant != 'debug' }}
