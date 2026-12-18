@@ -389,17 +389,42 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
     }
 
 @Composable
+@Composable
 private fun CreatorCard(
     colorScheme: ColorScheme,
     onClick: () -> Unit,
 ) {
+    val photoMotion = rememberInfiniteTransition(label = "creatorPhotoAura")
+    val photoProgress by photoMotion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(9_000), repeatMode = RepeatMode.Reverse),
+        label = "creatorPhotoAuraProgress",
+    )
+    // Warm, muted tones keep the creator-card motion tied to the portrait rather than the app logo.
+    val photoColors = listOf(
+        Color(0xFF30252A).copy(alpha = 0.96f),
+        Color(0xFF805044).copy(alpha = 0.72f),
+        Color(0xFFB77A62).copy(alpha = 0.58f),
+        Color(0xFFD5A47C).copy(alpha = 0.48f),
+        Color(0xFF30252A).copy(alpha = 0.96f),
+    )
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = photoColors,
+                        start = Offset(photoProgress * 520f, 0f),
+                        end = Offset((photoProgress + 1f) * 760f, 520f),
+                    ),
+                )
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -415,7 +440,7 @@ private fun CreatorCard(
                 Text(
                     stringResource(Res.string.about_creator_title),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     stringResource(Res.string.about_creator_name),
@@ -426,13 +451,13 @@ private fun CreatorCard(
                 Text(
                     stringResource(Res.string.about_creator_role),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
             Icon(
                 MetrolistIcons.Outlined.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -452,16 +477,17 @@ private fun AppHeaderCard(
     val gradientProgress by gradientMotion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(11_000), repeatMode = RepeatMode.Reverse),
         label = "aboutHeaderGradientProgress",
     )
     val tileMotion = rememberInfiniteTransition(label = "aboutTileMotion")
     val tileOffset by tileMotion.animateFloat(
-        initialValue = -1.5f,
-        targetValue = 1.5f,
-        animationSpec = infiniteRepeatable(tween(3_800), repeatMode = RepeatMode.Reverse),
+        initialValue = -1.0f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(tween(4_800), repeatMode = RepeatMode.Reverse),
         label = "aboutTileOffset",
     )
+    // Exact accent family used by the SurSargam sound-swirl/flute logo.
     val headerColors = listOf(
         Color(0xFF171A1E),
         Color(0xFF00DFFF),
@@ -482,8 +508,8 @@ private fun AppHeaderCard(
                 .background(
                     Brush.linearGradient(
                         colors = headerColors,
-                        start = Offset(gradientProgress * 360f, 0f),
-                        end = Offset(1_000f, 1_100f),
+                        start = Offset(gradientProgress * 900f, gradientProgress * 260f),
+                        end = Offset((gradientProgress + 1f) * 1_000f, (gradientProgress + 1f) * 1_100f),
                     ),
                 )
                 .padding(horizontal = 24.dp, vertical = 22.dp),
