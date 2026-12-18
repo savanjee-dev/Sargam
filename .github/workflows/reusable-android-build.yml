@@ -304,14 +304,37 @@ jobs:
             "${apksigners[-1]}" verify --verbose --print-certs "$apk"
           done
 
+      - name: Prepare separate SurSargam delivery files
+        if: inputs.upload-artifact && inputs.assemble
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          apk=$(find dist -maxdepth 1 -type f -name '*.apk' ! -name 'SurSargam.apk' -print -quit)
+          test -n "$apk" || { echo "No APK found for SurSargam delivery" >&2; exit 1; }
+          cp "$apk" dist/SurSargam.apk
+          git archive --format=zip --prefix=SurSargam-Source/ HEAD -o dist/SurSargam-Source.zip
+          test -s dist/SurSargam.apk
+          test -s dist/SurSargam-Source.zip
+          ls -lh dist/SurSargam.apk dist/SurSargam-Source.zip
+
       - name: Upload Android artifact
-        if: inputs.upload-artifact
+        if: inputs.upload-artifact && inputs.assemble
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ inputs.artifact-name }}
           path: |
-            dist/*.apk
+            dist/SurSargam.apk
             dist/*-mapping.txt
+          if-no-files-found: error
+          retention-days: 4
+
+      - name: Upload SurSargam source ZIP artifact
+        if: inputs.upload-artifact && inputs.assemble
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SurSargam-Source-ZIP
+          path: dist/SurSargam-Source.zip
           if-no-files-found: error
           retention-days: 4
 

@@ -1,6 +1,20 @@
 name: Build Android
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-android.yml"
+      - ".github/workflows/reusable-android-build.yml"
+      - "androidApp/**"
+      - "shared/**"
+      - "gradle/**"
+      - "gradle.properties"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle/libs.versions.toml"
+      - "scripts/collect_android_apks.py"
+      - "scripts/check_compose_resource_escapes.py"
   workflow_dispatch:
     inputs:
       variant:
@@ -21,9 +35,9 @@ jobs:
     permissions:
       contents: read
     with:
-      variant: ${{ inputs.variant || 'debug' }}
-      upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
-      require-signing: ${{ inputs.variant != 'debug' }}
+      variant: ${{ inputs.variant || 'release' }}
+      artifact-name: SurSargam-APK\n      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+      require-signing: ${{ github.event_name == 'push' || inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
