@@ -55,7 +55,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -735,9 +734,9 @@ fun MetrolistApp(
             )
         }
 
-        if (surSargamAnnouncement != null && updatePrompt == null) {
-            val announcement = surSargamAnnouncement!!
-            AlertDialog(
+        PopupVisibility(visible = surSargamAnnouncement != null && updatePrompt == null) {
+            surSargamAnnouncement?.let { announcement ->
+                AlertDialog(
                 onDismissRequest = {
                     SurSargamAnnouncementManager.dismiss(context, announcement.id)
                     surSargamAnnouncement = null
@@ -766,7 +765,7 @@ fun MetrolistApp(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            announcement.releaseUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                            announcement.releaseUrl?.takeIf { it.startsWith("https://", ignoreCase = true) }?.let { url ->
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
                             }
                             SurSargamAnnouncementManager.dismiss(context, announcement.id)
@@ -789,6 +788,7 @@ fun MetrolistApp(
                     }
                 },
             )
+            }
         }
 
         val playerConnection = playbackViewModel.playerConnection
