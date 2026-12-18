@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: sursargam-upstream-release-monitor
@@ -19,7 +18,7 @@ jobs:
     name: Check Metrolist stable release
     runs-on: ubuntu-latest
     steps:
-      - name: Check latest upstream release and open an approval-gated review issue
+      - name: Check latest upstream release and publish a review report
         uses: actions/github-script@v7
         with:
           script: |
@@ -30,49 +29,32 @@ jobs:
               repo: upstreamRepo
             });
 
-            const tag = release.tag_name;
-            const title = `Upstream review required: ${tag}`;
-            const search = await github.rest.search.issuesAndPullRequests({
-              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue "${title}"`,
-              per_page: 10
-            });
-
-            if (search.data.items.length > 0) {
-              core.notice(`A review issue for ${tag} already exists; no duplicate was created.`);
-              return;
-            }
-
             const notes = release.body || "No release notes were provided.";
-            const body = [
-              "## Upstream release detected",
+            const report = [
+              "# SurSargam upstream review",
               "",
-              `Metrolist published **${tag}**. This is a review notification only; no upstream code has been merged into SurSargam and no app release has been published.`,
+              "**A stable upstream release was detected. This is a review report only.**",
               "",
-              "## Review required before implementation",
+              `- Upstream project: [${upstreamOwner}/${upstreamRepo}](https://github.com/${upstreamOwner}/${upstreamRepo})`,
+              `- Release: [${release.tag_name}](${release.html_url})`,
+              `- Published: ${release.published_at || "Not specified"}`,
               "",
-              "- Review new features and user-visible changes.",
-              "- Review bug fixes, security fixes, performance work, and compatibility changes.",
+              "## Review checklist",
+              "",
+              "- Assess new features, bug fixes, security fixes, performance work, and compatibility changes.",
               "- Select only changes relevant to SurSargam.",
-              "- Remove or adapt upstream branding, product names, version labels, and update messaging.",
+              "- Adapt/remove upstream branding and version labels in user-facing surfaces.",
               "- Check licence obligations and preserve required notices/attribution.",
               "- Port changes on a dedicated branch and run build, signing, install/upgrade, and regression checks.",
-              "- Obtain Savan Jee's explicit approval before publishing an in-app update.",
+              "- Obtain Savan Jee's explicit approval before publishing any SurSargam update.",
               "",
               "## Upstream release notes",
               "",
               notes,
               "",
-              `[View upstream release](${release.html_url})`,
-              "",
               "---",
-              "This issue is an automated monitoring alert, not approval to merge or publish."
+              "No upstream code was merged and no SurSargam APK was published by this workflow."
             ].join("\n");
 
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title,
-              body
-            });
-
-            core.notice(`Created an approval-gated review issue for ${tag}.`);
+            await core.summary.addRaw(report).write();
+            core.notice(`Review report generated for upstream release ${release.tag_name}.`);
