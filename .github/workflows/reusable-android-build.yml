@@ -310,6 +310,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
+          grep -Fq 'applicationId = "com.savanjee.sursargam"' androidApp/build.gradle.kts || {
+            echo "Expected SurSargam application ID was not found in the Android build configuration" >&2
+            exit 1
+          }
           apk=$(find dist -maxdepth 1 -type f -name '*.apk' ! -name 'SurSargam.apk' -print -quit)
           test -n "$apk" || { echo "No APK found for SurSargam delivery" >&2; exit 1; }
           cp "$apk" dist/SurSargam.apk
