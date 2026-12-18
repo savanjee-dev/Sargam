@@ -42,7 +42,6 @@ jobs:
               return;
             }
 
-            const compareUrl = `https://github.com/${upstreamOwner}/${upstreamRepo}/compare/${release.target_commitish}...${tag}`;
             const notes = release.body || "No release notes were provided.";
             const body = [
               "## Upstream release detected",
@@ -67,14 +66,13 @@ jobs:
               "",
               "---",
               "This issue is an automated monitoring alert, not approval to merge or publish."
-            ].join("\n");
+            ].join("\\n");
 
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title,
-              body,
-              labels: ["upstream-review"]
+              body
             });
 
             core.notice(`Created an approval-gated review issue for ${tag}.`);
