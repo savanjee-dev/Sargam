@@ -278,7 +278,7 @@ internal fun AccountMenuContent(
                 Box {
                     IconButton(
                         onClick = { showThemeMenu = true },
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(40.dp).semantics { contentDescription = "Change theme" },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Text(
