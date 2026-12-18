@@ -389,7 +389,6 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
     }
 
 @Composable
-@Composable
 private fun CreatorCard(
     colorScheme: ColorScheme,
     onClick: () -> Unit,
