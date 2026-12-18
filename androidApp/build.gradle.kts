@@ -267,7 +267,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.savanjee.sargam"
         minSdk = 24
         targetSdk = 37
         versionCode = 156
@@ -327,6 +327,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // Never sign a distributable release with the debug key. CI separately enforces
+            // that the original release keystore is configured before any release build runs.
             signingConfig = if (hasReleaseSigning) signingConfigs["release"] else null
         }
         create("benchmark") {

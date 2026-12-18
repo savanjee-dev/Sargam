@@ -166,6 +166,14 @@ val LocalSettingsPageBottomPadding = compositionLocalOf { 0.dp }
 
 val LocalSettingsPageHasTopBar = compositionLocalOf { false }
 
+class SettingsNestedBackHandler {
+    var handler: (() -> Boolean)? = null
+
+    fun dispatch(): Boolean = handler?.invoke() == true
+}
+
+val LocalSettingsNestedBackHandler = compositionLocalOf<SettingsNestedBackHandler?> { null }
+
 @Composable
 fun rememberSettingsPageScrollBehavior(compactTopBar: Boolean = false): TopAppBarScrollBehavior? =
     if (LocalSettingsPageHasTopBar.current || compactTopBar) {
@@ -278,7 +286,7 @@ internal fun SharedSettingsRegistryScreen(
                                 modifier = Modifier.weight(1f),
                             ) { pageId ->
                                 Text(
-                                    text = pageId?.let(registry::get)?.title.orEmpty(),
+                                    text = if (pageId == SettingsPageId.ABOUT) "" else pageId?.let(registry::get)?.title.orEmpty(),
                                     style = MaterialTheme.typography.headlineMediumEmphasized,
                                     maxLines = 1,
                                     modifier = Modifier.singleLineMarquee(),
@@ -390,6 +398,7 @@ private fun CompactSettingsHome(
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val nestedBackHandler = remember { SettingsNestedBackHandler() }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -479,15 +488,16 @@ private fun CompactSettingsDetail(
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val nestedBackHandler = remember { SettingsNestedBackHandler() }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CollapsingTopAppBar(
-                title = page.title,
+                title = if (page.id == SettingsPageId.ABOUT) "" else page.title,
                 navigationIcon = {
                     IconButton(
-                        onClick = onBack,
+                        onClick = { if (!nestedBackHandler.dispatch()) onBack() },
                         modifier =
                             Modifier.focusProperties {
                                 if (isTv) down = contentFocusRequester
@@ -522,6 +532,7 @@ private fun CompactSettingsDetail(
                     CompositionLocalProvider(
                         LocalSettingsPageBottomPadding provides bottomContentPadding,
                         LocalSettingsPageHasTopBar provides true,
+                        LocalSettingsNestedBackHandler provides nestedBackHandler,
                     ) {
                         pageContent(page.id, onBack, onNavigate)
                     }

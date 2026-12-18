@@ -28,6 +28,11 @@ on:
         required: false
         default: false
         type: boolean
+      publish-release:
+        description: Publish the APK and source ZIP as separate GitHub release assets
+        required: false
+        default: false
+        type: boolean
       artifact-name:
         description: Workflow artifact name
         required: false
@@ -83,7 +88,7 @@ on:
 jobs:
   build:
     name: APK
-    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-8vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2604' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Check out repository
@@ -181,7 +186,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Require Android signing
-        if: inputs.variant != 'debug' && inputs.require-signing && steps.signing.outputs.signing_available != 'true'
+        if: inputs.variant != 'debug' && steps.signing.outputs.signing_available != 'true'
         shell: bash
         run: |
           echo "Android release signing credentials are required" >&2
@@ -195,7 +200,7 @@ jobs:
           ASSEMBLE: ${{ inputs.assemble }}
           VERIFICATION_ONLY: ${{ inputs.variant == 'debug' && !inputs.upload-artifact && inputs.staging-release-tag == '' }}
           # Gradle signs FOSS directly. The standard APK is recompressed before signing.
-          KEYSTORE_PATH: ${{ inputs.variant == 'foss' && steps.signing.outputs.keystore_path || '' }}
+          KEYSTORE_PATH: ${{ inputs.variant != 'debug' && steps.signing.outputs.keystore_path || '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -272,27 +277,6 @@ jobs:
             cp "androidApp/build/outputs/mapping/$GRADLE_VARIANT/mapping.txt" dist/Metrolist-mapping.txt
           fi
 
-      - name: Compress and sign the universal APK
-        if: inputs.assemble && inputs.variant == 'release'
-        shell: bash
-        env:
-          KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          aligners=("$ANDROID_HOME"/build-tools/*/zipalign)
-          tools=$(dirname "${aligners[-1]}")
-          apk=dist/Metrolist.apk
-          "$tools/zipalign" -z 4 "$apk" "$RUNNER_TEMP/aligned.apk"
-          mv "$RUNNER_TEMP/aligned.apk" "$apk"
-          if [[ -n "$KEYSTORE_PATH" ]]; then
-            "$tools/apksigner" sign --ks "$KEYSTORE_PATH" --ks-key-alias "$KEY_ALIAS" \
-              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false "$apk"
-          fi
-          "$tools/zipalign" -c 4 "$apk"
-
       - name: Verify APK signature
         if: inputs.variant != 'debug' && inputs.require-signing
         shell: bash
@@ -304,6 +288,36 @@ jobs:
             "${apksigners[-1]}" verify --verbose --print-certs "$apk"
           done
 
+      - name: Prepare separate SurSargam delivery files
+        if: inputs.assemble
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          apk=$(find dist -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$apk"
+          cp "$apk" dist/SurSargam.apk
+          git archive --format=zip --prefix=SurSargam-Source/ HEAD -o dist/SurSargam-Source.zip
+          test -s dist/SurSargam.apk
+          test -s dist/SurSargam-Source.zip
+          echo "Prepared separate assets:"
+          ls -lh dist/SurSargam.apk dist/SurSargam-Source.zip
+
+      - name: Publish separate APK and source ZIP downloads
+        if: inputs.publish-release && inputs.assemble
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="sursargam-${APP_VERSION}-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/SurSargam.apk dist/SurSargam-Source.zip \
+            --title "SurSargam ${APP_VERSION} (Build ${GITHUB_RUN_NUMBER})" \
+            --notes "Separate installable APK and complete source ZIP from commit ${GITHUB_SHA}." \
+            --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+
       - name: Upload Android artifact
         if: inputs.upload-artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -312,6 +326,15 @@ jobs:
           path: |
             dist/*.apk
             dist/*-mapping.txt
+          if-no-files-found: error
+          retention-days: 4
+
+      - name: Upload SurSargam source ZIP artifact
+        if: inputs.upload-artifact && inputs.assemble
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SurSargam-Source-ZIP
+          path: dist/SurSargam-Source.zip
           if-no-files-found: error
           retention-days: 4
 
