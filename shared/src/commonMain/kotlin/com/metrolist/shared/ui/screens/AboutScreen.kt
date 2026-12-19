@@ -196,19 +196,9 @@ fun AboutScreen(
         }
     }
 
-    val sharedAboutBackground = Brush.linearGradient(
-        colors = listOf(
-            Color(0xFF101827),
-            Color(0xFF142C45),
-            Color(0xFF202044),
-            Color(0xFF182F3B),
-            Color(0xFF101827),
-        ),
-    )
-
     Scaffold(
         modifier = (if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
-            .background(if (showLicenses) SolidColor(MaterialTheme.colorScheme.background) else sharedAboutBackground),
+            .background(MaterialTheme.colorScheme.background),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -262,14 +252,14 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Card(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
                                 text = stringResource(Res.string.about_license_heading),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
                                 text = stringResource(Res.string.about_license_name),
@@ -293,15 +283,14 @@ fun AboutScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     Text(
                         text = stringResource(Res.string.about_description),
                         modifier = Modifier.fillMaxWidth()
-                            .background(Brush.linearGradient(listOf(Color(0xFF174B58), Color(0xFF253B68), Color(0xFF44336C))))
-                            .padding(horizontal = 20.dp, vertical = 20.dp),
+                            .padding(horizontal = 18.dp, vertical = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFEAF7FF),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -318,37 +307,35 @@ fun AboutScreen(
                         .fillMaxWidth()
                         .clickable { showLicenses = true },
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(Brush.linearGradient(listOf(Color(0xFF57365F), Color(0xFF8B426C), Color(0xFF744D3C))))
-                            .padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
                             MetrolistIcons.Outlined.Info,
                             contentDescription = null,
-                            tint = Color(0xFFFFD4A6),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 stringResource(Res.string.about_licenses_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
                                 stringResource(Res.string.about_licenses_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFFFE5D4),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Icon(
                             MetrolistIcons.Outlined.ChevronRight,
                             contentDescription = null,
-                            tint = Color(0xFFFFD4A6),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -392,80 +379,47 @@ private fun CreatorCard(
     colorScheme: ColorScheme,
     onClick: () -> Unit,
 ) {
-    val photoMotion = rememberInfiniteTransition(label = "creatorPhotoColourMotion")
-    val photoDrift by photoMotion.animateFloat(
-        initialValue = -18f,
-        targetValue = 18f,
-        animationSpec = infiniteRepeatable(tween(9_000), repeatMode = RepeatMode.Reverse),
-        label = "creatorPhotoColourDrift",
-    )
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
     ) {
-        Box {
-            Image(
-                painter = painterResource(Res.drawable.developer_photo),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-                    .graphicsLayer {
-                        alpha = 0.42f
-                        translationX = photoDrift
-                        scaleX = 1.18f
-                        scaleY = 1.18f
-                    }
-                    .blur(30.dp),
-            )
-            Box(
-                modifier = Modifier.fillMaxSize().background(
-                    Brush.linearGradient(
-                        listOf(
-                            Color(0x66311D37),
-                            Color(0x55412A35),
-                            Color(0x663A2B22),
-                        ),
-                    ),
-                ),
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Image(
                 painter = painterResource(Res.drawable.developer_photo),
                 contentDescription = "Savan Jee",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(width = 58.dp, height = 88.dp)
-                    .clip(RoundedCornerShape(16.dp)),
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(12.dp)),
             )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     stringResource(Res.string.about_creator_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFFBCEBFF),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colorScheme.onSurfaceVariant,
                 )
                 Text(
                     stringResource(Res.string.about_creator_name),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = colorScheme.onSurface,
                 )
                 Text(
                     stringResource(Res.string.about_creator_role),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFE0D9FF),
+                    color = colorScheme.onSurfaceVariant,
                 )
             }
             Icon(
                 MetrolistIcons.Outlined.ChevronRight,
                 contentDescription = null,
-                tint = Color(0xFFD7C9FF),
+                tint = colorScheme.onSurfaceVariant,
             )
-            }
         }
     }
 }
