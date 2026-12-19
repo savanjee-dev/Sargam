@@ -19,6 +19,7 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -122,6 +123,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -161,6 +163,7 @@ import androidx.navigationevent.compose.NavigationEventDispatcherOwnerHostDefaul
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.metrolist.android.R
 import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
 import com.metrolist.android.LocalListenTogetherManager
@@ -1537,22 +1540,12 @@ fun MetrolistApp(
                                                     AppTitleWithUpdateWarning(
                                                         title =
                                                             when (displayedTopBarRoute) {
-                                                                Screen.Home -> {
-                                                                    stringResource(Res.string.home)
-                                                                }
-
-                                                                Screen.Library -> {
-                                                                    stringResource(Res.string.filter_library)
-                                                                }
-
-                                                                Screen.EasterEgg -> {
-                                                                    stringResource(Res.string.mysterious_fourth_tab)
-                                                                }
-
-                                                                else -> {
-                                                                    ""
-                                                                }
+                                                                Screen.Home -> "SurSargam"
+                                                                Screen.Library -> stringResource(Res.string.filter_library)
+                                                                Screen.EasterEgg -> stringResource(Res.string.mysterious_fourth_tab)
+                                                                else -> ""
                                                             },
+                                                        showBranding = displayedTopBarRoute == Screen.Home,
                                                         // Offline the update cannot be fetched anyway, and the account badge still shows it.
                                                         showWarning =
                                                             hasPendingUpdate &&
@@ -2286,8 +2279,16 @@ private fun TopBarProfileAvatar(
 private fun AppTitleWithUpdateWarning(
     title: String,
     showWarning: Boolean,
+    showBranding: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (showBranding) {
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = "SurSargam",
+                modifier = Modifier.size(32.dp),
+            )
+        }
         Text(
             text = title,
             maxLines = 1,
