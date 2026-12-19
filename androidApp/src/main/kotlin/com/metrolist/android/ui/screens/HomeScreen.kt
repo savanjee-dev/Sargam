@@ -343,24 +343,6 @@ fun HomeScreen(
                     .focusGroup()
                     .focusRestorer(),
             header = { horizontalShelves ->
-                item(key = "sursargam_brand_header") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_launcher_foreground),
-                            contentDescription = "SurSargam",
-                            modifier = Modifier.size(40.dp),
-                        )
-                        Text(
-                            text = "SurSargam",
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                    }
-                }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
