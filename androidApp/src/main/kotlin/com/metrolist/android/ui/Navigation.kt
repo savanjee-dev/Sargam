@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
@@ -68,7 +68,7 @@ import kotlin.time.Duration.Companion.milliseconds
 val Screen.labelRes: StringResource?
     get() =
         when (this) {
-            Screen.Home -> Res.string.home
+            Screen.Home -> Res.string.app_name
             Screen.Library -> Res.string.filter_library
             Screen.Search -> Res.string.search
             Screen.EasterEgg -> Res.string.mysterious_fourth_tab
