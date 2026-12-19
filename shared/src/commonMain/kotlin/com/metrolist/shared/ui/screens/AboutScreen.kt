@@ -1,5 +1,5 @@
 /**
- * Metrolist Project (C) 2026
+ * SurSargam Project (C) 2026
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
@@ -110,15 +110,11 @@ import com.metrolist.shared.generated.resources.build_type_debug
 import com.metrolist.shared.generated.resources.build_type_release
 import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
-import com.metrolist.shared.generated.resources.metro_easter_egg_disabled
-import com.metrolist.shared.generated.resources.metro_easter_egg_enabled
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.settings.LocalSettingsNestedBackHandler
-import com.metrolist.shared.ui.sound.playMetroHonk
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
@@ -149,7 +145,6 @@ fun AboutScreen(
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val nestedBackHandler = LocalSettingsNestedBackHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
-    var creatorTapCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
     var quoteIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -157,8 +152,6 @@ fun AboutScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val devtoolsEnabledMessage = stringResource(Res.string.devtools_enabled)
     val devmodeAlreadyActiveMessage = stringResource(Res.string.devmode_already_active)
-    val metroEnabledMessage = stringResource(Res.string.metro_easter_egg_enabled)
-    val metroDisabledMessage = stringResource(Res.string.metro_easter_egg_disabled)
     val quotes = listOf(
         stringResource(Res.string.about_quote_heart),
         stringResource(Res.string.about_quote_notes),
@@ -200,20 +193,6 @@ fun AboutScreen(
             Settings.shared.devtoolsUnlocked = true
             onDevtoolsUnlocked()
             coroutineScope.launch { snackbarHostState.showSnackbar(devtoolsEnabledMessage) }
-        }
-    }
-
-    fun handleCreatorTap() {
-        if (++creatorTapCount >= 7) {
-            creatorTapCount = 0
-            val enableMetro = Settings.shared.sliderStyle != SliderStyle.METRO
-            Settings.shared.sliderStyle = if (enableMetro) SliderStyle.METRO else SliderStyle.DEFAULT
-            Settings.shared.metroEasterEggUnlocked = true
-            if (enableMetro) playMetroHonk()
-            coroutineScope.launch {
-                snackbarHostState.currentSnackbarData?.dismiss()
-                snackbarHostState.showSnackbar(if (enableMetro) metroEnabledMessage else metroDisabledMessage)
-            }
         }
     }
 
@@ -330,7 +309,6 @@ fun AboutScreen(
                 CreatorCard(
                     colorScheme = colorScheme,
                     onClick = {
-                        handleCreatorTap()
                         runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
                     },
                 )
