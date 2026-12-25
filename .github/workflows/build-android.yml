@@ -24,11 +24,11 @@ jobs:
       contents: read
     with:
       # Use FOSS to avoid unavailable optional service credentials; persistent signing remains mandatory.
-      variant: ${{ github.event_name == 'push' && 'debug' || inputs.variant || 'debug' }}
+      variant: ${{ github.event_name == 'push' && 'release' || inputs.variant || 'release' }}
       upload-artifact: true
       artifact-name: SurSargam-APK
       publish-release: false
-      require-signing: ${{ github.event_name != 'push' && inputs.variant != 'debug' }}
+      require-signing: ${{ github.event_name == 'push' || inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
