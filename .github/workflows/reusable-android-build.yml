@@ -293,7 +293,7 @@ jobs:
           done
 
       - name: Prepare separate SurSargam release files
-        if: inputs.publish-release && inputs.assemble
+        if: inputs.assemble
         shell: bash
         env:
           APP_VERSION: ${{ steps.config.outputs.version }}
@@ -322,14 +322,21 @@ jobs:
             --notes "Separate installable APK and complete source ZIP from commit ${GITHUB_SHA}." \
             --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
 
-      - name: Upload Android artifact
+      - name: Upload installable SurSargam APK
         if: inputs.upload-artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ${{ inputs.artifact-name }}
-          path: |
-            dist/*.apk
-            dist/*-mapping.txt
+          name: SurSargam-APK
+          path: dist/SurSargam.apk
+          if-no-files-found: error
+          retention-days: 4
+
+      - name: Upload SurSargam source archive
+        if: inputs.upload-artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SurSargam-Source
+          path: dist/SurSargam-Source.zip
           if-no-files-found: error
           retention-days: 4
 
