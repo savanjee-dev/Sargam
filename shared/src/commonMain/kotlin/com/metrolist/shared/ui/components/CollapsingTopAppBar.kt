@@ -46,6 +46,7 @@ fun CollapsingTopAppBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
+    expandedTitleTopPadding: androidx.compose.ui.unit.Dp? = null,
     scrollBehavior: TopAppBarScrollBehavior?,
 ) {
     val fraction = scrollBehavior?.state?.collapsedFraction?.coerceIn(0f, 1f) ?: 0f
@@ -121,7 +122,8 @@ fun CollapsingTopAppBar(
                 measurables[1]
                     .minIntrinsicHeight((constraints.maxWidth - 2 * inset).coerceAtLeast(0))
                     .coerceAtMost(constraints.maxHeight)
-            val expandedY = (expandedHeight.roundToPx() - titleHeight - 16.dp.roundToPx()).coerceAtLeast(0)
+            val expandedY = expandedTitleTopPadding?.roundToPx()
+                ?: (expandedHeight.roundToPx() - titleHeight - 16.dp.roundToPx()).coerceAtLeast(0)
             val collapsedY = (toolbarHeight - titleHeight) / 2
             val titleY =
                 (expandedY + (collapsedY - expandedY) * fraction)
