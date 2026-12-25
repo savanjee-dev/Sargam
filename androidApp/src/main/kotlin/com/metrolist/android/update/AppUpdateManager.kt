@@ -79,7 +79,7 @@ data class GitHubRelease(
                         BLOCKED_APK_MARKERS.none { marker -> asset.name.contains(marker, ignoreCase = true) }
                 }
             val preferredNames =
-                PREFERRED_APK_NAMES + listOf("SurSargam-$version.apk", "sursargam-android-$version.apk", "metrolist-android-$version.apk", "metrolist-android-$version-universal.apk")
+                PREFERRED_APK_NAMES + listOf("SurSargam-$version.apk", "sursargam-android-$version.apk")
             return preferredNames.firstNotNullOfOrNull { preferred ->
                 candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
             }
@@ -1060,10 +1060,7 @@ private const val CACHE_SOURCE = "github-releases-sursargam-v2"
 private val PREFERRED_APK_NAMES =
     listOf(
         "SurSargam.apk",
-        "Metrolist.apk",
-        "Metrolist-Android-release.apk",
         "androidApp-release.apk",
         "nightly-SurSargam-Android-release.apk",
-        "nightly-Metrolist-Android-release.apk",
     )
 private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")
