@@ -158,7 +158,19 @@ class MainActivity : ComponentActivity() {
         }
         var splashReleased = false
         try {
-            installSplashScreen().setKeepOnScreenCondition {
+            val splashScreen = installSplashScreen()
+            splashScreen.setOnExitAnimationListener { splashProvider ->
+                splashProvider.view
+                    .animate()
+                    .alpha(0f)
+                    .scaleX(1.025f)
+                    .scaleY(1.025f)
+                    .setDuration(420L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .withEndAction { splashProvider.remove() }
+                    .start()
+            }
+            splashScreen.setKeepOnScreenCondition {
                 val now = SystemClock.elapsedRealtime()
                 val keep = startupPresentation.keepSplash(now, app.startup.isReady, recovery.isRecovering, app.restoringBackup)
                 if (!keep && !splashReleased) {
