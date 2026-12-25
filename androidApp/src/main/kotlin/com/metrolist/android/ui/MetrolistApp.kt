@@ -605,8 +605,8 @@ fun MetrolistApp(
                 else -> false
             }
 
-        LaunchedEffect(Unit) {
-            if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
+        LifecycleStartEffect(Unit) {
+            val updateCheckJob = updateScope.launch {
             val previousVersion = Settings.shared.lastRunAppVersion
             val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
             val available =
@@ -649,6 +649,8 @@ fun MetrolistApp(
             ) {
                 Settings.shared.lastRunAppVersion = BuildConfig.VERSION_NAME
             }
+            }
+            onStopOrDispose { updateCheckJob.cancel() }
         }
 
         LaunchedEffect(Unit) {
