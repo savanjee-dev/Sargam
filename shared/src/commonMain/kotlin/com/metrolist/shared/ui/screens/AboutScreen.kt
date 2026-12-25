@@ -216,13 +216,13 @@ fun AboutScreen(
                         else if (showCredits) Text("Credits")
                     },
                     navigationIcon = {
-                        if (onNavigateBack != null) {
+                        if (onNavigateBack != null || showLicenses || showCredits) {
                             IconButton(
                                 onClick = {
                                     if (showLicenses || showCredits) {
                                         showLicenses = false
                                         showCredits = false
-                                    } else onNavigateBack()
+                                    } else onNavigateBack?.invoke()
                                 },
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
@@ -264,7 +264,7 @@ fun AboutScreen(
                 ) {
                     Card(
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
@@ -340,6 +340,9 @@ fun AboutScreen(
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Connect", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                    AboutInfoRow("Website", "The official SurSargam website") {
+                        runCatching { uriHandler.openUri("https://savanjee-dev.github.io/sursargam-website/") }
+                    }
                     AboutInfoRow("GitHub", "Source code and project updates") {
                         runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
                     }
