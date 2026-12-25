@@ -311,7 +311,7 @@ object AppUpdateManager {
                         }
                     val publicReleases =
                         allReleases
-                            .filter { release -> !release.draft && ReleaseVersion.parse(release.tagName) != null }
+                            .filter { release -> !release.draft && ReleaseVersion.parse(release.version) != null }
                             .sortedWith { left, right -> compareVersions(right.version, left.version) }
                     mutableReleases.value = publicReleases
                     if (!crashRecovery) Settings.shared.cachedUpdateReleasesJson = json.encodeToString(publicReleases)
@@ -494,7 +494,7 @@ object AppUpdateManager {
         return if (crashRecovery && method == UpdateInstallMethod.SHIZUKU) UpdateInstallMethod.SYSTEM else method
     }
 
-    /** Switches the install method after the user grants root or Shizuku access, then claims Metrolist as its own installer. */
+    /** Switches the install method after the user grants root or Shizuku access, then claims SurSargam as its own installer. */
     suspend fun selectInstallMethod(
         context: Context,
         method: UpdateInstallMethod,
@@ -508,7 +508,7 @@ object AppUpdateManager {
         return access
     }
 
-    /** True when an update can install with no prompt: through root or Shizuku, or on Android 12+ when Metrolist may install apps and owns its updates. */
+    /** True when an update can install with no prompt: through root or Shizuku, or on Android 12+ when SurSargam may install apps and owns its updates. */
     fun canInstallWithoutPrompt(context: Context): Boolean =
         when (installMethod()) {
             UpdateInstallMethod.ROOT -> {
