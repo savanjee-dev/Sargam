@@ -202,33 +202,32 @@ fun AboutScreen(
     }
 
     Scaffold(
-        modifier = (if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
+        modifier = (if (onNavigateBack != null || showLicenses) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
             .background(MaterialTheme.colorScheme.background),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null || showLicenses) {
-                TopAppBar(
-                    title = { },
+                CollapsingTopAppBar(
+                    title = if (showLicenses) "Licences" else "About SurSargam",
                     navigationIcon = {
-                        if (onNavigateBack != null || showLicenses) {
-                            Box(
-                                modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
-                                    if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
-                                },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(Res.string.back),
-                                )
-                            }
+                        Box(
+                            modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
+                                if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back),
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
                         scrolledContainerColor = Color.Transparent,
                     ),
+                    scrollBehavior = scrollBehavior,
                 )
             }
         },
@@ -250,13 +249,6 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (showLicenses) {
-                Text(
-                    text = "Licences",
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -291,13 +283,6 @@ fun AboutScreen(
                     }
                 }
             } else {
-                Text(
-                    text = "About SurSargam",
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
                 AppHeaderCard(
                     logo = painterResource(Res.drawable.logo_foreground),
                     appName = appName,
