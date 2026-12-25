@@ -66,8 +66,8 @@ data class GitHubRelease(
     val version: String get() = releaseVersionFromTag(tagName)
     val isNightly: Boolean get() = tagName == NIGHTLY_TAG && !draft
 
-    /** Nightlies share one tag, so their package digest tells them apart. */
-    val updateKey: String get() = if (isNightly) "$NIGHTLY_TAG:${apk?.digest}" else version
+    /** The asset digest distinguishes replaced APKs even when the release tag/version stays the same. */
+    val updateKey: String get() = "$version:${apk?.digest}"
     val isPublishedStable: Boolean
         get() = !draft && !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
     val apk: GitHubReleaseAsset?
@@ -132,7 +132,6 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
     private const val RELEASES_URL = "https://api.github.com/repos/savanjee-dev/Sargam/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/savanjee-dev/Sargam/releases/tags/$NIGHTLY_TAG"
     private const val NOTIFICATION_ID = 1400
     private const val INSTALL_RESULT_NOTIFICATION_ID = 1401
     private const val INSTALL_PROMPT_NOTIFICATION_ID = 1402
@@ -354,20 +353,48 @@ object AppUpdateManager {
         crashRecovery: Boolean = false,
         skipVerification: Boolean = false,
     ) {
-        if (!downloadOnce(context, release, crashRecovery, skipVerification) || !release.isNightly) return
-        // A nightly rebuilt after the check replaced its asset. The fresh digest still comes from the GitHub API,
-        // and the signing-key check still applies to the new package.
+        // Release metadata can be cached by the app while a GitHub asset is replaced under the same tag.
+        // If that makes the first SHA-256 check fail, refresh the exact tag and retry once with its current
+        // asset metadata. The APK is still rejected unless its bytes match GitHub's digest and its signer/package
+        // identity matches the installed app.
+        if (downloadOnce(context, release, crashRecovery, skipVerification)) {
+            val refreshed = withContext(Dispatchers.IO) {
+                runCatching { fetchRelease(release.tagName) }.getOrNull()
+            } ?: return
+            val refreshedAsset = refreshed.apk ?: return
+            if (refreshed.tagName != release.tagName ||
+                refreshed.draft ||
+                refreshedAsset.digest?.matches(Regex("sha256:[0-9a-fA-F]{64}")) != true
+            ) return
+            if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(refreshed)
+            downloadOnce(context, refreshed, crashRecovery, skipVerification)
+            if (refreshed.isNightly) refreshNightlyAfterDownload(context, refreshed, crashRecovery, skipVerification)
+            return
+        }
+        if (release.isNightly) refreshNightlyAfterDownload(context, release, crashRecovery, skipVerification)
+    }
+
+    private suspend fun refreshNightlyAfterDownload(
+        context: Context,
+        release: GitHubRelease,
+        crashRecovery: Boolean,
+        skipVerification: Boolean,
+    ) {
+        // Nightlies share one tag and can be rebuilt between checking and downloading.
         val fresh = withContext(Dispatchers.IO) { runCatching(::fetchNightlyRelease).getOrNull() } ?: return
         if (fresh.apk?.digest == null || fresh.updateKey == release.updateKey) return
         if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(fresh)
         downloadOnce(context, fresh, crashRecovery, skipVerification)
     }
 
-    private fun fetchNightlyRelease(): GitHubRelease? {
+    private fun fetchNightlyRelease(): GitHubRelease? = fetchRelease(NIGHTLY_TAG)?.takeIf(GitHubRelease::isNightly)
+
+    private fun fetchRelease(tagName: String): GitHubRelease? {
+        val encodedTag = java.net.URLEncoder.encode(tagName, Charsets.UTF_8.name()).replace("+", "%20")
         val request =
             Request
                 .Builder()
-                .url(NIGHTLY_RELEASE_URL)
+                .url("https://api.github.com/repos/savanjee-dev/Sargam/releases/tags/$encodedTag")
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
                 .header("User-Agent", "SurSargam/${BuildConfig.VERSION_NAME}")
@@ -378,7 +405,7 @@ object AppUpdateManager {
             .use { response ->
                 check(response.isSuccessful) { "GitHub returned ${response.code}" }
                 json.decodeFromString<GitHubRelease>(checkNotNull(response.body).string())
-            }.takeIf(GitHubRelease::isNightly)
+            }
     }
 
     /** Returns true when the package did not match the release's size or digest. */
