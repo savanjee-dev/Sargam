@@ -453,8 +453,9 @@ object AppUpdateManager {
                     return@runCatching
                 }
                 check(partial.renameTo(output)) { "Could not finalize update" }
-                // Android's installer still rejects an update signed by a different key.
-                if (!skipVerification && !verifyApkIdentity(context, output)) {
+                // Package identity and signing lineage are mandatory even when digest checks are skipped.
+                // Never hand Android an APK that could replace a different app or break update continuity.
+                if (!verifyApkIdentity(context, output)) {
                     output.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
                     return@runCatching
