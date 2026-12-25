@@ -1,5 +1,14 @@
 package com.metrolist.shared.update
 
+private val surSargamReleaseTag = Regex(
+    "^sursargam-v?(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z]+(?:\\.[0-9A-Za-z]+)*)?)-build-\\d+$",
+    RegexOption.IGNORE_CASE,
+)
+
+/** Extracts the semantic app version from SurSargam's versioned build release tags. */
+fun releaseVersionFromTag(tagName: String): String =
+    surSargamReleaseTag.matchEntire(tagName)?.groupValues?.get(1) ?: tagName.removePrefix("v")
+
 data class ReleaseVersion(
     val major: Int,
     val minor: Int,
