@@ -4,15 +4,16 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+
 /** The repository's latest stable release; GitHub excludes drafts and prereleases from `releases/latest`. */
-const val LATEST_RELEASE_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases/latest"
+const val LATEST_RELEASE_URL = "https://api.github.com/repos/savanjee-dev/Sargam/releases/latest"
 
 @Serializable
 data class LatestRelease(
     @SerialName("tag_name") val tagName: String,
     @SerialName("html_url") val htmlUrl: String,
 ) {
-    val version: String get() = tagName.removePrefix("v")
+    val version: String get() = releaseVersionFromTag(tagName)
 }
 
 private val json = Json { ignoreUnknownKeys = true }
