@@ -9,7 +9,7 @@ on:
         description: APK variant to build and upload as an artifact
         type: choice
         options: [release, debug, foss]
-        default: release
+        default: foss
 
 concurrency:
   # Dispatched APK builds get their own group so pushes to main cannot cancel them.
@@ -24,7 +24,7 @@ jobs:
       contents: read
     with:
       # Use FOSS to avoid unavailable optional service credentials; persistent signing remains mandatory.
-      variant: ${{ github.event_name == 'push' && 'release' || inputs.variant || 'release' }}
+      variant: ${{ github.event_name == 'push' && 'foss' || inputs.variant || 'foss' }}
       upload-artifact: true
       artifact-name: SurSargam-APK
       publish-release: false
