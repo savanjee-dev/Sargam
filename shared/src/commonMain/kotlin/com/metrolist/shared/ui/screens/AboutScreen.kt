@@ -8,6 +8,7 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -17,6 +18,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -39,8 +42,6 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -151,7 +152,6 @@ fun AboutScreen(
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
-    var showCredits by rememberSaveable { mutableStateOf(false) }
     var quoteIndex by rememberSaveable { mutableIntStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -165,17 +165,15 @@ fun AboutScreen(
         stringResource(Res.string.about_quote_life),
     )
 
-    NavigationBackHandler(enabled = showLicenses || showCredits) {
+    NavigationBackHandler(enabled = showLicenses) {
         showLicenses = false
-        showCredits = false
     }
 
-    DisposableEffect(showLicenses, showCredits, nestedBackHandler) {
+    DisposableEffect(showLicenses, nestedBackHandler) {
         nestedBackHandler?.handler =
-            if (showLicenses || showCredits) {
+            if (showLicenses) {
                 {
                     showLicenses = false
-                    showCredits = false
                     true
                 }
             } else {
@@ -209,22 +207,18 @@ fun AboutScreen(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (onNavigateBack != null || showLicenses || showCredits) {
+            if (onNavigateBack != null || showLicenses) {
                 TopAppBar(
                     title = {
-                        if (showLicenses) Text(stringResource(Res.string.about_licenses_title))
-                        else if (showCredits) Text("Credits")
+                        Text(if (showLicenses) stringResource(Res.string.about_licenses_title) else "SurSargam")
                     },
                     navigationIcon = {
-                        if (onNavigateBack != null || showLicenses || showCredits) {
-                            IconButton(
-                                onClick = {
-                                    if (showLicenses || showCredits) {
-                                        showLicenses = false
-                                        showCredits = false
-                                    } else onNavigateBack?.invoke()
+                        if (onNavigateBack != null || showLicenses) {
+                            Box(
+                                modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
+                                    if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
                                 },
-                                shapes = IconButtonDefaults.shapes(),
+                                contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     MetrolistIcons.AutoMirrored.Filled.ArrowBack,
@@ -280,30 +274,6 @@ fun AboutScreen(
                         }
                     }
                 }
-            } else if (showCredits) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text("Created with a love for music", style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                    Text(
-                        "SurSargam is maintained by Savan Jee. It builds on open-source work and the contributions of the wider music-app community.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    AboutInfoRow("Project", "SurSargam · Creator & Developer")
-                    AboutInfoRow("Original project", "Metrolist open-source project")
-                    AboutInfoRow("Licence", "GNU General Public License v3.0")
-                    AboutInfoRow("Source code", "github.com/savanjee-dev/Sargam") {
-                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
-                    }
-                    AboutInfoRow("Upstream project", "github.com/MetrolistGroup/Metrolist") {
-                        runCatching { uriHandler.openUri("https://github.com/MetrolistGroup/Metrolist") }
-                    }
-                    Text("Third-party libraries and their licence notices are listed on the Licences page.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
             } else {
                 AppHeaderCard(
                     logo = painterResource(Res.drawable.logo_foreground),
@@ -354,7 +324,7 @@ fun AboutScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { showLicenses = true },
+                        .aboutGlowClickable(shape = MaterialTheme.shapes.large) { showLicenses = true },
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 ) {
@@ -389,22 +359,6 @@ fun AboutScreen(
                     }
                 }
 
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable { showCredits = true },
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(MetrolistIcons.Outlined.Info, contentDescription = null, tint = Color(0xFFB8B8B8))
-                        Column(Modifier.weight(1f)) {
-                            Text("Credits", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Color.White)
-                            Text("People, projects and technologies behind SurSargam", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
-                        }
-                        Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFAAAAAA))
-                    }
-                }
-
                 Crossfade(
                     targetState = quotes[quoteIndex],
                     animationSpec = tween(durationMillis = 900),
@@ -434,6 +388,39 @@ fun AboutScreen(
 
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+@Composable
+private fun Modifier.aboutGlowClickable(
+    shape: Shape,
+    onClick: () -> Unit,
+): Modifier {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val glowAlpha by animateFloatAsState(
+        targetValue = if (isPressed) 0.28f else 0f,
+        animationSpec = tween(durationMillis = 170),
+        label = "aboutTapGlow",
+    )
+    return this
+        .clip(shape)
+        .drawBehind {
+            if (glowAlpha > 0f) {
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF00DFFF).copy(alpha = glowAlpha),
+                            Color(0xFFA64DFF).copy(alpha = glowAlpha * 0.42f),
+                            Color.Transparent,
+                        ),
+                        center = center,
+                        radius = maxOf(size.width, size.height) * 0.9f,
+                    ),
+                )
+            }
+        }
+        .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+}
+
 @Composable
 internal fun contributorShape(contributor: AboutContributor): Shape =
     when (contributor.avatarShape) {
@@ -452,7 +439,7 @@ private fun CreatorCard(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().aboutGlowClickable(shape = MaterialTheme.shapes.large, onClick = onClick),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
     ) {
@@ -547,12 +534,9 @@ private fun AppHeaderCard(
                 .padding(horizontal = 24.dp, vertical = 26.dp),
         ) {
             Spacer(Modifier.height(8.dp))
-            Surface(
-                onClick = onLogoClick,
-                shape = RoundedCornerShape(26.dp),
-                color = Color.Transparent,
-                contentColor = Color.White,
-                modifier = Modifier.size(104.dp),
+            Box(
+                modifier = Modifier.size(104.dp).aboutGlowClickable(shape = RoundedCornerShape(26.dp), onClick = onLogoClick),
+                contentAlignment = Alignment.Center,
             ) {
                 Image(
                     painter = logo,
@@ -626,7 +610,7 @@ private fun Modifier.logoStripes(
 @Composable
 private fun AboutInfoRow(title: String, subtitle: String, onClick: (() -> Unit)? = null) {
     Card(
-        modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.aboutGlowClickable(shape = RoundedCornerShape(16.dp), onClick = onClick) else Modifier),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
     ) {
