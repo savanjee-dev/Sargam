@@ -2,7 +2,7 @@ name: Build SurSargam APK
 
 on:
   push:
-    branches: [feature/sursargam-living-soundwaves-splash]
+    branches: [feature/sursargam-living-soundwaves-splash, feature/sursargam-about-page-redesign]
   workflow_dispatch:
     inputs:
       variant:
