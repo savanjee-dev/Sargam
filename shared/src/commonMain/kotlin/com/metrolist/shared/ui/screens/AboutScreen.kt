@@ -84,7 +84,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,7 +115,6 @@ import com.metrolist.shared.generated.resources.build_type_release
 import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.settings.LocalSettingsNestedBackHandler
@@ -146,7 +144,6 @@ fun AboutScreen(
     onDevtoolsUnlocked: () -> Unit = {},
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val nestedBackHandler = LocalSettingsNestedBackHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
@@ -202,37 +199,36 @@ fun AboutScreen(
     }
 
     Scaffold(
-        modifier = (if (showLicenses) {
-            modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
-        } else {
-            modifier
-        }).background(MaterialTheme.colorScheme.background),
+        modifier = modifier.background(MaterialTheme.colorScheme.background),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (showLicenses) {
-                CollapsingTopAppBar(
-                    title = "Licences",
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "Licences",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
                     navigationIcon = {
-                        if (onNavigateBack != null) {
-                            Box(
-                                modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
-                                    showLicenses = false
-                                },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(Res.string.back),
-                                )
-                            }
+                        Box(
+                            modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
+                                showLicenses = false
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back),
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
                         scrolledContainerColor = Color.Transparent,
                     ),
-                    scrollBehavior = scrollBehavior,
                 )
             } else if (onNavigateBack != null) {
                 TopAppBar(
