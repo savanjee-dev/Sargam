@@ -315,13 +315,13 @@ jobs:
         run: |
           set -euo pipefail
           apk="dist/SurSargam.apk"
-          expected_package="$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\\1/p' androidApp/build.gradle.kts | head -n1)"
-          expected_version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\\1/p' androidApp/build.gradle.kts | head -n1)"
+          expected_package="$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' androidApp/build.gradle.kts | head -n1)"
+          expected_version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' androidApp/build.gradle.kts | head -n1)"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n1)"
           test -x "$aapt" || { echo "Android aapt was not found" >&2; exit 1; }
           badging="$("$aapt" dump badging "$apk")"
-          actual_package="$(sed -nE "s/^package: name='([^']+)'.*/\\1/p" <<< "$badging" | head -n1)"
-          actual_version_code="$(sed -nE "s/^package:.*versionCode='([^']+)'.*/\\1/p" <<< "$badging" | head -n1)"
+          actual_package="$(sed -nE "s/^package: name='([^']+)'.*/\1/p" <<< "$badging" | head -n1)"
+          actual_version_code="$(sed -nE "s/^package:.*versionCode='([^']+)'.*/\1/p" <<< "$badging" | head -n1)"
           test -n "$expected_package" && test -n "$expected_version_code"
           if [[ "$actual_package" != "$expected_package" ]]; then
             echo "APK package mismatch: expected $expected_package, got $actual_package" >&2
