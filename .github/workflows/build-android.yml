@@ -2,7 +2,7 @@ name: Build SurSargam APK
 
 on:
   push:
-    branches: [fix/sursargam-cleanup-1.0.0]
+    branches: [feature/sursargam-living-soundwaves-splash]
   workflow_dispatch:
     inputs:
       variant:
@@ -21,14 +21,14 @@ jobs:
     name: Android
     uses: ./.github/workflows/reusable-android-build.yml
     permissions:
-      contents: write
+      contents: read
     with:
       # Use FOSS to avoid unavailable optional service credentials; persistent signing remains mandatory.
-      variant: ${{ inputs.variant || 'foss' }}
-      upload-artifact: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/fix/sursargam-cleanup-1.0.0' }}
+      variant: ${{ github.event_name == 'push' && 'debug' || inputs.variant || 'debug' }}
+      upload-artifact: true
       artifact-name: SurSargam-APK
-      publish-release: true
-      require-signing: ${{ (inputs.variant || 'foss') != 'debug' }}
+      publish-release: false
+      require-signing: ${{ github.event_name != 'push' && inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
