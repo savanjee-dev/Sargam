@@ -8,6 +8,7 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -17,6 +18,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -39,8 +42,6 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -83,7 +84,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -115,7 +115,6 @@ import com.metrolist.shared.generated.resources.build_type_release
 import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.settings.LocalSettingsNestedBackHandler
@@ -145,7 +144,6 @@ fun AboutScreen(
     onDevtoolsUnlocked: () -> Unit = {},
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val nestedBackHandler = LocalSettingsNestedBackHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
@@ -201,29 +199,51 @@ fun AboutScreen(
     }
 
     Scaffold(
-        modifier = (if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
-            .background(MaterialTheme.colorScheme.background),
+        modifier = modifier.background(MaterialTheme.colorScheme.background),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (onNavigateBack != null || showLicenses) {
+            if (showLicenses) {
                 TopAppBar(
                     title = {
-                        if (showLicenses) Text(stringResource(Res.string.about_licenses_title))
+                        Text(
+                            text = "Licences",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     },
                     navigationIcon = {
-                        if (onNavigateBack != null) {
-                            IconButton(
-                                onClick = {
-                                    if (showLicenses) showLicenses = false else onNavigateBack()
-                                },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(Res.string.back),
-                                )
-                            }
+                        Box(
+                            modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
+                                showLicenses = false
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back),
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
+                )
+            } else if (onNavigateBack != null) {
+                TopAppBar(
+                    title = {},
+                    navigationIcon = {
+                        Box(
+                            modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
+                                onNavigateBack()
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back),
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -255,9 +275,20 @@ fun AboutScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    Text(
+                        text = "Project inspiration",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "SurSargam is inspired by the Metrolist open-source project. We acknowledge the original project and its contributors for their work, ideas and technical foundation, which helped inspire SurSargam. SurSargam has its own identity and includes independent branding and modifications.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Card(
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
@@ -286,16 +317,16 @@ fun AboutScreen(
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
                 ) {
                     Text(
                         text = stringResource(Res.string.about_description),
                         modifier = Modifier.fillMaxWidth()
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                        color = Color(0xFFB8B8B8),
+                        textAlign = TextAlign.Start,
                     )
                 }
 
@@ -306,10 +337,24 @@ fun AboutScreen(
                     },
                 )
 
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Connect", style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                    AboutInfoRow("Website", "The official SurSargam website") {
+                        runCatching { uriHandler.openUri("https://savanjee-dev.github.io/sursargam-website/") }
+                    }
+                    AboutInfoRow("GitHub", "Source code and project updates") {
+                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
+                    }
+                    AboutInfoRow("Telegram", "Join the SurSargam community") {
+                        runCatching { uriHandler.openUri("https://t.me/SurSargam_by_Savanjee") }
+                    }
+                }
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { showLicenses = true },
+                        .aboutGlowClickable(shape = MaterialTheme.shapes.large) { showLicenses = true },
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 ) {
@@ -359,6 +404,13 @@ fun AboutScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                Text(
+                    "🇮🇳  Made with love for music · © 2026 SurSargam",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF858585),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                )
             }
         }
     }
@@ -366,6 +418,62 @@ fun AboutScreen(
 
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+@Composable
+private fun Modifier.aboutGlowClickable(
+    shape: Shape,
+    onClick: () -> Unit,
+): Modifier {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    var tapPulseKey by remember { mutableIntStateOf(0) }
+    var tapGlow by remember { mutableStateOf(false) }
+    LaunchedEffect(tapPulseKey) {
+        if (tapPulseKey > 0) {
+            tapGlow = true
+            delay(320)
+            tapGlow = false
+        }
+    }
+    val glowAlpha by animateFloatAsState(
+        targetValue = when {
+            isPressed -> 0.17f
+            tapGlow -> 0.13f
+            else -> 0f
+        },
+        animationSpec = tween(durationMillis = 150),
+        label = "aboutTapGlow",
+    )
+    return this
+        .clip(shape)
+        .drawWithCache {
+            val glowBrush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0xFF00DFFF).copy(alpha = glowAlpha),
+                    Color(0xFFA64DFF).copy(alpha = glowAlpha * 0.48f),
+                    Color.Transparent,
+                ),
+                center = Offset(size.width * 0.5f, size.height * 0.5f),
+                radius = maxOf(size.width, size.height) * 1.12f,
+            )
+            onDrawWithContent {
+                drawContent()
+                if (glowAlpha > 0f) {
+                    drawRect(brush = glowBrush, blendMode = BlendMode.Screen)
+                    drawRoundRect(
+                        color = Color(0xFF69DFFF).copy(alpha = glowAlpha * 0.48f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
+                        style = Stroke(width = 1.2.dp.toPx()),
+                    )
+                }
+            }
+        }
+        .clickable(interactionSource = interactionSource, indication = null) {
+            tapPulseKey++
+            onClick()
+        }
+}
+
 @Composable
 internal fun contributorShape(contributor: AboutContributor): Shape =
     when (contributor.avatarShape) {
@@ -384,9 +492,9 @@ private fun CreatorCard(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().aboutGlowClickable(shape = MaterialTheme.shapes.large, onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -399,7 +507,7 @@ private fun CreatorCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .clip(CircleShape),
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
@@ -441,20 +549,14 @@ private fun AppHeaderCard(
     val tileMotion = rememberInfiniteTransition(label = "aboutTileSoundwaves")
     val waveProgress by tileMotion.animateFloat(
         initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(3_200), repeatMode = RepeatMode.Reverse),
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Restart),
         label = "aboutTileWaveProgress",
-    )
-    val tileOffset by tileMotion.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(4_200), repeatMode = RepeatMode.Reverse),
-        label = "aboutTileOffset",
     )
     Card(
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Black),
-        modifier = Modifier.fillMaxWidth().offset(y = tileOffset.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -462,53 +564,32 @@ private fun AppHeaderCard(
                 .fillMaxWidth()
                 .background(Color.Black)
                 .drawBehind {
-                    val shift = waveProgress * size.width * 0.035f
-                    val upperWave = Path().apply {
-                        moveTo(size.width * 0.10f, size.height * 0.30f)
-                        cubicTo(
-                            size.width * 0.27f + shift, size.height * 0.02f,
-                            size.width * 0.42f - shift, size.height * 0.56f,
-                            size.width * 0.61f, size.height * 0.30f,
-                        )
-                        cubicTo(
-                            size.width * 0.75f, size.height * 0.10f,
-                            size.width * 0.86f, size.height * 0.48f,
-                            size.width * 0.94f, size.height * 0.28f,
-                        )
-                    }
-                    val lowerWave = Path().apply {
-                        moveTo(size.width * 0.08f, size.height * 0.72f)
-                        cubicTo(
-                            size.width * 0.28f, size.height * 0.48f,
-                            size.width * 0.42f, size.height * 0.96f,
-                            size.width * 0.62f, size.height * 0.70f,
-                        )
-                        cubicTo(
-                            size.width * 0.77f, size.height * 0.50f,
-                            size.width * 0.87f, size.height * 0.86f,
-                            size.width * 0.96f, size.height * 0.65f,
-                        )
-                    }
-                    val waveBrush = Brush.linearGradient(
-                        colors = listOf(Color(0xFF00DFFF), Color(0xFFA64DFF)),
-                        start = Offset(0f, size.height * 0.2f),
-                        end = Offset(size.width, size.height * 0.8f),
+                    val arcSize = 46.dp.toPx()
+                    val inset = 18.dp.toPx()
+                    val centers = listOf(
+                        Offset(inset + arcSize / 2f, inset + arcSize / 2f),
+                        Offset(size.width - inset - arcSize / 2f, inset + arcSize / 2f),
+                        Offset(inset + arcSize / 2f, size.height - inset - arcSize / 2f),
+                        Offset(size.width - inset - arcSize / 2f, size.height - inset - arcSize / 2f),
                     )
-                    val waveStyle = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
-                    drawPath(upperWave, Color(0xFF00DFFF).copy(alpha = 0.12f), style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round))
-                    drawPath(lowerWave, Color(0xFFA64DFF).copy(alpha = 0.10f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
-                    drawPath(upperWave, waveBrush, style = waveStyle)
-                    drawPath(lowerWave, waveBrush, style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round))
+                    centers.forEachIndexed { index, pivot ->
+                        val tint = if (index % 2 == 0) Color(0xFF00DFFF) else Color(0xFFA64DFF)
+                        rotate(degrees = waveProgress * if (index % 2 == 0) 1f else -1f, pivot = pivot) {
+                            drawArc(color = tint.copy(alpha = 0.10f), startAngle = 18f, sweepAngle = 238f,
+                                useCenter = false, topLeft = Offset(pivot.x - arcSize / 2f, pivot.y - arcSize / 2f),
+                                size = Size(arcSize, arcSize), style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round))
+                            drawArc(color = tint.copy(alpha = 0.68f), startAngle = 18f, sweepAngle = 238f,
+                                useCenter = false, topLeft = Offset(pivot.x - arcSize / 2f, pivot.y - arcSize / 2f),
+                                size = Size(arcSize, arcSize), style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round))
+                        }
+                    }
                 }
                 .padding(horizontal = 24.dp, vertical = 26.dp),
         ) {
             Spacer(Modifier.height(8.dp))
-            Surface(
-                onClick = onLogoClick,
-                shape = RoundedCornerShape(26.dp),
-                color = Color.Transparent,
-                contentColor = Color.White,
-                modifier = Modifier.size(104.dp),
+            Box(
+                modifier = Modifier.size(104.dp).aboutGlowClickable(shape = RoundedCornerShape(26.dp), onClick = onLogoClick),
+                contentAlignment = Alignment.Center,
             ) {
                 Image(
                     painter = logo,
@@ -575,6 +656,24 @@ private fun Modifier.logoStripes(
                     row++
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AboutInfoRow(title: String, subtitle: String, onClick: (() -> Unit)? = null) {
+    Card(
+        modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.aboutGlowClickable(shape = RoundedCornerShape(16.dp), onClick = onClick) else Modifier),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = Color.White)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+            }
+            if (onClick != null) Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFAAAAAA))
         }
     }
 }

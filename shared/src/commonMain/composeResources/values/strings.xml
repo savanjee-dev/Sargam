@@ -5981,7 +5981,7 @@
 
     <!-- SurSargam About page -->
     <string name="about_tagline">Music, beautifully experienced.</string>
-    <string name="about_description">A personal music experience, designed around the joy of listening.</string>
+    <string name="about_description">SurSargam is a personal music app built to make discovering and enjoying music feel simple, seamless, and beautiful. Created with a love for music, it brings your listening experience together in one place.</string>
     <string name="about_creator_title">Creator</string>
     <string name="about_creator_name">Savan Jee</string>
     <string name="about_creator_role">Creator of SurSargam</string>
