@@ -207,13 +207,37 @@ fun AboutScreen(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            CollapsingTopAppBar(
-                title = if (showLicenses) "Licences" else "About SurSargam",
-                navigationIcon = {
-                    if (onNavigateBack != null) {
+            if (showLicenses) {
+                CollapsingTopAppBar(
+                    title = "Licences",
+                    navigationIcon = {
+                        if (onNavigateBack != null) {
+                            Box(
+                                modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
+                                    showLicenses = false
+                                },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.back),
+                                )
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
+                    scrollBehavior = scrollBehavior,
+                )
+            } else if (onNavigateBack != null) {
+                TopAppBar(
+                    title = {},
+                    navigationIcon = {
                         Box(
                             modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
-                                if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
+                                onNavigateBack()
                             },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -222,17 +246,14 @@ fun AboutScreen(
                                 contentDescription = stringResource(Res.string.back),
                             )
                         }
-                    } else {
-                        Spacer(Modifier.size(48.dp))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-                expandedTitleTopPadding = if (!showLicenses && onNavigateBack == null) 0.dp else null,
-                scrollBehavior = scrollBehavior,
-            )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
+                    scrollBehavior = scrollBehavior,
+                )
+            }
         },
         snackbarHost = {
             SnackbarHost(
