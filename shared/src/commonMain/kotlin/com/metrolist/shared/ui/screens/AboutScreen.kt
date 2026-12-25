@@ -207,10 +207,10 @@ fun AboutScreen(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (onNavigateBack != null || showLicenses) {
-                CollapsingTopAppBar(
-                    title = if (showLicenses) "Licences" else "About SurSargam",
-                    navigationIcon = {
+            CollapsingTopAppBar(
+                title = if (showLicenses) "Licences" else "About SurSargam",
+                navigationIcon = {
+                    if (onNavigateBack != null || showLicenses) {
                         Box(
                             modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
                                 if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
@@ -222,14 +222,16 @@ fun AboutScreen(
                                 contentDescription = stringResource(Res.string.back),
                             )
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent,
-                    ),
-                    scrollBehavior = scrollBehavior,
-                )
-            }
+                    } else {
+                        Spacer(Modifier.size(48.dp))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                ),
+                scrollBehavior = scrollBehavior,
+            )
         },
         snackbarHost = {
             SnackbarHost(
@@ -424,19 +426,26 @@ private fun Modifier.aboutGlowClickable(
     )
     return this
         .clip(shape)
-        .drawBehind {
-            if (glowAlpha > 0f) {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFF00DFFF).copy(alpha = glowAlpha),
-                            Color(0xFFA64DFF).copy(alpha = glowAlpha * 0.32f),
-                            Color.Transparent,
-                        ),
-                        center = center,
-                        radius = maxOf(size.width, size.height) * 0.82f,
-                    ),
-                )
+        .drawWithCache {
+            val glowBrush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0xFF00DFFF).copy(alpha = glowAlpha),
+                    Color(0xFFA64DFF).copy(alpha = glowAlpha * 0.48f),
+                    Color.Transparent,
+                ),
+                center = Offset(size.width * 0.5f, size.height * 0.5f),
+                radius = maxOf(size.width, size.height) * 1.12f,
+            )
+            onDrawWithContent {
+                drawContent()
+                if (glowAlpha > 0f) {
+                    drawRect(brush = glowBrush, blendMode = BlendMode.Screen)
+                    drawRoundRect(
+                        color = Color(0xFF69DFFF).copy(alpha = glowAlpha * 0.48f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
+                        style = Stroke(width = 1.2.dp.toPx()),
+                    )
+                }
             }
         }
         .clickable(interactionSource = interactionSource, indication = null) {
