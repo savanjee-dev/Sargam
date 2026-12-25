@@ -209,9 +209,7 @@ fun AboutScreen(
         topBar = {
             if (onNavigateBack != null || showLicenses) {
                 TopAppBar(
-                    title = {
-                        Text(if (showLicenses) stringResource(Res.string.about_licenses_title) else "SurSargam")
-                    },
+                    title = { },
                     navigationIcon = {
                         if (onNavigateBack != null || showLicenses) {
                             Box(
@@ -252,10 +250,28 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (showLicenses) {
+                Text(
+                    text = "Licences",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    Text(
+                        text = "Project inspiration",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "SurSargam is inspired by the Metrolist open-source project. We acknowledge the original project and its contributors for their work, ideas and technical foundation, which helped inspire SurSargam. SurSargam has its own identity and includes independent branding and modifications.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Card(
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
@@ -275,6 +291,13 @@ fun AboutScreen(
                     }
                 }
             } else {
+                Text(
+                    text = "About SurSargam",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
                 AppHeaderCard(
                     logo = painterResource(Res.drawable.logo_foreground),
                     appName = appName,
@@ -396,9 +419,22 @@ private fun Modifier.aboutGlowClickable(
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    var tapPulseKey by remember { mutableIntStateOf(0) }
+    var tapGlow by remember { mutableStateOf(false) }
+    LaunchedEffect(tapPulseKey) {
+        if (tapPulseKey > 0) {
+            tapGlow = true
+            delay(320)
+            tapGlow = false
+        }
+    }
     val glowAlpha by animateFloatAsState(
-        targetValue = if (isPressed) 0.28f else 0f,
-        animationSpec = tween(durationMillis = 170),
+        targetValue = when {
+            isPressed -> 0.17f
+            tapGlow -> 0.13f
+            else -> 0f
+        },
+        animationSpec = tween(durationMillis = 150),
         label = "aboutTapGlow",
     )
     return this
@@ -409,16 +445,19 @@ private fun Modifier.aboutGlowClickable(
                     brush = Brush.radialGradient(
                         colors = listOf(
                             Color(0xFF00DFFF).copy(alpha = glowAlpha),
-                            Color(0xFFA64DFF).copy(alpha = glowAlpha * 0.42f),
+                            Color(0xFFA64DFF).copy(alpha = glowAlpha * 0.32f),
                             Color.Transparent,
                         ),
                         center = center,
-                        radius = maxOf(size.width, size.height) * 0.9f,
+                        radius = maxOf(size.width, size.height) * 0.82f,
                     ),
                 )
             }
         }
-        .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+        .clickable(interactionSource = interactionSource, indication = null) {
+            tapPulseKey++
+            onClick()
+        }
 }
 
 @Composable
