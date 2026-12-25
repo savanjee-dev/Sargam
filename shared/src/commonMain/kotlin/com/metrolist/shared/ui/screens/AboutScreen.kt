@@ -202,7 +202,7 @@ fun AboutScreen(
     }
 
     Scaffold(
-        modifier = (if (onNavigateBack != null || showLicenses) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
             .background(MaterialTheme.colorScheme.background),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
@@ -210,7 +210,7 @@ fun AboutScreen(
             CollapsingTopAppBar(
                 title = if (showLicenses) "Licences" else "About SurSargam",
                 navigationIcon = {
-                    if (onNavigateBack != null || showLicenses) {
+                    if (onNavigateBack != null) {
                         Box(
                             modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
                                 if (showLicenses) showLicenses = false else onNavigateBack?.invoke()
@@ -230,6 +230,7 @@ fun AboutScreen(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
                 ),
+                expandedTitleTopPadding = if (!showLicenses && onNavigateBack == null) 0.dp else null,
                 scrollBehavior = scrollBehavior,
             )
         },
