@@ -434,63 +434,82 @@ private fun AppHeaderCard(
     colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
-    val gradientMotion = rememberInfiniteTransition(label = "aboutHeaderGradient")
-    val gradientProgress by gradientMotion.animateFloat(
+    val tileMotion = rememberInfiniteTransition(label = "aboutTileSoundwaves")
+    val waveProgress by tileMotion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Reverse),
-        label = "aboutHeaderGradientProgress",
+        animationSpec = infiniteRepeatable(tween(3_200), repeatMode = RepeatMode.Reverse),
+        label = "aboutTileWaveProgress",
     )
-    val tileMotion = rememberInfiniteTransition(label = "aboutTileMotion")
     val tileOffset by tileMotion.animateFloat(
-        initialValue = -1.5f,
-        targetValue = 1.5f,
-        animationSpec = infiniteRepeatable(tween(3_800), repeatMode = RepeatMode.Reverse),
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(4_200), repeatMode = RepeatMode.Reverse),
         label = "aboutTileOffset",
-    )
-    val headerColors = listOf(
-        Color(0xFF00DFFF),
-        Color(0xFFA64DFF),
-        Color(0xFFE94DB4),
-        Color(0xFFFF6A75),
-        Color(0xFFFFB84D),
     )
     Card(
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        colors = CardDefaults.cardColors(containerColor = Color.Black),
         modifier = Modifier.fillMaxWidth().offset(y = tileOffset.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        colors = headerColors,
-                        start = Offset(gradientProgress * 360f, 0f),
-                        end = Offset(1_000f, 1_100f),
-                    ),
-                )
-                .logoStripes(logo, Color.White.copy(alpha = 0.07f))
+                .background(Color.Black)
+                .drawBehind {
+                    val shift = waveProgress * size.width * 0.035f
+                    val upperWave = Path().apply {
+                        moveTo(size.width * 0.10f, size.height * 0.30f)
+                        cubicTo(
+                            size.width * 0.27f + shift, size.height * 0.02f,
+                            size.width * 0.42f - shift, size.height * 0.56f,
+                            size.width * 0.61f, size.height * 0.30f,
+                        )
+                        cubicTo(
+                            size.width * 0.75f, size.height * 0.10f,
+                            size.width * 0.86f, size.height * 0.48f,
+                            size.width * 0.94f, size.height * 0.28f,
+                        )
+                    }
+                    val lowerWave = Path().apply {
+                        moveTo(size.width * 0.08f, size.height * 0.72f)
+                        cubicTo(
+                            size.width * 0.28f, size.height * 0.48f,
+                            size.width * 0.42f, size.height * 0.96f,
+                            size.width * 0.62f, size.height * 0.70f,
+                        )
+                        cubicTo(
+                            size.width * 0.77f, size.height * 0.50f,
+                            size.width * 0.87f, size.height * 0.86f,
+                            size.width * 0.96f, size.height * 0.65f,
+                        )
+                    }
+                    val waveBrush = Brush.linearGradient(
+                        colors = listOf(Color(0xFF00DFFF), Color(0xFFA64DFF)),
+                        start = Offset(0f, size.height * 0.2f),
+                        end = Offset(size.width, size.height * 0.8f),
+                    )
+                    val waveStyle = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
+                    drawPath(upperWave, Color(0xFF00DFFF).copy(alpha = 0.12f), style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round))
+                    drawPath(lowerWave, Color(0xFFA64DFF).copy(alpha = 0.10f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
+                    drawPath(upperWave, waveBrush, style = waveStyle)
+                    drawPath(lowerWave, waveBrush, style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round))
+                }
                 .padding(horizontal = 24.dp, vertical = 26.dp),
         ) {
-            Text(
-                text = "♫   ♪   ♬   ♪   ♫",
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White.copy(alpha = 0.58f),
-            )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(8.dp))
             Surface(
                 onClick = onLogoClick,
                 shape = RoundedCornerShape(26.dp),
-                color = Color.White.copy(alpha = 0.18f),
+                color = Color.Transparent,
                 contentColor = Color.White,
                 modifier = Modifier.size(104.dp),
             ) {
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(8.dp),
                 )
             }
             Spacer(Modifier.height(14.dp))
@@ -505,7 +524,7 @@ private fun AppHeaderCard(
             Text(
                 text = stringResource(Res.string.about_tagline),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f),
+                color = Color.White.copy(alpha = 0.76f),
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
@@ -514,11 +533,11 @@ private fun AppHeaderCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                InfoBadge(version, Color.White.copy(alpha = 0.18f), Color.White)
-                InfoBadge(architecture, Color.White.copy(alpha = 0.18f), Color.White)
+                InfoBadge(version, Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.88f))
+                InfoBadge(architecture, Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.88f))
                 InfoBadge(
                     stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    Color.White.copy(alpha = 0.24f),
+                    Color.White.copy(alpha = 0.14f),
                     Color.White,
                 )
             }
