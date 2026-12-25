@@ -151,6 +151,7 @@ fun AboutScreen(
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
+    var showCredits by rememberSaveable { mutableStateOf(false) }
     var quoteIndex by rememberSaveable { mutableIntStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -164,15 +165,17 @@ fun AboutScreen(
         stringResource(Res.string.about_quote_life),
     )
 
-    NavigationBackHandler(enabled = showLicenses) {
+    NavigationBackHandler(enabled = showLicenses || showCredits) {
         showLicenses = false
+        showCredits = false
     }
 
-    DisposableEffect(showLicenses, nestedBackHandler) {
+    DisposableEffect(showLicenses, showCredits, nestedBackHandler) {
         nestedBackHandler?.handler =
-            if (showLicenses) {
+            if (showLicenses || showCredits) {
                 {
                     showLicenses = false
+                    showCredits = false
                     true
                 }
             } else {
@@ -206,16 +209,20 @@ fun AboutScreen(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (onNavigateBack != null || showLicenses) {
+            if (onNavigateBack != null || showLicenses || showCredits) {
                 TopAppBar(
                     title = {
                         if (showLicenses) Text(stringResource(Res.string.about_licenses_title))
+                        else if (showCredits) Text("Credits")
                     },
                     navigationIcon = {
                         if (onNavigateBack != null) {
                             IconButton(
                                 onClick = {
-                                    if (showLicenses) showLicenses = false else onNavigateBack()
+                                    if (showLicenses || showCredits) {
+                                        showLicenses = false
+                                        showCredits = false
+                                    } else onNavigateBack()
                                 },
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
@@ -273,6 +280,30 @@ fun AboutScreen(
                         }
                     }
                 }
+            } else if (showCredits) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text("Created with a love for music", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                    Text(
+                        "SurSargam is maintained by Savan Jee. It builds on open-source work and the contributions of the wider music-app community.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    AboutInfoRow("Project", "SurSargam · Creator & Developer")
+                    AboutInfoRow("Original project", "Metrolist open-source project")
+                    AboutInfoRow("Licence", "GNU General Public License v3.0")
+                    AboutInfoRow("Source code", "github.com/savanjee-dev/Sargam") {
+                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
+                    }
+                    AboutInfoRow("Upstream project", "github.com/MetrolistGroup/Metrolist") {
+                        runCatching { uriHandler.openUri("https://github.com/MetrolistGroup/Metrolist") }
+                    }
+                    Text("Third-party libraries and their licence notices are listed on the Licences page.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             } else {
                 AppHeaderCard(
                     logo = painterResource(Res.drawable.logo_foreground),
@@ -305,6 +336,17 @@ fun AboutScreen(
                         runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
                     },
                 )
+
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Connect", style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                    AboutInfoRow("GitHub", "Source code and project updates") {
+                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
+                    }
+                    AboutInfoRow("Telegram", "Join the SurSargam community") {
+                        runCatching { uriHandler.openUri("https://t.me/SurSargam_by_Savanjee") }
+                    }
+                }
 
                 Card(
                     modifier = Modifier
@@ -341,6 +383,22 @@ fun AboutScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { showCredits = true },
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(MetrolistIcons.Outlined.Info, contentDescription = null, tint = Color(0xFFB8B8B8))
+                        Column(Modifier.weight(1f)) {
+                            Text("Credits", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Text("People, projects and technologies behind SurSargam", style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                        }
+                        Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFAAAAAA))
                     }
                 }
 
@@ -399,7 +457,7 @@ private fun CreatorCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .clip(CircleShape),
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
@@ -441,20 +499,14 @@ private fun AppHeaderCard(
     val tileMotion = rememberInfiniteTransition(label = "aboutTileSoundwaves")
     val waveProgress by tileMotion.animateFloat(
         initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(3_200), repeatMode = RepeatMode.Reverse),
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Restart),
         label = "aboutTileWaveProgress",
-    )
-    val tileOffset by tileMotion.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(4_200), repeatMode = RepeatMode.Reverse),
-        label = "aboutTileOffset",
     )
     Card(
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Black),
-        modifier = Modifier.fillMaxWidth().offset(y = tileOffset.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -462,43 +514,25 @@ private fun AppHeaderCard(
                 .fillMaxWidth()
                 .background(Color.Black)
                 .drawBehind {
-                    val shift = waveProgress * size.width * 0.035f
-                    val upperWave = Path().apply {
-                        moveTo(size.width * 0.10f, size.height * 0.30f)
-                        cubicTo(
-                            size.width * 0.27f + shift, size.height * 0.02f,
-                            size.width * 0.42f - shift, size.height * 0.56f,
-                            size.width * 0.61f, size.height * 0.30f,
-                        )
-                        cubicTo(
-                            size.width * 0.75f, size.height * 0.10f,
-                            size.width * 0.86f, size.height * 0.48f,
-                            size.width * 0.94f, size.height * 0.28f,
-                        )
-                    }
-                    val lowerWave = Path().apply {
-                        moveTo(size.width * 0.08f, size.height * 0.72f)
-                        cubicTo(
-                            size.width * 0.28f, size.height * 0.48f,
-                            size.width * 0.42f, size.height * 0.96f,
-                            size.width * 0.62f, size.height * 0.70f,
-                        )
-                        cubicTo(
-                            size.width * 0.77f, size.height * 0.50f,
-                            size.width * 0.87f, size.height * 0.86f,
-                            size.width * 0.96f, size.height * 0.65f,
-                        )
-                    }
-                    val waveBrush = Brush.linearGradient(
-                        colors = listOf(Color(0xFF00DFFF), Color(0xFFA64DFF)),
-                        start = Offset(0f, size.height * 0.2f),
-                        end = Offset(size.width, size.height * 0.8f),
+                    val arcSize = 46.dp.toPx()
+                    val inset = 18.dp.toPx()
+                    val centers = listOf(
+                        Offset(inset + arcSize / 2f, inset + arcSize / 2f),
+                        Offset(size.width - inset - arcSize / 2f, inset + arcSize / 2f),
+                        Offset(inset + arcSize / 2f, size.height - inset - arcSize / 2f),
+                        Offset(size.width - inset - arcSize / 2f, size.height - inset - arcSize / 2f),
                     )
-                    val waveStyle = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
-                    drawPath(upperWave, Color(0xFF00DFFF).copy(alpha = 0.12f), style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round))
-                    drawPath(lowerWave, Color(0xFFA64DFF).copy(alpha = 0.10f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
-                    drawPath(upperWave, waveBrush, style = waveStyle)
-                    drawPath(lowerWave, waveBrush, style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round))
+                    centers.forEachIndexed { index, pivot ->
+                        val tint = if (index % 2 == 0) Color(0xFF00DFFF) else Color(0xFFA64DFF)
+                        rotate(degrees = waveProgress * if (index % 2 == 0) 1f else -1f, pivot = pivot) {
+                            drawArc(color = tint.copy(alpha = 0.10f), startAngle = 18f, sweepAngle = 238f,
+                                useCenter = false, topLeft = Offset(pivot.x - arcSize / 2f, pivot.y - arcSize / 2f),
+                                size = Size(arcSize, arcSize), style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round))
+                            drawArc(color = tint.copy(alpha = 0.68f), startAngle = 18f, sweepAngle = 238f,
+                                useCenter = false, topLeft = Offset(pivot.x - arcSize / 2f, pivot.y - arcSize / 2f),
+                                size = Size(arcSize, arcSize), style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round))
+                        }
+                    }
                 }
                 .padding(horizontal = 24.dp, vertical = 26.dp),
         ) {
@@ -575,6 +609,24 @@ private fun Modifier.logoStripes(
                     row++
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AboutInfoRow(title: String, subtitle: String, onClick: (() -> Unit)? = null) {
+    Card(
+        modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = Color.White)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+            }
+            if (onClick != null) Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFAAAAAA))
         }
     }
 }
