@@ -270,7 +270,7 @@ android {
         applicationId = "com.savanjee.sursargam"
         minSdk = 24
         targetSdk = 37
-        versionCode = 158
+        versionCode = 159
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -288,10 +288,9 @@ android {
         create("standard") {
             dimension = "store"
         }
-        // The free build ships without Sentry, the in-app updater or install permissions.
+        // The FOSS build omits optional crash reporting but keeps the GitHub updater and user-confirmed installer.
         create("foss") {
             dimension = "store"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
 
