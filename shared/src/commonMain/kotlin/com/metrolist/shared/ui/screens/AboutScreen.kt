@@ -202,8 +202,11 @@ fun AboutScreen(
     }
 
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
-            .background(MaterialTheme.colorScheme.background),
+        modifier = (if (showLicenses) {
+            modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+        } else {
+            modifier
+        }).background(MaterialTheme.colorScheme.background),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -251,7 +254,6 @@ fun AboutScreen(
                         containerColor = Color.Transparent,
                         scrolledContainerColor = Color.Transparent,
                     ),
-                    scrollBehavior = scrollBehavior,
                 )
             }
         },
