@@ -317,16 +317,16 @@ fun AboutScreen(
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
                 ) {
                     Text(
                         text = stringResource(Res.string.about_description),
                         modifier = Modifier.fillMaxWidth()
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                        color = Color(0xFFB8B8B8),
+                        textAlign = TextAlign.Start,
                     )
                 }
 
@@ -417,6 +417,13 @@ fun AboutScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                Text(
+                    "🇮🇳  Made with love for music · © 2026 SurSargam",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF858585),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                )
             }
         }
     }
@@ -444,7 +451,7 @@ private fun CreatorCard(
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
