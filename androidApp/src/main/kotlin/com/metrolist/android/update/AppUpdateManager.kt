@@ -310,7 +310,7 @@ object AppUpdateManager {
                         }
                     val publicReleases =
                         allReleases
-                            .filter { release -> !release.draft && isSurSargamReleaseTag(release.tagName) && ReleaseVersion.parse(release.version) != null }
+                            .filter { release -> release.isPublishedStable }
                             .sortedWith { left, right -> compareVersions(right.version, left.version) }
                     mutableReleases.value = publicReleases
                     if (!crashRecovery) Settings.shared.cachedUpdateReleasesJson = json.encodeToString(publicReleases)
@@ -924,6 +924,7 @@ object AppUpdateManager {
     private fun cachedReleases(): List<GitHubRelease> =
         runCatching { json.decodeFromString<List<GitHubRelease>>(Settings.shared.cachedUpdateReleasesJson) }
             .getOrDefault(emptyList())
+            .filter { it.isPublishedStable }
 
     fun releaseForInstalledVersion(): GitHubRelease? =
         mutableReleases.value.firstOrNull { it.version == BuildConfig.VERSION_NAME.removePrefix("v") }
