@@ -2,7 +2,7 @@ name: Build SurSargam APK
 
 on:
   push:
-    branches: [feature/sursargam-living-soundwaves-splash, feature/sursargam-about-page-redesign, feature/sursargam-github-updater, fix/sursargam-updater-release-filter, fix/sursargam-about-tile-original-metrolist-style]
+    branches: [feature/sursargam-living-soundwaves-splash, feature/sursargam-about-page-redesign, feature/sursargam-github-updater, fix/sursargam-updater-release-filter, fix/sursargam-about-tile-original-metrolist-style, restore/sursargam-1.0.5-playback-preserved]
   workflow_dispatch:
     inputs:
       publish_stable:
