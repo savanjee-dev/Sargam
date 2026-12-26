@@ -1,0 +1,36 @@
+name: Verify SurSargam Build 241 pull requests
+
+on:
+  pull_request:
+    branches:
+      - fix/sursargam-about-tile-original-metrolist-style
+    paths:
+      - 'androidApp/**'
+      - 'shared/**'
+      - 'gradle/**'
+      - 'gradle.properties'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-build241-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android debug verification
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      variant: debug
+      run-verification: true
+      assemble: true
+      upload-artifact: true
+      artifact-name: SurSargam-Build241-Verification
+      publish-release: false
+      require-signing: false
+      cache-read-only: false

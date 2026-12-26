@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,9 +69,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.metrolist.android.R
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
+import com.metrolist.android.R
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.component.tabContentTopPadding
@@ -95,6 +95,7 @@ import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
+import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
@@ -177,7 +178,11 @@ fun HomeScreen(
             if (!isOffline) {
                 AlwaysEnabledHomeItem
             } else {
-                { item -> item.isAvailableOffline(cachedSongIds) }
+                { item ->
+                    // Do not swallow a song tap because connectivity state is stale or temporarily unavailable.
+                    // Let the playback layer handle cached playback and surface genuine network failures.
+                    item is SongItem || item is EpisodeItem || item.isAvailableOffline(cachedSongIds)
+                }
             }
         }
 
@@ -254,26 +259,42 @@ fun HomeScreen(
     val onHomeItemClick: (YTItem) -> Unit =
         remember(scope) {
             { item ->
-                handleItemClick(
-                    item,
-                    currentOnNavigateToAlbum,
-                    currentOnNavigateToArtist,
-                    currentOnNavigateToPlaylist,
-                    currentOnNavigateToPodcast,
-                    currentPlayerConnection,
-                    scope,
-                    currentOnNavigateToBrowse,
-                    startVideo = false,
-                )
+                if ((item is SongItem || item is EpisodeItem) && currentPlayerConnection == null) {
+                    Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
+                } else {
+                    handleItemClick(
+                        item,
+                        currentOnNavigateToAlbum,
+                        currentOnNavigateToArtist,
+                        currentOnNavigateToPlaylist,
+                        currentOnNavigateToPodcast,
+                        currentPlayerConnection,
+                        scope,
+                        currentOnNavigateToBrowse,
+                        startVideo = false,
+                    )
+                }
             }
         }
     val onVideoItemClick: (YTItem) -> Unit =
         remember(scope) {
             { item ->
                 when (item) {
-                    is SongItem -> playSong(item, currentPlayerConnection, scope)
-                    is BrowseItem -> currentOnNavigateToVideoBrowse(item.id, item.params, item.title)
-                    else -> Unit
+                    is SongItem -> {
+                        if (currentPlayerConnection == null) {
+                            Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
+                        } else {
+                            playSong(item, currentPlayerConnection, scope)
+                        }
+                    }
+
+                    is BrowseItem -> {
+                        currentOnNavigateToVideoBrowse(item.id, item.params, item.title)
+                    }
+
+                    else -> {
+                        Unit
+                    }
                 }
             }
         }
@@ -281,7 +302,12 @@ fun HomeScreen(
         remember(onHomeItemClick) {
             { item ->
                 if (item is SongItem) {
-                    currentPlayerConnection?.startRadio(item)
+                    val connection = currentPlayerConnection
+                    if (connection == null) {
+                        Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
+                    } else {
+                        connection.startRadio(item)
+                    }
                 } else {
                     onHomeItemClick(item)
                 }
