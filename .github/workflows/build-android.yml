@@ -21,7 +21,7 @@ jobs:
     name: Android
     uses: ./.github/workflows/reusable-android-build.yml
     permissions:
-      contents: read
+      contents: write
     with:
       # Use FOSS to avoid unavailable optional service credentials; persistent signing remains mandatory.
       variant: ${{ github.event_name == 'push' && 'foss' || inputs.variant || 'foss' }}
