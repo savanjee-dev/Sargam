@@ -14,6 +14,7 @@ on:
       - '.github/workflows/verify-build241.yml'
 
 # This workflow deliberately builds only an unsigned debug APK and never publishes a release.
+# The base-branch PR workflow performs the verification for this pull request.
 permissions:
   contents: read
 
