@@ -270,7 +270,7 @@ android {
         applicationId = "com.savanjee.sursargam"
         minSdk = 24
         targetSdk = 37
-        versionCode = 156
+        versionCode = providers.gradleProperty("appVersionCode").getOrElse("156").toInt()
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
