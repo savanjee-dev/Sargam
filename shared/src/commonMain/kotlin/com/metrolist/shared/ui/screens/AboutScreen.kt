@@ -310,14 +310,14 @@ fun AboutScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     Text(
                         text = stringResource(Res.string.about_description),
                         modifier = Modifier.fillMaxWidth()
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFB8B8B8),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Start,
                     )
                 }
@@ -399,7 +399,7 @@ fun AboutScreen(
                 Text(
                     "🇮🇳  Made with love for music · © 2026 SurSargam",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF858585),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 )
@@ -486,7 +486,7 @@ private fun CreatorCard(
     Card(
         modifier = Modifier.fillMaxWidth().aboutGlowClickable(shape = MaterialTheme.shapes.large, onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -657,15 +657,15 @@ private fun AboutInfoRow(title: String, subtitle: String, onClick: (() -> Unit)?
     Card(
         modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.aboutGlowClickable(shape = RoundedCornerShape(16.dp), onClick = onClick) else Modifier),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = Color.White)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFFAAAAAA))
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (onClick != null) Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFAAAAAA))
+            if (onClick != null) Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
