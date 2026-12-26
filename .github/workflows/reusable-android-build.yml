@@ -183,6 +183,13 @@ jobs:
             while IFS='=' read -r key value; do
               if [[ "$key" == "appVersionCode" ]]; then version_code="$value"; break; fi
             done < gradle.properties
+            # Older project configurations may not define appVersionCode. Derive a
+            # deterministic monotonic value from appVersion instead of failing CI.
+            if [[ -z "$version_code" ]]; then
+              numeric_version="${version%%[-+]*}"
+              IFS='.' read -r major minor patch <<< "$numeric_version"
+              version_code="$((100000000 + major * 1000000 + minor * 1000 + patch))"
+            fi
           fi
           [[ "$version_code" =~ ^[0-9]+$ ]] || {
             echo "Invalid appVersionCode: $version_code" >&2
