@@ -19,11 +19,11 @@ jobs:
     with:
       # Public SurSargam releases use the signed FOSS distribution variant.
       # It embeds the committed Last.fm constants and does not require private service credentials.
-      variant: foss
+      variant: debug
       upload-artifact: true
       artifact-name: SurSargam-APK
-      publish-release: true
-      require-signing: true
+      publish-release: false
+      require-signing: false
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
