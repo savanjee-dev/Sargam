@@ -1053,6 +1053,5 @@ private val PREFERRED_APK_NAMES =
     listOf(
         "SurSargam.apk",
         "androidApp-release.apk",
-        "nightly-SurSargam-Android-release.apk",
     )
 private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")
