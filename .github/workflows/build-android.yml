@@ -2,7 +2,7 @@ name: Build SurSargam APK
 
 on:
   push:
-    branches: [feature/sursargam-living-soundwaves-splash, feature/sursargam-about-page-redesign, feature/sursargam-github-updater, fix/sursargam-updater-release-filter, fix/sursargam-about-tile-original-metrolist-style, restore/sursargam-1.0.5-playback-preserved]
+    branches: [restore/sursargam-1.0.5-playback-preserved]
   workflow_dispatch:
 
 concurrency:
@@ -17,15 +17,15 @@ jobs:
     permissions:
       contents: write
     with:
-      # Normal CI stays debug-only. A Stable release requires an explicit manual checkbox,
-      # uses the signed FOSS distribution variant, and is published only after verification.
-      run-verification: ${{ github.event_name == 'workflow_dispatch' }}
-      variant: ${{ github.event_name == 'workflow_dispatch' && 'foss' || 'debug' }}
+      # This isolated restoration branch is release-authorized: verify, sign, and publish
+      # only after the complete Stable release gate succeeds.
+      run-verification: true
+      variant: foss
       upload-artifact: true
       artifact-name: SurSargam-APK
-      publish-release: ${{ github.event_name == 'workflow_dispatch' }}
-      require-signing: ${{ github.event_name == 'workflow_dispatch' }}
-      cache-read-only: ${{ github.event_name == 'pull_request' }}
+      publish-release: true
+      require-signing: true
+      cache-read-only: false
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
       # with SIGNING_PASSWORD used for both JKS passwords and alias sargam-release.
