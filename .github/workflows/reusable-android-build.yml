@@ -130,11 +130,22 @@ jobs:
           fi
 
           version="$APP_VERSION_OVERRIDE"
+          configured_version=""
+          while IFS='=' read -r key value; do
+            if [[ "$key" == "appVersion" ]]; then configured_version="$value"; break; fi
+          done < gradle.properties
+
           if [[ -z "$version" && "$PUBLISH_RELEASE" == "true" ]]; then
-            # Only published Stable releases advance the patch version. Failed and internal builds
-            # leave the latest published tag unchanged, so the next Stable attempt reuses this version.
+            # The configured major.minor selects the active Stable release line. This prevents
+            # legacy tags (for example 14.1.1) from overriding the current 1.0.x release series.
+            # Only published Stable releases in that line advance its patch version.
             latest_stable="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft,isPrerelease | python3 -c '
           import json, re, sys
+          configured = sys.argv[1]
+          base = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:[-+].*)?", configured)
+          if not base:
+              raise SystemExit(f"Invalid configured appVersion: {configured}")
+          series = (int(base.group(1)), int(base.group(2)))
           releases = json.load(sys.stdin)
           versions = []
           for release in releases:
@@ -142,19 +153,19 @@ jobs:
                   continue
               match = re.fullmatch(r"sursargam-(\d+)\.(\d+)\.(\d+)-build-\d+", release.get("tagName", ""))
               if match:
-                  versions.append(tuple(map(int, match.groups())))
+                  candidate = tuple(map(int, match.groups()))
+                  if candidate[:2] == series:
+                      versions.append(candidate)
           if versions:
               print(".".join(map(str, max(versions))))
-          ')"
+          ' "$configured_version")"
             if [[ -n "$latest_stable" ]]; then
               IFS='.' read -r major minor patch <<< "$latest_stable"
               version="$major.$minor.$((patch + 1))"
             fi
           fi
           if [[ -z "$version" ]]; then
-            while IFS='=' read -r key value; do
-              if [[ "$key" == "appVersion" ]]; then version="$value"; break; fi
-            done < gradle.properties
+            version="$configured_version"
           fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9][A-Za-z0-9._-]*)?(\+[0-9A-Za-z.-]+)?$ ]] || {
             echo "Invalid appVersion: $version" >&2
@@ -162,11 +173,11 @@ jobs:
           }
 
           if [[ "$PUBLISH_RELEASE" == "true" || -n "$APP_VERSION_OVERRIDE" ]]; then
-            # Encode SemVer into a monotonic Android versionCode. This safely exceeds the
-            # legacy 164 code and advances for every newer Stable app version.
+            # Keep Android versionCode above the legacy 14.1.1 release (14,001,001)
+            # while preserving monotonic ordering for subsequent SemVer releases.
             numeric_version="${version%%[-+]*}"
             IFS='.' read -r major minor patch <<< "$numeric_version"
-            version_code="$((major * 1000000 + minor * 1000 + patch))"
+            version_code="$((100000000 + major * 1000000 + minor * 1000 + patch))"
           else
             version_code=""
             while IFS='=' read -r key value; do
