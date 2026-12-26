@@ -27,7 +27,7 @@ jobs:
       variant: ${{ github.event_name == 'push' && 'foss' || inputs.variant || 'foss' }}
       upload-artifact: true
       artifact-name: SurSargam-APK
-      publish-release: false
+      publish-release: true
       require-signing: ${{ github.event_name == 'push' || inputs.variant != 'debug' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
