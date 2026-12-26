@@ -1,8 +1,6 @@
 name: Build SurSargam APK
 
 on:
-  push:
-    branches: [restore/sursargam-1.0.5-playback-preserved]
   workflow_dispatch:
 
 concurrency:
