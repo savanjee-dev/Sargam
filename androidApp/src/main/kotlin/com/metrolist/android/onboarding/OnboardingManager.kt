@@ -17,7 +17,7 @@ class OnboardingManager(
     }
 
     companion object {
-        private const val PREFERENCES_NAME = "sursargam_onboarding"
+        private const val PREFERENCES_NAME = "metrolist_onboarding"
         private const val KEY_COMPLETE = "completed_v1"
     }
 }
