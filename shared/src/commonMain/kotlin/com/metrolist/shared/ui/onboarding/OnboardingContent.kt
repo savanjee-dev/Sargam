@@ -330,7 +330,7 @@ private fun OnboardingPageLayout(
 @Composable
 private fun PrivacyLink() {
     val uriHandler = LocalUriHandler.current
-    val privacyUrl = "https://metrolist.cc/privacy"
+    val privacyUrl = "https://github.com/savanjee-dev/Sargam"
     var openFailed by remember { mutableStateOf(false) }
     Column {
         TextButton(
