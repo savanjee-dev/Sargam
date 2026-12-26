@@ -63,7 +63,7 @@ class ChangelogTest(unittest.TestCase):
 
 
 class StableReleaseNotesTest(unittest.TestCase):
-    def fixture(self, root, notes='Finished notes\n', version_code='987'):
+    def fixture(self, root, notes='Finished notes\n', version_code='114000000'):
         (root / '.github').mkdir()
         (root / '.github/scripts').symlink_to(PARSER.parent, target_is_directory=True)
         (root / 'docs').mkdir()
@@ -84,7 +84,7 @@ class StableReleaseNotesTest(unittest.TestCase):
             ('empty entry', 'empty changelog entry'),
             ('missing store notes', 'Missing or empty fastlane changelog'),
             ('empty store notes', 'Missing or empty fastlane changelog'),
-            ('invalid version code', 'Could not read Android versionCode'),
+            ('invalid app version', 'Invalid stable app version'),
         ):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
@@ -99,10 +99,10 @@ class StableReleaseNotesTest(unittest.TestCase):
                     fastlane.rename(fastlane.with_name('154.txt'))
                 elif case == 'empty store notes':
                     fastlane.write_text('')
-                elif case == 'invalid version code':
-                    (root / 'androidApp/build.gradle.kts').write_text('versionCode = releaseCode\n')
+                elif case == 'invalid app version':
+                    pass
                 result = subprocess.run(['bash', '-c', script], cwd=root, capture_output=True, text=True, env={
-                    **os.environ, 'APP_VERSION': '14.0.0', 'RUNNER_TEMP': str(root),
+                    **os.environ, 'APP_VERSION': 'not-a-version' if case == 'invalid app version' else '14.0.0', 'RUNNER_TEMP': str(root),
                 })
                 self.assertEqual(result.returncode == 0, error is None, result.stderr)
                 if error:
@@ -118,8 +118,68 @@ class StableReleaseNotesTest(unittest.TestCase):
             self.assertRegex(block, r'    needs: (prepare|\[prepare, [a-z-]+\])\n')
 
     def test_real_fastlane_note_matches_android_code_and_store_limit(self):
-        build = (ROOT / 'androidApp/build.gradle.kts').read_text()
-        code = re.search(r'^\s*versionCode\s*=\s*(\d+)\s*$', build, re.MULTILINE)[1]
+        properties = (ROOT / 'gradle.properties').read_text()
+        version = re.search(r'^appVersion=(\d+)\.(\d+)\.(\d+)
+        self.assertTrue(notes.strip())
+        self.assertLessEqual(len(notes), 500)
+
+    def test_publication_uses_curated_notes_for_new_and_existing_drafts(self):
+        script = step_script('release.yml', 'Create or update draft release')
+        for state in ('missing', 'draft', 'published', 'published-missing-asset'):
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                self.fixture(root)
+                (root / 'release-assets').mkdir()
+                (root / 'release-assets/Metrolist.apk').write_bytes(b'apk')
+                gh = root / 'gh'
+                gh.write_text(textwrap.dedent('''\
+                    #!/bin/bash
+                    printf '%s\n' "$*" >> "$GH_CALLS"
+                    if [[ "$1 $2" == 'release view' ]]; then
+                      if [[ " $* " == *' --json isDraft '* ]]; then
+                        if [[ "$STATE" == draft ]]; then echo true; else echo false; fi
+                      elif [[ " $* " == *' --json assets '* ]]; then
+                        if [[ "$STATE" != published-missing-asset ]]; then echo Metrolist.apk; fi
+                      else
+                        [[ "$STATE" != missing ]]
+                      fi
+                    else
+                      while (( $# )); do
+                        if [[ "$1" == --notes-file ]]; then cp "$2" "$GH_BODY"; break; fi
+                        shift
+                      done
+                    fi
+                    '''))
+                gh.chmod(0o755)
+                result = subprocess.run(['bash', '-c', script], cwd=root, capture_output=True, text=True, env={
+                    **os.environ, 'PATH': f'{root}:{os.environ["PATH"]}', 'STATE': state,
+                    'GH_CALLS': str(root / 'calls'), 'GH_BODY': str(root / 'body'),
+                    'APP_VERSION': '14.0.0', 'GITHUB_REF_NAME': 'v14.0.0',
+                    'GITHUB_REPOSITORY': 'test/repo', 'RUNNER_TEMP': str(root),
+                })
+                self.assertEqual(result.returncode == 0, state != 'published-missing-asset', result.stderr)
+                calls = (root / 'calls').read_text().splitlines()
+                mutations = [call for call in calls if not call.startswith('release view ')]
+                if state.startswith('published'):
+                    self.assertEqual([], mutations)
+                    self.assertFalse((root / 'body').exists())
+                    if state == 'published-missing-asset':
+                        self.assertIn('refusing to mutate a live release', result.stderr)
+                else:
+                    self.assertEqual('Finished notes\n', (root / 'body').read_text())
+                    command = 'create' if state == 'missing' else 'edit'
+                    self.assertTrue(mutations[0].startswith(f'release {command} v14.0.0 '))
+                    self.assertIn('--title 14.0.0 --notes-file ', mutations[0])
+                    self.assertNotIn('--generate-notes', '\n'.join(calls))
+                    self.assertIn('--draft=false', mutations[-1])
+
+
+if __name__ == '__main__':
+    unittest.main()
+, properties, re.MULTILINE)
+        self.assertIsNotNone(version, 'appVersion must be a stable semantic version')
+        major, minor, patch = map(int, version.groups())
+        code = 100000000 + major * 1000000 + minor * 1000 + patch
         notes = (ROOT / f'fastlane/metadata/android/en-US/changelogs/{code}.txt').read_text()
         self.assertTrue(notes.strip())
         self.assertLessEqual(len(notes), 500)
