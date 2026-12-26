@@ -26,8 +26,8 @@ import com.metrolist.shared.generated.resources.updates_notification_title
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.update.ReleaseVersion
-import com.metrolist.shared.update.releaseVersionFromTag
 import com.metrolist.shared.update.isSurSargamReleaseTag
+import com.metrolist.shared.update.releaseVersionFromTag
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -310,7 +310,7 @@ object AppUpdateManager {
                         }
                     val publicReleases =
                         allReleases
-                            .filter { release -> !release.draft && isSurSargamReleaseTag(release.tagName) && ReleaseVersion.parse(release.version) != null }
+                            .filter { release -> release.isPublishedStable }
                             .sortedWith { left, right -> compareVersions(right.version, left.version) }
                     mutableReleases.value = publicReleases
                     if (!crashRecovery) Settings.shared.cachedUpdateReleasesJson = json.encodeToString(publicReleases)
@@ -358,11 +358,16 @@ object AppUpdateManager {
                 runCatching { fetchRelease(release.tagName) }.getOrNull()
             } ?: return
             val refreshedAsset = refreshed.apk ?: return
-            if (refreshed.tagName != release.tagName ||
+            if (
+                refreshed.tagName != release.tagName ||
                 refreshed.draft ||
                 refreshedAsset.digest?.matches(Regex("sha256:[0-9a-fA-F]{64}")) != true
-            ) return
-            if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(refreshed)
+            ) {
+                return
+            }
+            if (!crashRecovery) {
+                Settings.shared.cachedAvailableUpdateJson = json.encodeToString(refreshed)
+            }
             downloadOnce(context, refreshed, crashRecovery, skipVerification)
             return
         }
@@ -371,8 +376,7 @@ object AppUpdateManager {
     private fun fetchRelease(tagName: String): GitHubRelease? {
         val encodedTag = java.net.URLEncoder.encode(tagName, Charsets.UTF_8.name()).replace("+", "%20")
         val request =
-            Request
-                .Builder()
+            Request.Builder()
                 .url("https://api.github.com/repos/savanjee-dev/Sargam/releases/tags/$encodedTag")
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
@@ -924,6 +928,7 @@ object AppUpdateManager {
     private fun cachedReleases(): List<GitHubRelease> =
         runCatching { json.decodeFromString<List<GitHubRelease>>(Settings.shared.cachedUpdateReleasesJson) }
             .getOrDefault(emptyList())
+            .filter { it.isPublishedStable }
 
     fun releaseForInstalledVersion(): GitHubRelease? =
         mutableReleases.value.firstOrNull { it.version == BuildConfig.VERSION_NAME.removePrefix("v") }
