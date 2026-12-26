@@ -263,15 +263,15 @@ fun HomeScreen(
                     Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
                 } else {
                     handleItemClick(
-                    item,
-                    currentOnNavigateToAlbum,
-                    currentOnNavigateToArtist,
-                    currentOnNavigateToPlaylist,
-                    currentOnNavigateToPodcast,
-                    currentPlayerConnection,
-                    scope,
-                    currentOnNavigateToBrowse,
-                    startVideo = false,
+                        item,
+                        currentOnNavigateToAlbum,
+                        currentOnNavigateToArtist,
+                        currentOnNavigateToPlaylist,
+                        currentOnNavigateToPodcast,
+                        currentPlayerConnection,
+                        scope,
+                        currentOnNavigateToBrowse,
+                        startVideo = false,
                     )
                 }
             }
@@ -287,8 +287,14 @@ fun HomeScreen(
                             playSong(item, currentPlayerConnection, scope)
                         }
                     }
-                    is BrowseItem -> currentOnNavigateToVideoBrowse(item.id, item.params, item.title)
-                    else -> Unit
+
+                    is BrowseItem -> {
+                        currentOnNavigateToVideoBrowse(item.id, item.params, item.title)
+                    }
+
+                    else -> {
+                        Unit
+                    }
                 }
             }
         }
