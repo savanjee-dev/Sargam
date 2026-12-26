@@ -296,10 +296,11 @@ fun HomeScreen(
         remember(onHomeItemClick) {
             { item ->
                 if (item is SongItem) {
-                    if (currentPlayerConnection == null) {
+                    val connection = currentPlayerConnection
+                    if (connection == null) {
                         Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
                     } else {
-                        currentPlayerConnection.startRadio(item)
+                        connection.startRadio(item)
                     }
                 } else {
                     onHomeItemClick(item)
