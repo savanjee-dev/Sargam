@@ -212,19 +212,6 @@ fun AboutScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     },
-                    navigationIcon = {
-                        Box(
-                            modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
-                                showLicenses = false
-                            },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                            )
-                        }
-                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
                         scrolledContainerColor = Color.Transparent,
@@ -287,10 +274,14 @@ fun AboutScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Card(
+                        modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF171717)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             Text(
                                 text = stringResource(Res.string.about_license_heading),
                                 style = MaterialTheme.typography.labelLarge,
@@ -300,6 +291,7 @@ fun AboutScreen(
                                 text = stringResource(Res.string.about_license_name),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
+                                softWrap = true,
                             )
                         }
                     }
