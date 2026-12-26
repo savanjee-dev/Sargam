@@ -189,7 +189,6 @@ jobs:
             test -n "$LYPRIO_HMAC_KEY" || { echo "LYPRIO_HMAC_KEY is required for release builds" >&2; exit 1; }
           fi
 
-          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
