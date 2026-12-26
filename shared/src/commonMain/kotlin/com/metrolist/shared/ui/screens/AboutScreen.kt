@@ -293,7 +293,6 @@ fun AboutScreen(
                     version = version,
                     architecture = architecture,
                     isDebug = isDebug,
-                    colorScheme = colorScheme,
                     onLogoClick = ::handleLogoClick,
                 )
 
@@ -525,31 +524,32 @@ private fun AppHeaderCard(
     version: String,
     architecture: String,
     isDebug: Boolean,
-    colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
+    // Read the active Material theme directly so the tile follows live light/dark changes.
+    val tileColors = MaterialTheme.colorScheme
     Card(
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = tileColors.surfaceContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
+                .logoStripes(logo, tileColors.primary.copy(alpha = 0.08f))
                 .padding(horizontal = 24.dp, vertical = 28.dp),
         ) {
             Surface(
                 onClick = onLogoClick,
                 shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
+                color = tileColors.primaryContainer,
                 modifier = Modifier.size(112.dp),
             ) {
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
+                    colorFilter = ColorFilter.tint(tileColors.onPrimaryContainer, BlendMode.SrcIn),
                     modifier = Modifier.padding(12.dp),
                 )
             }
@@ -560,7 +560,7 @@ private fun AppHeaderCard(
                 text = appName.ifBlank { stringResource(Res.string.app_name) },
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
+                color = tileColors.onSurface,
                 textAlign = TextAlign.Center,
             )
 
@@ -571,12 +571,12 @@ private fun AppHeaderCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                InfoBadge(version, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
-                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
+                InfoBadge(version, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
+                InfoBadge(architecture, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
                 InfoBadge(
                     stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    colorScheme.secondaryContainer,
-                    colorScheme.onSecondaryContainer,
+                    tileColors.secondaryContainer,
+                    tileColors.onSecondaryContainer,
                 )
             }
         }
