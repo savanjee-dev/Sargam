@@ -3628,7 +3628,7 @@
     <!-- Translators: Message explaining sentry private in the onboarding. -->
     <string name="onboarding_sentry_private">Credentials, tokens, cookies, and signed URLs are excluded from reports.</string>
     <!-- Translators: Label for privacy policy in the onboarding. -->
-    <string name="onboarding_privacy_policy">Read our privacy policy</string>
+    <string name="onboarding_privacy_policy">View SurSargam project and source</string>
     <!-- Translators: Imperative action label for notification downloads in the onboarding. -->
     <string name="onboarding_notification_downloads">Download progress</string>
     <!-- Translators: Label for notification playback in the onboarding. -->
