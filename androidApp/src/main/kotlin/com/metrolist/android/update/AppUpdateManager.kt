@@ -25,12 +25,9 @@ import com.metrolist.shared.generated.resources.updates_notification_text
 import com.metrolist.shared.generated.resources.updates_notification_title
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.update.NIGHTLY_TAG
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.releaseVersionFromTag
 import com.metrolist.shared.update.isSurSargamReleaseTag
-import com.metrolist.shared.update.checkNightly
-import com.metrolist.shared.update.followsNightlyUpdates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,7 +62,6 @@ data class GitHubRelease(
     val assets: List<GitHubReleaseAsset> = emptyList(),
 ) {
     val version: String get() = releaseVersionFromTag(tagName)
-    val isNightly: Boolean get() = tagName == NIGHTLY_TAG && !draft
 
     /** The asset digest distinguishes replaced APKs even when the release tag/version stays the same. */
     val updateKey: String get() = "$version:${apk?.digest}"
@@ -226,6 +222,9 @@ object AppUpdateManager {
             Settings.shared.cachedAvailableUpdateJson = ""
             Settings.shared.cachedUpdateReleasesJson = ""
             Settings.shared.pendingUpdateReleaseJson = ""
+            // Reset any legacy Nightly opt-in so existing installations return to the Stable-only channel.
+            Settings.shared.updateChannel = "stable"
+            Settings.shared.installedNightlyDigest = ""
         }
         val now = System.currentTimeMillis()
         val lastAttempt = Settings.shared.lastUpdateCheckAttemptTimestamp
@@ -321,10 +320,6 @@ object AppUpdateManager {
                         publicReleases.firstOrNull { release ->
                             (crashRecovery || release.isPublishedStable) &&
                                 compareVersions(release.version, currentVersion) > 0
-                        } ?: allReleases.firstOrNull(GitHubRelease::isNightly)?.takeIf { nightly ->
-                            // A crash offers the nightly even on the stable channel, since it may already carry the fix.
-                            (crashRecovery || followsNightlyUpdates(Settings.shared.updateChannel, currentVersion)) &&
-                                isNewNightly(nightly, confirm = !crashRecovery)
                         }
                     if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = update?.let { json.encodeToString(it) }.orEmpty()
                     val nextState = if (update == null) AppUpdateState.UpToDate(now) else AppUpdateState.Available(update)
@@ -369,26 +364,9 @@ object AppUpdateManager {
             ) return
             if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(refreshed)
             downloadOnce(context, refreshed, crashRecovery, skipVerification)
-            if (refreshed.isNightly) refreshNightlyAfterDownload(context, refreshed, crashRecovery, skipVerification)
             return
         }
-        if (release.isNightly) refreshNightlyAfterDownload(context, release, crashRecovery, skipVerification)
     }
-
-    private suspend fun refreshNightlyAfterDownload(
-        context: Context,
-        release: GitHubRelease,
-        crashRecovery: Boolean,
-        skipVerification: Boolean,
-    ) {
-        // Nightlies share one tag and can be rebuilt between checking and downloading.
-        val fresh = withContext(Dispatchers.IO) { runCatching(::fetchNightlyRelease).getOrNull() } ?: return
-        if (fresh.apk?.digest == null || fresh.updateKey == release.updateKey) return
-        if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(fresh)
-        downloadOnce(context, fresh, crashRecovery, skipVerification)
-    }
-
-    private fun fetchNightlyRelease(): GitHubRelease? = fetchRelease(NIGHTLY_TAG)?.takeIf(GitHubRelease::isNightly)
 
     private fun fetchRelease(tagName: String): GitHubRelease? {
         val encodedTag = java.net.URLEncoder.encode(tagName, Charsets.UTF_8.name()).replace("+", "%20")
@@ -941,22 +919,7 @@ object AppUpdateManager {
     private fun cachedAvailableRelease(): GitHubRelease? =
         runCatching { json.decodeFromString<GitHubRelease>(Settings.shared.cachedAvailableUpdateJson) }
             .getOrNull()
-            ?.takeIf {
-                if (it.isNightly) {
-                    followsNightlyUpdates(Settings.shared.updateChannel, currentVersion) && isNewNightly(it, confirm = true)
-                } else {
-                    it.isPublishedStable && compareVersions(it.version, currentVersion) > 0
-                }
-            }
-
-    private fun isNewNightly(
-        release: GitHubRelease,
-        confirm: Boolean,
-    ): Boolean {
-        val result = checkNightly(currentVersion, release.targetCommit, release.apk?.digest, Settings.shared.installedNightlyDigest)
-        if (confirm) Settings.shared.installedNightlyDigest = result.installedDigest
-        return result.available
-    }
+            ?.takeIf { it.isPublishedStable && compareVersions(it.version, currentVersion) > 0 }
 
     private fun cachedReleases(): List<GitHubRelease> =
         runCatching { json.decodeFromString<List<GitHubRelease>>(Settings.shared.cachedUpdateReleasesJson) }
@@ -1085,7 +1048,7 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-sursargam-v3"
+private const val CACHE_SOURCE = "github-releases-sursargam-v4"
 private val PREFERRED_APK_NAMES =
     listOf(
         "SurSargam.apk",
