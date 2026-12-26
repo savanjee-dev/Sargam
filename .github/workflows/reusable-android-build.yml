@@ -370,6 +370,9 @@ jobs:
           set -euo pipefail
           apk="dist/SurSargam.apk"
           expected_package="$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' androidApp/build.gradle.kts | head -n1)"
+          if [[ "${{ inputs.variant }}" == "debug" ]]; then
+            expected_package="${expected_package}.debug"
+          fi
           expected_version_code="${{ steps.config.outputs.version_code }}"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n1)"
           test -x "$aapt" || { echo "Android aapt was not found" >&2; exit 1; }
