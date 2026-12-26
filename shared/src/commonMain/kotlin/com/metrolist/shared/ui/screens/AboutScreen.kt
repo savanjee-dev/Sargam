@@ -8,14 +8,15 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -38,6 +39,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -59,25 +62,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -101,6 +103,7 @@ import com.metrolist.shared.generated.resources.about_quote_life
 import com.metrolist.shared.generated.resources.about_quote_notes
 import com.metrolist.shared.generated.resources.about_quote_rhythm
 import com.metrolist.shared.generated.resources.about_quote_words
+import com.metrolist.shared.generated.resources.about_tagline
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.build_type_debug
@@ -108,6 +111,7 @@ import com.metrolist.shared.generated.resources.build_type_release
 import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.settings.LocalSettingsNestedBackHandler
@@ -137,6 +141,7 @@ fun AboutScreen(
     onDevtoolsUnlocked: () -> Unit = {},
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val nestedBackHandler = LocalSettingsNestedBackHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
@@ -192,38 +197,29 @@ fun AboutScreen(
     }
 
     Scaffold(
-        modifier = modifier.background(MaterialTheme.colorScheme.background),
+        modifier = (if (onNavigateBack != null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier)
+            .background(MaterialTheme.colorScheme.background),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            if (showLicenses) {
+            if (onNavigateBack != null || showLicenses) {
                 TopAppBar(
                     title = {
-                        Text(
-                            text = "Licences",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        if (showLicenses) Text(stringResource(Res.string.about_licenses_title))
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent,
-                    ),
-                )
-            } else if (onNavigateBack != null) {
-                TopAppBar(
-                    title = {},
                     navigationIcon = {
-                        Box(
-                            modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
-                                onNavigateBack()
-                            },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                            )
+                        if (onNavigateBack != null) {
+                            IconButton(
+                                onClick = {
+                                    if (showLicenses) showLicenses = false else onNavigateBack()
+                                },
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.back),
+                                )
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -256,14 +252,10 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
                                 text = stringResource(Res.string.about_license_heading),
                                 style = MaterialTheme.typography.labelLarge,
@@ -273,7 +265,6 @@ fun AboutScreen(
                                 text = stringResource(Res.string.about_license_name),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                softWrap = true,
                             )
                         }
                     }
@@ -285,13 +276,14 @@ fun AboutScreen(
                     version = version,
                     architecture = architecture,
                     isDebug = isDebug,
+                    colorScheme = colorScheme,
                     onLogoClick = ::handleLogoClick,
                 )
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     Text(
                         text = stringResource(Res.string.about_description),
@@ -299,7 +291,7 @@ fun AboutScreen(
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Start,
+                        textAlign = TextAlign.Center,
                     )
                 }
 
@@ -310,24 +302,10 @@ fun AboutScreen(
                     },
                 )
 
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Connect", style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                    AboutInfoRow("Website", "The official SurSargam website") {
-                        runCatching { uriHandler.openUri("https://savanjee-dev.github.io/sursargam-website/") }
-                    }
-                    AboutInfoRow("GitHub", "Source code and project updates") {
-                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
-                    }
-                    AboutInfoRow("Telegram", "Join the SurSargam community") {
-                        runCatching { uriHandler.openUri("https://t.me/SurSargam_by_Savanjee") }
-                    }
-                }
-
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aboutGlowClickable(shape = MaterialTheme.shapes.large) { showLicenses = true },
+                        .clickable { showLicenses = true },
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 ) {
@@ -377,13 +355,6 @@ fun AboutScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                Text(
-                    "🇮🇳  Made with love for music · © 2026 SurSargam",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                )
             }
         }
     }
@@ -391,64 +362,6 @@ fun AboutScreen(
 
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
-@Composable
-private fun Modifier.aboutGlowClickable(
-    shape: Shape,
-    onClick: () -> Unit,
-): Modifier {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    var tapPulseKey by remember { mutableIntStateOf(0) }
-    var tapGlow by remember { mutableStateOf(false) }
-    LaunchedEffect(tapPulseKey) {
-        if (tapPulseKey > 0) {
-            tapGlow = true
-            delay(320)
-            tapGlow = false
-        }
-    }
-    val primaryGlowColor = MaterialTheme.colorScheme.primary
-    val tertiaryGlowColor = MaterialTheme.colorScheme.tertiary
-    val glowAlpha by animateFloatAsState(
-        targetValue = when {
-            isPressed -> 0.17f
-            tapGlow -> 0.13f
-            else -> 0f
-        },
-        animationSpec = tween(durationMillis = 150),
-        label = "aboutTapGlow",
-    )
-    return this
-        .clip(shape)
-        .drawWithCache {
-            val glowBrush = Brush.radialGradient(
-                colors = listOf(
-                    primaryGlowColor.copy(alpha = glowAlpha),
-                    tertiaryGlowColor.copy(alpha = glowAlpha * 0.55f),
-                    Color.Transparent,
-                ),
-                center = Offset(size.width * 0.5f, size.height * 0.5f),
-                radius = maxOf(size.width, size.height) * 1.12f,
-            )
-            onDrawWithContent {
-                drawContent()
-                if (glowAlpha > 0f) {
-                    drawRect(brush = glowBrush)
-                    drawRoundRect(
-                        color = primaryGlowColor.copy(alpha = glowAlpha * 0.65f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
-                        style = Stroke(width = 1.2.dp.toPx()),
-                    )
-                }
-            }
-        }
-        .clickable(interactionSource = interactionSource, indication = null) {
-            tapPulseKey++
-            onClick()
-        }
-}
-
 @Composable
 internal fun contributorShape(contributor: AboutContributor): Shape =
     when (contributor.avatarShape) {
@@ -467,9 +380,9 @@ private fun CreatorCard(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().aboutGlowClickable(shape = MaterialTheme.shapes.large, onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -482,7 +395,7 @@ private fun CreatorCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(CircleShape),
+                    .clip(RoundedCornerShape(12.dp)),
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
@@ -518,59 +431,95 @@ private fun AppHeaderCard(
     version: String,
     architecture: String,
     isDebug: Boolean,
+    colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
-    // Read the active Material theme directly so the tile follows live light/dark changes.
-    val tileColors = MaterialTheme.colorScheme
+    val gradientMotion = rememberInfiniteTransition(label = "aboutHeaderGradient")
+    val gradientProgress by gradientMotion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Reverse),
+        label = "aboutHeaderGradientProgress",
+    )
+    val tileMotion = rememberInfiniteTransition(label = "aboutTileMotion")
+    val tileOffset by tileMotion.animateFloat(
+        initialValue = -1.5f,
+        targetValue = 1.5f,
+        animationSpec = infiniteRepeatable(tween(3_800), repeatMode = RepeatMode.Reverse),
+        label = "aboutTileOffset",
+    )
+    val headerColors = listOf(
+        Color(0xFF00DFFF),
+        Color(0xFFA64DFF),
+        Color(0xFFE94DB4),
+        Color(0xFFFF6A75),
+        Color(0xFFFFB84D),
+    )
     Card(
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = tileColors.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        modifier = Modifier.fillMaxWidth().offset(y = tileOffset.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .logoStripes(logo, tileColors.primary.copy(alpha = 0.08f))
-                .padding(horizontal = 24.dp, vertical = 28.dp),
+                .background(
+                    Brush.linearGradient(
+                        colors = headerColors,
+                        start = Offset(gradientProgress * 360f, 0f),
+                        end = Offset(1_000f, 1_100f),
+                    ),
+                )
+                .logoStripes(logo, Color.White.copy(alpha = 0.07f))
+                .padding(horizontal = 24.dp, vertical = 26.dp),
         ) {
+            Text(
+                text = "♫   ♪   ♬   ♪   ♫",
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White.copy(alpha = 0.58f),
+            )
+            Spacer(Modifier.height(14.dp))
             Surface(
                 onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = tileColors.primaryContainer,
-                modifier = Modifier.size(112.dp),
+                shape = RoundedCornerShape(26.dp),
+                color = Color.White.copy(alpha = 0.18f),
+                contentColor = Color.White,
+                modifier = Modifier.size(104.dp),
             ) {
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(tileColors.onPrimaryContainer, BlendMode.SrcIn),
                     modifier = Modifier.padding(12.dp),
                 )
             }
-
-            Spacer(Modifier.height(16.dp))
-
+            Spacer(Modifier.height(14.dp))
             Text(
                 text = appName.ifBlank { stringResource(Res.string.app_name) },
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = tileColors.onSurface,
+                color = Color.White,
                 textAlign = TextAlign.Center,
             )
-
-            Spacer(Modifier.height(12.dp))
-
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(Res.string.about_tagline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                InfoBadge(version, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
-                InfoBadge(architecture, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
+                InfoBadge(version, Color.White.copy(alpha = 0.18f), Color.White)
+                InfoBadge(architecture, Color.White.copy(alpha = 0.18f), Color.White)
                 InfoBadge(
                     stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    tileColors.secondaryContainer,
-                    tileColors.onSecondaryContainer,
+                    Color.White.copy(alpha = 0.24f),
+                    Color.White,
                 )
             }
         }
@@ -603,24 +552,6 @@ private fun Modifier.logoStripes(
                     row++
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AboutInfoRow(title: String, subtitle: String, onClick: (() -> Unit)? = null) {
-    Card(
-        modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.aboutGlowClickable(shape = RoundedCornerShape(16.dp), onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (onClick != null) Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
