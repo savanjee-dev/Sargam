@@ -341,9 +341,10 @@ jobs:
         run: |
           set -euo pipefail
           tag="sursargam-${APP_VERSION}-build-${GITHUB_RUN_NUMBER}"
+          sed "s/{{BUILD_NUMBER}}/${GITHUB_RUN_NUMBER}/g" docs/sursargam-changelog.md > "$RUNNER_TEMP/sursargam-release-notes.md"
           gh release create "$tag" dist/SurSargam.apk dist/SurSargam-Source.zip \
             --title "SurSargam ${APP_VERSION} (Build ${GITHUB_RUN_NUMBER})" \
-            --notes "Separate installable APK and complete source ZIP from commit ${GITHUB_SHA}." \
+            --notes-file "$RUNNER_TEMP/sursargam-release-notes.md" \
             --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
 
       - name: Upload installable SurSargam APK
