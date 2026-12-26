@@ -25,8 +25,10 @@ jobs:
     with:
       # Normal CI stays debug-only. A Stable release requires an explicit manual checkbox,
       # uses the signed FOSS distribution variant, and is published only after verification.
-      run-verification: ${{ inputs.publish_stable }}
-      variant: ${{ inputs.publish_stable && 'foss' || 'debug' }}
+      # Push-triggered builds must not depend on workflow_dispatch-only inputs.
+      # Only an explicitly confirmed manual dispatch can enter the Stable release path.
+      run-verification: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable }}
+      variant: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable && 'foss' || 'debug' }}
       upload-artifact: true
       artifact-name: SurSargam-APK
       publish-release: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable }}
