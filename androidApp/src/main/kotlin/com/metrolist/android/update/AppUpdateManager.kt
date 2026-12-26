@@ -28,6 +28,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.update.NIGHTLY_TAG
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.releaseVersionFromTag
+import com.metrolist.shared.update.isSurSargamReleaseTag
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +70,7 @@ data class GitHubRelease(
     /** The asset digest distinguishes replaced APKs even when the release tag/version stays the same. */
     val updateKey: String get() = "$version:${apk?.digest}"
     val isPublishedStable: Boolean
-        get() = !draft && !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
+        get() = !draft && !prerelease && isSurSargamReleaseTag(tagName) && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
     val apk: GitHubReleaseAsset?
         get() {
             val candidates =
@@ -310,7 +311,7 @@ object AppUpdateManager {
                         }
                     val publicReleases =
                         allReleases
-                            .filter { release -> !release.draft && ReleaseVersion.parse(release.version) != null }
+                            .filter { release -> !release.draft && isSurSargamReleaseTag(release.tagName) && ReleaseVersion.parse(release.version) != null }
                             .sortedWith { left, right -> compareVersions(right.version, left.version) }
                     mutableReleases.value = publicReleases
                     if (!crashRecovery) Settings.shared.cachedUpdateReleasesJson = json.encodeToString(publicReleases)
@@ -1084,7 +1085,7 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-sursargam-v2"
+private const val CACHE_SOURCE = "github-releases-sursargam-v3"
 private val PREFERRED_APK_NAMES =
     listOf(
         "SurSargam.apk",
