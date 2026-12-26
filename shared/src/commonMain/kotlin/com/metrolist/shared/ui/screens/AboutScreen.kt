@@ -538,84 +538,55 @@ private fun AppHeaderCard(
     colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
-    val tileMotion = rememberInfiniteTransition(label = "aboutTileSoundwaves")
-    val waveProgress by tileMotion.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(14_000), repeatMode = RepeatMode.Restart),
-        label = "aboutTileWaveProgress",
-    )
     Card(
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Black),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.Black)
-                .drawBehind {
-                    val arcSize = 46.dp.toPx()
-                    val inset = 18.dp.toPx()
-                    val centers = listOf(
-                        Offset(inset + arcSize / 2f, inset + arcSize / 2f),
-                        Offset(size.width - inset - arcSize / 2f, inset + arcSize / 2f),
-                        Offset(inset + arcSize / 2f, size.height - inset - arcSize / 2f),
-                        Offset(size.width - inset - arcSize / 2f, size.height - inset - arcSize / 2f),
-                    )
-                    centers.forEachIndexed { index, pivot ->
-                        val tint = if (index % 2 == 0) Color(0xFF00DFFF) else Color(0xFFA64DFF)
-                        rotate(degrees = waveProgress * if (index % 2 == 0) 1f else -1f, pivot = pivot) {
-                            drawArc(color = tint.copy(alpha = 0.10f), startAngle = 18f, sweepAngle = 238f,
-                                useCenter = false, topLeft = Offset(pivot.x - arcSize / 2f, pivot.y - arcSize / 2f),
-                                size = Size(arcSize, arcSize), style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round))
-                            drawArc(color = tint.copy(alpha = 0.68f), startAngle = 18f, sweepAngle = 238f,
-                                useCenter = false, topLeft = Offset(pivot.x - arcSize / 2f, pivot.y - arcSize / 2f),
-                                size = Size(arcSize, arcSize), style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round))
-                        }
-                    }
-                }
-                .padding(horizontal = 24.dp, vertical = 26.dp),
+                .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
+                .padding(horizontal = 24.dp, vertical = 28.dp),
         ) {
-            Spacer(Modifier.height(8.dp))
-            Box(
-                modifier = Modifier.size(104.dp).aboutGlowClickable(shape = RoundedCornerShape(26.dp), onClick = onLogoClick),
-                contentAlignment = Alignment.Center,
+            Surface(
+                onClick = onLogoClick,
+                shape = RoundedCornerShape(28.dp),
+                color = colorScheme.primaryContainer,
+                modifier = Modifier.size(112.dp),
             ) {
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    modifier = Modifier.padding(8.dp),
+                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
+                    modifier = Modifier.padding(12.dp),
                 )
             }
-            Spacer(Modifier.height(14.dp))
+
+            Spacer(Modifier.height(16.dp))
+
             Text(
                 text = appName.ifBlank { stringResource(Res.string.app_name) },
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(Res.string.about_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.76f),
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(16.dp))
+
+            Spacer(Modifier.height(12.dp))
+
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                InfoBadge(version, Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.88f))
-                InfoBadge(architecture, Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.88f))
+                InfoBadge(version, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
+                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
                 InfoBadge(
                     stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    Color.White.copy(alpha = 0.14f),
-                    Color.White,
+                    colorScheme.secondaryContainer,
+                    colorScheme.onSecondaryContainer,
                 )
             }
         }
