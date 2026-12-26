@@ -2,6 +2,7 @@ package com.metrolist.shared.update
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -13,6 +14,14 @@ class ReleaseVersionTest {
 
         val stable = assertNotNull(ReleaseVersion.parse(releaseVersionFromTag("sursargam-1.0.0-build-190")))
         assertTrue(stable.prerelease.isEmpty())
+    }
+
+    @Test
+    fun acceptsOnlySurSargamReleaseTags() {
+        assertTrue(isSurSargamReleaseTag("sursargam-1.0.3-build-233"))
+        assertTrue(isSurSargamReleaseTag("sursargam-1.1.0-beta.2-build-234"))
+        assertFalse(isSurSargamReleaseTag("v14.1.0"))
+        assertFalse(isSurSargamReleaseTag("nightly"))
     }
 
     @Test
