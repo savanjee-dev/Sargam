@@ -5,13 +5,9 @@ import androidx.core.content.edit
 
 class OnboardingManager(
     context: Context,
-    hasLegacyInstallation: Boolean,
+    @Suppress("UNUSED_PARAMETER") hasLegacyInstallation: Boolean,
 ) {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-
-    init {
-        if (hasLegacyInstallation) preferences.edit { putBoolean(KEY_COMPLETE, false) }
-    }
 
     val isComplete: Boolean
         get() = preferences.getBoolean(KEY_COMPLETE, false)
@@ -21,7 +17,7 @@ class OnboardingManager(
     }
 
     companion object {
-        private const val PREFERENCES_NAME = "metrolist_onboarding"
+        private const val PREFERENCES_NAME = "sursargam_onboarding"
         private const val KEY_COMPLETE = "completed_v1"
     }
 }
