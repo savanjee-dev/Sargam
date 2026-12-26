@@ -179,7 +179,7 @@ fun HomeScreen(
                 AlwaysEnabledHomeItem
             } else {
                 { item ->
-                    // Do not swallow a song tap because connectivity state is stale.
+                    // Do not swallow a song tap because connectivity state is stale or temporarily unavailable.
                     // Let playback attempt the cached/online path and report any real failure.
                     item is SongItem || item is EpisodeItem || item.isAvailableOffline(cachedSongIds)
                 }
