@@ -212,7 +212,15 @@ fun AboutScreen(
                 )
             } else if (onNavigateBack != null) {
                 TopAppBar(
-                    title = {},
+                    title = {
+                        Text(
+                            text = "About SurSargam",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     navigationIcon = {
                         Box(
                             modifier = Modifier.size(48.dp).aboutGlowClickable(shape = CircleShape) {
