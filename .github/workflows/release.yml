@@ -58,11 +58,8 @@ jobs:
         run: |
           set -euo pipefail
           bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/release-notes.md"
-          version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+)[[:space:]]*$/\1/p' androidApp/build.gradle.kts)"
-          [[ "$version_code" =~ ^[0-9]+$ ]] || {
-            echo "Could not read Android versionCode from androidApp/build.gradle.kts" >&2
-            exit 1
-          }
+          IFS='.' read -r major minor patch <<< "$version"
+          version_code="$((major * 1000000 + minor * 1000 + patch))"
           fastlane_notes="fastlane/metadata/android/en-US/changelogs/$version_code.txt"
           test -s "$fastlane_notes" || {
             echo "Missing or empty fastlane changelog: $fastlane_notes" >&2
@@ -85,6 +82,7 @@ jobs:
     with:
       run-verification: false
       variant: release
+      app-version: ${{ needs.prepare.outputs.version }}
       upload-artifact: true
       artifact-name: release-android
       require-signing: true
@@ -110,6 +108,7 @@ jobs:
     with:
       run-verification: false
       variant: foss
+      app-version: ${{ needs.prepare.outputs.version }}
       upload-artifact: true
       artifact-name: release-android-foss
       require-signing: true
