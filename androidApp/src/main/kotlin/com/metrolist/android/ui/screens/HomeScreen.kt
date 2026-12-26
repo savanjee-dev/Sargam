@@ -95,6 +95,7 @@ import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
+import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
@@ -177,7 +178,11 @@ fun HomeScreen(
             if (!isOffline) {
                 AlwaysEnabledHomeItem
             } else {
-                { item -> item.isAvailableOffline(cachedSongIds) }
+                { item ->
+                    // Do not swallow a song tap because connectivity state is stale.
+                    // Let playback attempt the cached/online path and report any real failure.
+                    item is SongItem || item is EpisodeItem || item.isAvailableOffline(cachedSongIds)
+                }
             }
         }
 
@@ -254,7 +259,7 @@ fun HomeScreen(
     val onHomeItemClick: (YTItem) -> Unit =
         remember(scope) {
             { item ->
-                if (item is SongItem && currentPlayerConnection == null) {
+                if ((item is SongItem || item is EpisodeItem) && currentPlayerConnection == null) {
                     Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
                 } else {
                     handleItemClick(
@@ -275,7 +280,13 @@ fun HomeScreen(
         remember(scope) {
             { item ->
                 when (item) {
-                    is SongItem -> playSong(item, currentPlayerConnection, scope)
+                    is SongItem -> {
+                        if (currentPlayerConnection == null) {
+                            Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
+                        } else {
+                            playSong(item, currentPlayerConnection, scope)
+                        }
+                    }
                     is BrowseItem -> currentOnNavigateToVideoBrowse(item.id, item.params, item.title)
                     else -> Unit
                 }
@@ -285,7 +296,11 @@ fun HomeScreen(
         remember(onHomeItemClick) {
             { item ->
                 if (item is SongItem) {
-                    currentPlayerConnection?.startRadio(item)
+                    if (currentPlayerConnection == null) {
+                        Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
+                    } else {
+                        currentPlayerConnection.startRadio(item)
+                    }
                 } else {
                     onHomeItemClick(item)
                 }
