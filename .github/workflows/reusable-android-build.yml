@@ -90,6 +90,10 @@ jobs:
     name: APK
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      # Serialize official releases so each build derives its version from the preceding published release.
+      group: ${{ inputs.publish-release && 'sursargam-stable-release' || format('android-build-{0}', github.run_id) }}
+      cancel-in-progress: false
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -109,6 +113,9 @@ jobs:
         env:
           APP_VERSION_OVERRIDE: ${{ inputs.app-version }}
           BUILD_VARIANT: ${{ inputs.variant }}
+          PUBLISH_RELEASE: ${{ inputs.publish-release }}
+          BUILD_RUN_NUMBER: ${{ github.run_number }}
+          GH_TOKEN: ${{ github.token }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           UPLOAD_SENTRY: ${{ inputs.upload-sentry }}
           LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
@@ -123,21 +130,53 @@ jobs:
           fi
 
           version="$APP_VERSION_OVERRIDE"
+          if [[ -z "$version" && "$PUBLISH_RELEASE" == "true" ]]; then
+            # Only published Stable releases advance the patch version. Failed and internal builds
+            # leave the latest published tag unchanged, so the next Stable attempt reuses this version.
+            latest_stable="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft,isPrerelease | python3 -c '
+          import json, re, sys
+          releases = json.load(sys.stdin)
+          versions = []
+          for release in releases:
+              if release.get("isDraft") or release.get("isPrerelease"):
+                  continue
+              match = re.fullmatch(r"sursargam-(\d+)\.(\d+)\.(\d+)-build-\d+", release.get("tagName", ""))
+              if match:
+                  versions.append(tuple(map(int, match.groups())))
+          if versions:
+              print(".".join(map(str, max(versions))))
+          ')"
+            if [[ -n "$latest_stable" ]]; then
+              IFS='.' read -r major minor patch <<< "$latest_stable"
+              version="$major.$minor.$((patch + 1))"
+            fi
+          fi
           if [[ -z "$version" ]]; then
             while IFS='=' read -r key value; do
-              if [[ "$key" == "appVersion" ]]; then
-                version="$value"
-                break
-              fi
+              if [[ "$key" == "appVersion" ]]; then version="$value"; break; fi
             done < gradle.properties
           fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9][A-Za-z0-9._-]*)?(\+[0-9A-Za-z.-]+)?$ ]] || {
             echo "Invalid appVersion: $version" >&2
             exit 1
           }
-          if [[ -n "$APP_VERSION_OVERRIDE" ]]; then
-            echo "ORG_GRADLE_PROJECT_appVersion=$version" >> "$GITHUB_ENV"
+
+          version_code="$BUILD_RUN_NUMBER"
+          if [[ "$PUBLISH_RELEASE" != "true" ]]; then
+            version_code=""
+            while IFS='=' read -r key value; do
+              if [[ "$key" == "appVersionCode" ]]; then version_code="$value"; break; fi
+            done < gradle.properties
           fi
+          [[ "$version_code" =~ ^[0-9]+$ ]] || {
+            echo "Invalid appVersionCode: $version_code" >&2
+            exit 1
+          }
+
+          echo "ORG_GRADLE_PROJECT_appVersion=$version" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_appVersionCode=$version_code" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
 
           if [[ "$UPLOAD_SENTRY" == "true" ]]; then
             test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
@@ -316,7 +355,7 @@ jobs:
           set -euo pipefail
           apk="dist/SurSargam.apk"
           expected_package="$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' androidApp/build.gradle.kts | head -n1)"
-          expected_version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' androidApp/build.gradle.kts | head -n1)"
+          expected_version_code="${{ steps.config.outputs.version_code }}"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n1)"
           test -x "$aapt" || { echo "Android aapt was not found" >&2; exit 1; }
           badging="$("$aapt" dump badging "$apk")"
