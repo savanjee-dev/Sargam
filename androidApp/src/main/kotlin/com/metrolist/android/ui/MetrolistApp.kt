@@ -263,6 +263,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.added_songs_to_playlist
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.continue_playback_message
@@ -271,7 +272,6 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -606,50 +606,51 @@ fun MetrolistApp(
             }
 
         LifecycleStartEffect(Unit) {
-            val updateCheckJob = updateScope.launch {
-            val previousVersion = Settings.shared.lastRunAppVersion
-            val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
-            val available =
-                AppUpdateManager.checkAtStartup(
-                    context = context,
-                    networkEnabled = Settings.shared.checkForUpdates,
-                    forceNetworkCheck = true,
-                )
-            if (available == null) {
-                Settings.shared.updatePromptVersion = ""
-                Settings.shared.launchesSinceUpdatePrompt = 0
-            } else if (Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context)) {
+            val updateCheckJob =
                 updateScope.launch {
-                    AppUpdateManager.autoInstall(
-                        context,
-                        available,
-                        playbackViewModel.playerConnection.playbackActive(),
-                    )
+                    val previousVersion = Settings.shared.lastRunAppVersion
+                    val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
+                    val available =
+                        AppUpdateManager.checkAtStartup(
+                            context = context,
+                            networkEnabled = Settings.shared.checkForUpdates,
+                            forceNetworkCheck = true,
+                        )
+                    if (available == null) {
+                        Settings.shared.updatePromptVersion = ""
+                        Settings.shared.launchesSinceUpdatePrompt = 0
+                    } else if (Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context)) {
+                        updateScope.launch {
+                            AppUpdateManager.autoInstall(
+                                context,
+                                available,
+                                playbackViewModel.playerConnection.playbackActive(),
+                            )
+                        }
+                    } else if (Settings.shared.updatePromptVersion != available.updateKey) {
+                        Settings.shared.updatePromptVersion = available.updateKey
+                        Settings.shared.launchesSinceUpdatePrompt = 0
+                        updatePrompt = available
+                    } else {
+                        val launches = Settings.shared.launchesSinceUpdatePrompt + 1
+                        if (launches >= 2) {
+                            updatePrompt = available
+                            Settings.shared.launchesSinceUpdatePrompt = 0
+                        } else {
+                            Settings.shared.launchesSinceUpdatePrompt = launches
+                        }
+                    }
+                    if (wasUpdated) {
+                        installedReleaseNotes =
+                            AppUpdateManager.pendingReleaseForInstalledVersion()
+                                ?: AppUpdateManager.releaseForInstalledVersion()
+                    }
+                    if (!BuildConfig.UPDATER_ENABLED || !wasUpdated || installedReleaseNotes != null ||
+                        AppUpdateManager.releases.value.isNotEmpty()
+                    ) {
+                        Settings.shared.lastRunAppVersion = BuildConfig.VERSION_NAME
+                    }
                 }
-            } else if (Settings.shared.updatePromptVersion != available.updateKey) {
-                Settings.shared.updatePromptVersion = available.updateKey
-                Settings.shared.launchesSinceUpdatePrompt = 0
-                updatePrompt = available
-            } else {
-                val launches = Settings.shared.launchesSinceUpdatePrompt + 1
-                if (launches >= 2) {
-                    updatePrompt = available
-                    Settings.shared.launchesSinceUpdatePrompt = 0
-                } else {
-                    Settings.shared.launchesSinceUpdatePrompt = launches
-                }
-            }
-            if (wasUpdated) {
-                installedReleaseNotes =
-                    AppUpdateManager.pendingReleaseForInstalledVersion()
-                        ?: AppUpdateManager.releaseForInstalledVersion()
-            }
-            if (!BuildConfig.UPDATER_ENABLED || !wasUpdated || installedReleaseNotes != null ||
-                AppUpdateManager.releases.value.isNotEmpty()
-            ) {
-                Settings.shared.lastRunAppVersion = BuildConfig.VERSION_NAME
-            }
-            }
             onStopOrDispose { updateCheckJob.cancel() }
         }
 

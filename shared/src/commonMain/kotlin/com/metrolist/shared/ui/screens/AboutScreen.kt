@@ -419,6 +419,8 @@ private fun Modifier.aboutGlowClickable(
             tapGlow = false
         }
     }
+    val primaryGlowColor = MaterialTheme.colorScheme.primary
+    val tertiaryGlowColor = MaterialTheme.colorScheme.tertiary
     val glowAlpha by animateFloatAsState(
         targetValue = when {
             isPressed -> 0.17f
@@ -433,8 +435,8 @@ private fun Modifier.aboutGlowClickable(
         .drawWithCache {
             val glowBrush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0xFF00DFFF).copy(alpha = glowAlpha),
-                    Color(0xFFA64DFF).copy(alpha = glowAlpha * 0.48f),
+                    primaryGlowColor.copy(alpha = glowAlpha),
+                    tertiaryGlowColor.copy(alpha = glowAlpha * 0.55f),
                     Color.Transparent,
                 ),
                 center = Offset(size.width * 0.5f, size.height * 0.5f),
@@ -443,9 +445,9 @@ private fun Modifier.aboutGlowClickable(
             onDrawWithContent {
                 drawContent()
                 if (glowAlpha > 0f) {
-                    drawRect(brush = glowBrush, blendMode = BlendMode.Screen)
+                    drawRect(brush = glowBrush)
                     drawRoundRect(
-                        color = Color(0xFF69DFFF).copy(alpha = glowAlpha * 0.48f),
+                        color = primaryGlowColor.copy(alpha = glowAlpha * 0.65f),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
                         style = Stroke(width = 1.2.dp.toPx()),
                     )
