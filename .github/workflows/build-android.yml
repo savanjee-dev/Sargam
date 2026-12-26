@@ -4,12 +4,6 @@ on:
   push:
     branches: [feature/sursargam-living-soundwaves-splash, feature/sursargam-about-page-redesign, feature/sursargam-github-updater, fix/sursargam-updater-release-filter, fix/sursargam-about-tile-original-metrolist-style, restore/sursargam-1.0.5-playback-preserved]
   workflow_dispatch:
-    inputs:
-      publish_stable:
-        description: Build and publish the next signed SurSargam Stable release (v1.0.x)
-        required: false
-        default: false
-        type: boolean
 
 concurrency:
   # Dispatched APK builds get their own group so pushes to main cannot cancel them.
@@ -25,12 +19,12 @@ jobs:
     with:
       # Normal CI stays debug-only. A Stable release requires an explicit manual checkbox,
       # uses the signed FOSS distribution variant, and is published only after verification.
-      run-verification: ${{ inputs.publish_stable }}
-      variant: ${{ inputs.publish_stable && 'foss' || 'debug' }}
+      run-verification: ${{ github.event_name == 'workflow_dispatch' }}
+      variant: ${{ github.event_name == 'workflow_dispatch' && 'foss' || 'debug' }}
       upload-artifact: true
       artifact-name: SurSargam-APK
-      publish-release: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable }}
-      require-signing: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable }}
+      publish-release: ${{ github.event_name == 'workflow_dispatch' }}
+      require-signing: ${{ github.event_name == 'workflow_dispatch' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
