@@ -358,11 +358,16 @@ object AppUpdateManager {
                 runCatching { fetchRelease(release.tagName) }.getOrNull()
             } ?: return
             val refreshedAsset = refreshed.apk ?: return
-            if (refreshed.tagName != release.tagName ||
+            if (
+                refreshed.tagName != release.tagName ||
                 refreshed.draft ||
                 refreshedAsset.digest?.matches(Regex("sha256:[0-9a-fA-F]{64}")) != true
-            ) return
-            if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(refreshed)
+            ) {
+                return
+            }
+            if (!crashRecovery) {
+                Settings.shared.cachedAvailableUpdateJson = json.encodeToString(refreshed)
+            }
             downloadOnce(context, refreshed, crashRecovery, skipVerification)
             return
         }
@@ -371,8 +376,7 @@ object AppUpdateManager {
     private fun fetchRelease(tagName: String): GitHubRelease? {
         val encodedTag = java.net.URLEncoder.encode(tagName, Charsets.UTF_8.name()).replace("+", "%20")
         val request =
-            Request
-                .Builder()
+            Request.Builder()
                 .url("https://api.github.com/repos/savanjee-dev/Sargam/releases/tags/$encodedTag")
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
