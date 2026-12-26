@@ -119,7 +119,10 @@ class StableReleaseNotesTest(unittest.TestCase):
 
     def test_real_fastlane_note_matches_android_code_and_store_limit(self):
         properties = (ROOT / 'gradle.properties').read_text()
-        version = re.search(r'^appVersion=(\d+)\.(\d+)\.(\d+)
+        code_match = re.search(r'^appVersionCode=(\d+)$', properties, re.MULTILINE)
+        self.assertIsNotNone(code_match, 'appVersionCode must be configured')
+        code = code_match.group(1)
+        notes = (ROOT / f'fastlane/metadata/android/en-US/changelogs/{code}.txt').read_text()
         self.assertTrue(notes.strip())
         self.assertLessEqual(len(notes), 500)
 
