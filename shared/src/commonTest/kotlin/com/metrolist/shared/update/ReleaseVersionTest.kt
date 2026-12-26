@@ -20,6 +20,7 @@ class ReleaseVersionTest {
     fun acceptsOnlySurSargamReleaseTags() {
         assertTrue(isSurSargamReleaseTag("sursargam-1.0.3-build-233"))
         assertTrue(isSurSargamReleaseTag("sursargam-1.1.0-beta.2-build-234"))
+        assertFalse(isSurSargamReleaseTag("sursargam-14.1.0-build-164"))
         assertFalse(isSurSargamReleaseTag("v14.1.0"))
         assertFalse(isSurSargamReleaseTag("nightly"))
     }
