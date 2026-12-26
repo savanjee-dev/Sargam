@@ -254,7 +254,10 @@ fun HomeScreen(
     val onHomeItemClick: (YTItem) -> Unit =
         remember(scope) {
             { item ->
-                handleItemClick(
+                if (item is SongItem && currentPlayerConnection == null) {
+                    Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
+                } else {
+                    handleItemClick(
                     item,
                     currentOnNavigateToAlbum,
                     currentOnNavigateToArtist,
@@ -264,7 +267,8 @@ fun HomeScreen(
                     scope,
                     currentOnNavigateToBrowse,
                     startVideo = false,
-                )
+                    )
+                }
             }
         }
     val onVideoItemClick: (YTItem) -> Unit =
