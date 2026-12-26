@@ -4258,7 +4258,7 @@
 
     <!-- Desktop: onboarding -->
     <!-- Translators: Option or section label for policy in the Privacy settings. -->
-    <string name="privacy_policy">Read our privacy policy</string>
+    <string name="privacy_policy">View SurSargam project and source</string>
     <!-- Translators: Imperative action label for log in in the onboarding. -->
     <string name="log_in">Log in</string>
     <!-- Translators: Imperative action label for from backup in the Backup & Restore. -->
