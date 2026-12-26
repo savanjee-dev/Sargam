@@ -6,7 +6,8 @@ private val surSargamReleaseTag = Regex(
 )
 
 /** Returns true only for release tags owned by SurSargam, excluding upstream Metrolist tags. */
-fun isSurSargamReleaseTag(tagName: String): Boolean = surSargamReleaseTag.matches(tagName)
+fun isSurSargamReleaseTag(tagName: String): Boolean =
+    surSargamReleaseTag.matchEntire(tagName)?.groupValues?.get(1)?.startsWith("1.") == true
 
 /** Extracts the semantic app version from SurSargam's versioned build release tags. */
 fun releaseVersionFromTag(tagName: String): String =
