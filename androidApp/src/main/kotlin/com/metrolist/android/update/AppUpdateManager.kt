@@ -26,8 +26,8 @@ import com.metrolist.shared.generated.resources.updates_notification_title
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.update.ReleaseVersion
-import com.metrolist.shared.update.releaseVersionFromTag
 import com.metrolist.shared.update.isSurSargamReleaseTag
+import com.metrolist.shared.update.releaseVersionFromTag
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
