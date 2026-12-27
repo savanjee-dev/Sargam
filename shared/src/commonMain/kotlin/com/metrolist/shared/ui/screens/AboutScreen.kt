@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -84,6 +85,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.developer_photo
@@ -142,6 +145,7 @@ fun AboutScreen(
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
+    var showCreatorProfile by rememberSaveable { mutableStateOf(false) }
     var quoteIndex by rememberSaveable { mutableIntStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -155,19 +159,26 @@ fun AboutScreen(
         stringResource(Res.string.about_quote_life),
     )
 
-    NavigationBackHandler(enabled = showLicenses) {
-        showLicenses = false
+    NavigationBackHandler(enabled = showLicenses || showCreatorProfile) {
+        if (showCreatorProfile) showCreatorProfile = false else showLicenses = false
     }
 
-    DisposableEffect(showLicenses, nestedBackHandler) {
+    DisposableEffect(showLicenses, showCreatorProfile, nestedBackHandler) {
         nestedBackHandler?.handler =
-            if (showLicenses) {
-                {
-                    showLicenses = false
-                    true
+            when {
+                showCreatorProfile -> {
+                    {
+                        showCreatorProfile = false
+                        true
+                    }
                 }
-            } else {
-                null
+                showLicenses -> {
+                    {
+                        showLicenses = false
+                        true
+                    }
+                }
+                else -> null
             }
         onDispose { nestedBackHandler?.handler = null }
     }
@@ -324,29 +335,47 @@ fun AboutScreen(
 
                 CreatorCard(
                     colorScheme = colorScheme,
-                    onClick = {
-                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
-                    },
+                    onClick = { showCreatorProfile = true },
                 )
 
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         "Contributors",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    Text(
+                        "People who helped shape the SurSargam project.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    listOf("Akshat Jha", "Jayshiv Chaudhary", "Akash").forEachIndexed { index, contributor ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                         ) {
-                            listOf("Akshat Jha", "Jayshiv Chaudhary", "Akash").forEach { contributor ->
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    modifier = Modifier.size(42.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            "0${index + 1}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(
                                         contributor,
                                         style = MaterialTheme.typography.titleSmall,
@@ -354,25 +383,34 @@ fun AboutScreen(
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
-                                        "Contributor · Suggestions · Testing · Feedback · Financial support",
+                                        "Contributor",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    "With gratitude",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    "Special thanks to everyone who supported SurSargam through valuable suggestions, testing, feedback, and financial contributions. Your support helped make this project possible.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                        }
+                    }
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Text(
+                                "With gratitude",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                "Thank you to everyone who supported SurSargam with suggestions, testing, feedback and contributions. Your support is sincerely appreciated.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
@@ -382,9 +420,6 @@ fun AboutScreen(
                         fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
                     AboutInfoRow("Website", "The official SurSargam website") {
                         runCatching { uriHandler.openUri("https://savanjee-dev.github.io/sursargam-website/") }
-                    }
-                    AboutInfoRow("GitHub", "Source code and project updates") {
-                        runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
                     }
                     AboutInfoRow("Telegram", "Join the SurSargam community") {
                         runCatching { uriHandler.openUri("https://t.me/SurSargam_by_Savanjee") }
@@ -453,6 +488,10 @@ fun AboutScreen(
                 )
             }
         }
+    }
+
+    if (showCreatorProfile) {
+        CreatorProfileDialog(onDismiss = { showCreatorProfile = false })
     }
 }
 
@@ -548,23 +587,24 @@ private fun CreatorCard(
                 contentDescription = "Savan Jee",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(68.dp)
                     .clip(CircleShape),
             )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    stringResource(Res.string.about_creator_title),
+                    "CREATOR & LEAD DEVELOPER",
                     style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
                     color = colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    stringResource(Res.string.about_creator_name),
-                    style = MaterialTheme.typography.titleSmall,
+                    "Savan Jee",
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = colorScheme.onSurface,
                 )
                 Text(
-                    stringResource(Res.string.about_creator_role),
+                    "The person behind SurSargam",
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant,
                 )
@@ -574,6 +614,130 @@ private fun CreatorCard(
                 contentDescription = null,
                 tint = colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+
+@Composable
+private fun CreatorProfileDialog(onDismiss: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { expanded = true }
+    val scale by animateFloatAsState(
+        targetValue = if (expanded) 1f else 0.94f,
+        animationSpec = tween(durationMillis = 280),
+        label = "creatorProfileExpand",
+    )
+    val alpha by animateFloatAsState(
+        targetValue = if (expanded) 1f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "creatorProfileFade",
+    )
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp)
+                .heightIn(max = 760.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    this.alpha = alpha
+                },
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScrollWithDrag(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onDismiss),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            MetrolistIcons.Outlined.Close,
+                            contentDescription = "Close creator profile",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Image(
+                    painter = painterResource(Res.drawable.developer_photo),
+                    contentDescription = "Savan Jee",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(280.dp)
+                        .clip(RoundedCornerShape(22.dp)),
+                )
+                Text(
+                    "CREATOR · LEAD DEVELOPER",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "Savan Jee",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    "The person behind SurSargam.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "The story behind SurSargam",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    "Savan Jee is the creator and lead developer of SurSargam, guiding its development and shaping the experience behind the project. Built around a vision of making music listening simple, personal and enjoyable, SurSargam reflects his interest in bringing thoughtful design and software together.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            "A personal note",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "“I created SurSargam with the idea of building something meaningful—not just an application, but a music experience that I can continuously improve with care, creativity and dedication.”",
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
         }
     }
 }
