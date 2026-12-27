@@ -1,3 +1,15 @@
+---v1.0.8
+# SurSargam 1.0.8
+
+## About page
+- Added a dedicated **Contributors** section crediting Akshat Jha, Jayshiv Chaudhary, and Akash for their suggestions, testing, feedback, and financial support.
+- Added the shared contribution details and a **With gratitude** acknowledgement thanking everyone who supported the project.
+- Added the **About SurSargam** title beside the back navigation arrow.
+- Kept the About page top bar fixed and visible while scrolling through the page.
+
+## Other changes
+- No playback, settings, package identity, or existing app functionality changes were included in this update.
+
 ---v14.1.0
 # Metrolist Wrapped is here
 Share your Wrapped recaps on [Discord](https://dsc.gg/metrolist) or [r/metrolist](https://www.reddit.com/r/metrolist/).
