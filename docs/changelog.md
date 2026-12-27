@@ -1,3 +1,20 @@
+---v1.0.9
+# SurSargam 1.0.9
+
+## About page
+- Expanded the creator tile with the existing developer portrait and a clear Creator & Lead Developer label.
+- Added an animated creator profile with a larger portrait, a third-person introduction, and a separate first-person personal note.
+- Removed GitHub navigation from the About page and creator profile.
+- Presented Akshat Jha, Jayshiv Chaudhary, and Akash in separate contributor cards with consistent role labels.
+- Kept the gratitude acknowledgement separate from the individual contributor profiles.
+
+## Changelog
+- Added a dedicated, version-specific release entry describing the changes included in this update.
+- Kept release notes tied to the selected app version so the published notes describe the actual build.
+
+## Compatibility
+- Preserved the existing updater, playback, library, settings, package identity, signing, and other app functionality.
+
 ---v1.0.8
 # SurSargam 1.0.8
 
