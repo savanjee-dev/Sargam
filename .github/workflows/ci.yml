@@ -78,19 +78,19 @@ jobs:
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
   android-test-package:
-    name: Android test package (no release)
+    name: Android Stable public release
     needs: changes
     if: needs.changes.outputs.android == 'true' && github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-android-build.yml
     permissions:
-      contents: read
+      contents: write
     with:
       run-verification: true
       assemble: true
       variant: foss
       upload-artifact: true
-      artifact-name: SurSargam-Test
-      publish-release: false
+      artifact-name: SurSargam-Stable
+      publish-release: true
       require-signing: true
       cache-read-only: false
     secrets:
