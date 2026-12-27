@@ -669,10 +669,10 @@ private fun CreatorProfileDialog(onDismiss: () -> Unit) {
                             .clickable(onClick = onDismiss),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            MetrolistIcons.Outlined.Close,
-                            contentDescription = "Close creator profile",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(
+                            "×",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
