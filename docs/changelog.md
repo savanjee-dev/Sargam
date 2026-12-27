@@ -1,14 +1,24 @@
 ---v1.0.8
 # SurSargam 1.0.8
 
-## About page
-- Added a dedicated **Contributors** section crediting Akshat Jha, Jayshiv Chaudhary, and Akash for their suggestions, testing, feedback, and financial support.
-- Added the shared contribution details and a **With gratitude** acknowledgement thanking everyone who supported the project.
-- Added the **About SurSargam** title beside the back navigation arrow.
-- Kept the About page top bar fixed and visible while scrolling through the page.
+## Update experience
+- Restricted the in-app updater to valid, published SurSargam Stable releases, so unrelated legacy releases are not offered.
+- Refreshed cached release information to prevent outdated update details from remaining visible.
+- Removed Nightly and prerelease builds from the normal Stable update experience, including the Nightly fallback.
+- Cleared old Nightly update preferences and cached Nightly information during the updater migration.
 
-## Other changes
-- No playback, settings, package identity, or existing app functionality changes were included in this update.
+## About page
+- Refined the SurSargam About tile with its clean rounded surface, subtle repeated-logo pattern, original spacing, and theme-based colours.
+- Kept the tile's SurSargam name, logo, version details, and build information.
+- Removed the animated corner decorations and extra tagline for a simpler presentation.
+- Made the About tile adapt immediately to the active light or dark theme.
+- Added a **Contributors** section crediting Akshat Jha, Jayshiv Chaudhary, and Akash for suggestions, testing, feedback, and financial support.
+- Added the shared contribution descriptor and a **With gratitude** acknowledgement.
+- Added the **About SurSargam** title beside the back navigation arrow.
+- Kept the About page header fixed and visible while its content scrolls.
+
+## Compatibility
+- Preserved existing playback, library, settings, package identity, and other app functionality.
 
 ---v14.1.0
 # Metrolist Wrapped is here
