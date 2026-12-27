@@ -1,8 +1,7 @@
 SurSargam 1.0.8
 
-• Added a Contributors section recognising Akshat Jha, Jayshiv Chaudhary, and Akash for their suggestions, testing, feedback, and financial support.
-• Added a “With gratitude” acknowledgement for everyone who supported the project.
-• Added the “About SurSargam” title beside the back arrow.
-• Kept the About page header visible while scrolling.
-
-No playback or settings changes in this update.
+• Stable updater now lists only published SurSargam releases; stale and Nightly update data is cleared.
+• Refined the About tile and made it adapt immediately to light and dark themes.
+• Added contributor credits and the “With gratitude” acknowledgement.
+• Added the “About SurSargam” header, which stays visible while scrolling.
+• Existing playback, library and settings functionality is preserved.
