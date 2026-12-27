@@ -1,3 +1,42 @@
+---v1.0.9
+# SurSargam 1.0.9
+
+## About page
+- Expanded the creator tile with the existing developer portrait and a clear Creator & Lead Developer label.
+- Added an animated creator profile with a larger portrait, a third-person introduction, and a separate first-person personal note.
+- Removed GitHub navigation from the About page and creator profile.
+- Presented Akshat Jha, Jayshiv Chaudhary, and Akash in separate contributor cards with consistent role labels.
+- Kept the gratitude acknowledgement separate from the individual contributor profiles.
+
+## Changelog
+- Added a dedicated, version-specific release entry describing the changes included in this update.
+- Kept release notes tied to the selected app version so the published notes describe the actual build.
+
+## Compatibility
+- Preserved the existing updater, playback, library, settings, package identity, signing, and other app functionality.
+
+---v1.0.8
+# SurSargam 1.0.8
+
+## Update experience
+- Restricted the in-app updater to valid, published SurSargam Stable releases, so unrelated legacy releases are not offered.
+- Refreshed cached release information to prevent outdated update details from remaining visible.
+- Removed Nightly and prerelease builds from the normal Stable update experience, including the Nightly fallback.
+- Cleared old Nightly update preferences and cached Nightly information during the updater migration.
+
+## About page
+- Refined the SurSargam About tile with its clean rounded surface, subtle repeated-logo pattern, original spacing, and theme-based colours.
+- Kept the tile's SurSargam name, logo, version details, and build information.
+- Removed the animated corner decorations and extra tagline for a simpler presentation.
+- Made the About tile adapt immediately to the active light or dark theme.
+- Added a **Contributors** section crediting Akshat Jha, Jayshiv Chaudhary, and Akash for suggestions, testing, feedback, and financial support.
+- Added the shared contribution descriptor and a **With gratitude** acknowledgement.
+- Added the **About SurSargam** title beside the back navigation arrow.
+- Kept the About page header fixed and visible while its content scrolls.
+
+## Compatibility
+- Preserved existing playback, library, settings, package identity, and other app functionality.
+
 ---v14.1.0
 # Metrolist Wrapped is here
 Share your Wrapped recaps on [Discord](https://dsc.gg/metrolist) or [r/metrolist](https://www.reddit.com/r/metrolist/).

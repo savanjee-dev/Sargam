@@ -206,6 +206,24 @@ jobs:
           fi
 
 
+      - name: Validate version-specific release changelog
+        if: inputs.publish-release
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/sursargam-release-notes.md"
+          grep -q '^## ' "$RUNNER_TEMP/sursargam-release-notes.md" || {
+            echo "Release changelog must contain descriptive sections for $APP_VERSION" >&2
+            exit 1
+          }
+          bullet_count="$(grep -cE '^[[:space:]]*-[[:space:]]+[^[:space:]]' "$RUNNER_TEMP/sursargam-release-notes.md" || true)"
+          if (( bullet_count < 2 )); then
+            echo "Release changelog for $APP_VERSION must contain at least two specific change bullets" >&2
+            exit 1
+          fi
+
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
@@ -398,7 +416,8 @@ jobs:
         run: |
           set -euo pipefail
           tag="sursargam-${APP_VERSION}-build-${GITHUB_RUN_NUMBER}"
-          sed "s/{{BUILD_NUMBER}}/${GITHUB_RUN_NUMBER}/g" docs/sursargam-changelog.md > "$RUNNER_TEMP/sursargam-release-notes.md"
+          bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/sursargam-release-notes.md"
+          sed -i "s/{{BUILD_NUMBER}}/${GITHUB_RUN_NUMBER}/g" "$RUNNER_TEMP/sursargam-release-notes.md"
           gh release create "$tag" dist/SurSargam.apk dist/SurSargam-Source.zip \
             --title "SurSargam ${APP_VERSION} (Build ${GITHUB_RUN_NUMBER})" \
             --notes-file "$RUNNER_TEMP/sursargam-release-notes.md" \
