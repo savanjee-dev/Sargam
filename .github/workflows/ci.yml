@@ -65,6 +65,8 @@ jobs:
     with:
       variant: debug
       assemble: ${{ github.event_name != 'schedule' }}
+      upload-artifact: ${{ github.event_name == 'pull_request' }}
+      artifact-name: SurSargam-PR-${{ github.event.pull_request.number }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
