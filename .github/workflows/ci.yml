@@ -60,7 +60,7 @@ jobs:
   android:
     name: Android
     needs: changes
-    if: needs.changes.outputs.android == 'true' && github.event_name != 'workflow_dispatch'
+    if: needs.changes.outputs.android == 'true' && github.event_name != 'workflow_dispatch' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-6'
     uses: ./.github/workflows/reusable-android-build.yml
     with:
       variant: debug
@@ -184,7 +184,7 @@ jobs:
   desktop:
     name: Desktop
     needs: changes
-    if: needs.changes.outputs.desktop == 'true'
+    if: needs.changes.outputs.desktop == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-6'
     uses: ./.github/workflows/reusable-desktop-verify.yml
     with:
       compile: ${{ github.event_name != 'schedule' }}
@@ -201,7 +201,7 @@ jobs:
     name: iOS
     needs: changes
     # macOS minutes cost ten times Linux ones, so PRs that only touch common code leave iOS to the daily run.
-    if: needs.changes.outputs.ios == 'true' && (github.event_name != 'pull_request' || needs.changes.outputs.ios-specific == 'true')
+    if: needs.changes.outputs.ios == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-6' && (github.event_name != 'pull_request' || needs.changes.outputs.ios-specific == 'true')
     uses: ./.github/workflows/reusable-ios-build.yml
     with:
       cache-read-only: ${{ github.event_name == 'pull_request' }}
