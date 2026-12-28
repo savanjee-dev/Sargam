@@ -1,0 +1,33 @@
+name: SurSargam Test APK (No Release)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sursargam-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android test build
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      run-verification: true
+      assemble: true
+      variant: foss
+      upload-artifact: true
+      artifact-name: SurSargam-Test-APK
+      publish-release: false
+      require-signing: true
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
