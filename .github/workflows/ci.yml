@@ -132,19 +132,19 @@ jobs:
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
-  # Signed, non-publishing Test-3 build. The reusable workflow uploads the APK and source ZIP separately.
-  android-test-3:
-    name: Android installable test APK (SurSargam 1.0.10 Test-3)
+  # Signed, non-publishing Test-4 build. The reusable workflow uploads the APK and source ZIP separately.
+  android-test-4:
+    name: Android installable test APK (SurSargam 1.0.10 Test-4)
     needs: changes
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/sursargam-1.0.10-test-3' && needs.changes.outputs.android == 'true'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/sursargam-1.0.10-test-4' && needs.changes.outputs.android == 'true'
     uses: ./.github/workflows/reusable-android-build.yml
     with:
       run-verification: true
       assemble: true
       variant: foss
-      app-version: 1.0.10-test-3
+      app-version: 1.0.10-test-4
       upload-artifact: true
-      artifact-name: SurSargam-Test-3
+      artifact-name: SurSargam-Test-4
       publish-release: false
       require-signing: true
       cache-read-only: false
