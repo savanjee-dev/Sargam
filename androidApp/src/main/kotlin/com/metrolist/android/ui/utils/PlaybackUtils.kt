@@ -3,8 +3,8 @@ package com.metrolist.android.ui.utils
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
-@Suppress("UNUSED_PARAMETER")
 fun playSong(
     song: SongItem,
     playerConnection: PlayerConnection?,
@@ -12,14 +12,15 @@ fun playSong(
     songs: List<SongItem> = emptyList(),
     startVideo: Boolean = false,
 ) {
-    val connection = playerConnection ?: return
-    val index = songs.indexOfFirst { it === song }.takeIf { it >= 0 }
-        ?: songs.indexOfFirst { it.id == song.id }
-
-    if (index >= 0) {
-        connection.playQueue(songs, startIndex = index, finite = true, startVideo = startVideo)
-    } else {
-        connection.playSong(song, "", startVideo = startVideo)
+    playerConnection?.let { pc ->
+        scope.launch {
+            val index = songs.indexOfFirst { it === song }.takeIf { it >= 0 } ?: songs.indexOfFirst { it.id == song.id }
+            if (index >= 0) {
+                pc.playQueue(songs, startIndex = index, finite = true, startVideo = startVideo)
+            } else {
+                pc.playSong(song, "", startVideo = startVideo)
+            }
+        }
     }
 }
 
