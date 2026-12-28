@@ -20,6 +20,10 @@ import kotlin.time.TimeSource
 object PlaybackNetworkRecovery {
     private val HANDOFF = 20.seconds
 
+    // How long an interrupted song waits for a usable connection, and how long a song that has not started does.
+    const val INTERRUPTED_STALL_LIMIT_MS = 600_000L
+    const val START_STALL_LIMIT_MS = 120_000L
+
     fun handles(category: PlaybackFailureCategory): Boolean =
         category == PlaybackFailureCategory.NETWORK || category == PlaybackFailureCategory.TIMEOUT
 
@@ -27,45 +31,6 @@ object PlaybackNetworkRecovery {
         failure: PlaybackFailure,
         preparationCategory: PlaybackFailureCategory,
     ): Boolean = failure.isMediaSourceFailure && (handles(failure.category) || handles(preparationCategory))
-
-    private const val CHECK_INTERVAL_MS = 250L
-    private const val RESUMED_MS = 10_000L
-    private const val RESUME_STALL_MS = 1_000L
-    private const val MIN_ADVANCE_MS = 25L
-
-    /**
-     * Keep an interrupted stream if it begins advancing again while recovery is resolving a replacement.
-     */
-    suspend fun untilResumed(
-        positionMs: () -> Long,
-        keepStream: () -> Boolean,
-        recover: suspend () -> Unit,
-    ) = coroutineScope {
-        val recovery = launch { recover() }
-        val observer = launch {
-            var previousMs = positionMs()
-            var playedMs = 0L
-            var stalledMs = 0L
-            while (true) {
-                delay(CHECK_INTERVAL_MS)
-                val position = positionMs()
-                if (position - previousMs >= MIN_ADVANCE_MS) {
-                    playedMs += CHECK_INTERVAL_MS
-                    stalledMs = 0L
-                } else {
-                    stalledMs += CHECK_INTERVAL_MS
-                    if (stalledMs >= RESUME_STALL_MS) playedMs = 0L
-                }
-                previousMs = position
-                if (stalledMs == 0L && playedMs >= RESUMED_MS && keepStream()) {
-                    recovery.cancel()
-                    break
-                }
-            }
-        }
-        recovery.join()
-        observer.cancel()
-    }
 
     suspend fun recover(
         isCurrent: () -> Boolean,
@@ -75,6 +40,8 @@ object PlaybackNetworkRecovery {
         onReconnecting: (Boolean) -> Unit,
         stateChanges: Flow<Unit>,
         timeSource: TimeSource = TimeSource.Monotonic,
+        stallLimitMs: Long = INTERRUPTED_STALL_LIMIT_MS,
+        attemptTimeoutMs: Long = 30_000L,
         finishAfterDeadline: () -> Boolean = { false },
         retry: suspend () -> Boolean,
     ): Boolean =
@@ -129,14 +96,14 @@ object PlaybackNetworkRecovery {
                     previousTime = now
                     previousPosition = position
                     onReconnecting(stalledMs >= 1_000L)
-                    if (stalledMs >= 120_000L) break
+                    if (stalledMs >= stallLimitMs) break
                     if (attempt == null && connected() && now >= nextAttemptMs) {
                         attempt =
                             async {
                                 try {
                                     coroutineScope {
                                         val work = async { retry() }
-                                        if (withTimeoutOrNull(30_000L) { work.join() } == null) {
+                                        if (withTimeoutOrNull(attemptTimeoutMs) { work.join() } == null) {
                                             // Past the deadline, admitted work may finish and hand off its result in a bounded window.
                                             var handoff: TimeMark? = null
                                             while (work.isActive) {

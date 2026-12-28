@@ -4,8 +4,6 @@ internal class PendingPlaybackCommands {
     private val commands = ArrayDeque<() -> Unit>()
     var ready = false
         private set
-    val size: Int get() = commands.size
-    val hasPending: Boolean get() = commands.isNotEmpty()
 
     fun defer(command: () -> Unit): Boolean {
         if (ready) return false
