@@ -883,25 +883,31 @@ class DefaultStreamResolver(
                 }
             }
         var preferredTimedOut = deferredProfiles.isNotEmpty()
-        // Prefer tokenless audio after rejected web tokens without bypassing video-capable clients.
-        val tokenlessStream =
+        // Prefer tokenless clients after web PO-token rejection, while preserving video-capable resolution.
+        val tokenlessClients =
             if (WebPoTokenHealth.tokensRejected() && !extractHints.wantVideo && !isLive && !extractHints.sabrFirst &&
-                extractHints.playbackClientOverrideId == null &&
-                extractHints.isUploaded != true && WebPoTokenHealth.TOKENLESS_AUDIO_PROFILE !in excludedClients
+                extractHints.playbackClientOverrideId == null && extractHints.isUploaded != true
             ) {
+                buildList {
+                    add(WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT)
+                    // A progressive stream is the final tokenless fallback when tokenized web clients were rejected.
+                    if (extractHints.allowProgressive && excludedClients.any { it.endsWith("__po") }) {
+                        add(WebPoTokenHealth.TOKENLESS_PROGRESSIVE_CLIENT)
+                    }
+                }.filterNot { it in excludedClients || "${it}__nopo" in excludedClients }
+            } else {
+                emptyList()
+            }
+        val tokenlessStream =
+            tokenlessClients.firstNotNullOfOrNull { client ->
                 try {
                     withTimeoutOrNull(TOKENLESS_AUDIO_TIMEOUT_MS) {
-                        extract(
-                            excludedClients,
-                            extractHints.copy(playbackClientOverrideId = WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT, wantVideo = false),
-                        )
+                        extract(excludedClients, extractHints.copy(playbackClientOverrideId = client))
                     }
                 } catch (error: StreamResolveException) {
-                    YtLogger.w(TAG, "tokenless audio preference failed; trying the remaining clients")
+                    YtLogger.w(TAG, "tokenless client $client failed; trying the remaining clients")
                     null
                 }.also { if (it == null) lastSelectionFailure = null }
-            } else {
-                null
             }
         if (tokenlessStream != null) preferredTimedOut = false
         val preferredStream =
@@ -909,15 +915,23 @@ class DefaultStreamResolver(
                 extractPreferred()
             } else {
                 withTimeoutOrNull(PREFERRED_CLIENT_TIMEOUT_MS) {
-                    (
-                        if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
-                            extractHints.playbackClientOverrideId == null
-                        ) {
-                            extractAutomaticAudio()
-                        } else {
-                            extractPreferred()
+                    val result =
+                        try {
+                            if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
+                                extractHints.playbackClientOverrideId == null
+                            ) {
+                                extractAutomaticAudio()
+                            } else {
+                                extractPreferred()
+                            }
+                        } catch (error: StreamResolveException) {
+                            // A missing watch configuration is not proof that every deferred player client is unusable.
+                            if (!error.isWatchConfigFailure()) throw error
+                            lastSelectionFailure = error
+                            null
                         }
-                    ).also { preferredTimedOut = false }
+                    preferredTimedOut = false
+                    result
                 }
             }
         val preferredFailure = lastSelectionFailure
