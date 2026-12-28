@@ -47,6 +47,8 @@ import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.normalizePlaybackTempo
+import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -69,6 +71,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -401,6 +404,8 @@ class PlayerConnection(
 
     private val pendingCommands = PendingPlaybackCommands()
     private var bindingRequested = false
+    private var bindingRetryJob: Job? = null
+    private var bindingRetryAttempt = 0
     private var connectionJob: Job? = null
     private var previewJob: Job? = null
     private var previewWriterRevision: Long? = null
@@ -410,6 +415,11 @@ class PlayerConnection(
 
     private fun deferUntilConnected(command: () -> Unit): Boolean {
         if (!pendingCommands.defer(command)) return false
+        PlaybackEventLog.info(
+            PlaybackEventKind.PLAYER,
+            "Playback command queued until the service connects.",
+            details = mapOf("pendingCommands" to pendingCommands.size.toString()),
+        )
         ensureConnected()
         return true
     }
@@ -423,19 +433,79 @@ class PlayerConnection(
         if (bindingRequested) return
         bindingRequested = true
         previewJob?.cancel()
+        PlaybackEventLog.info(
+            PlaybackEventKind.PLAYER,
+            "Playback service bind requested.",
+            details = mapOf("pendingCommands" to pendingCommands.size.toString()),
+        )
         try {
             val intent = Intent(context, MusicService::class.java).putExtra("internal_bind", true)
-            if (!context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)) bindingFailed()
+            val accepted = context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
+            PlaybackEventLog.info(
+                PlaybackEventKind.PLAYER,
+                "Playback service bind request submitted.",
+                details = mapOf("accepted" to accepted.toString()),
+            )
+            if (!accepted) bindingFailed("bindService returned false")
         } catch (error: RuntimeException) {
             Timber.w(error, "Could not bind playback service")
-            bindingFailed()
+            bindingFailed("bindService threw", error)
         }
     }
 
-    private fun bindingFailed() {
+    private fun bindingFailed(
+        reason: String,
+        error: Throwable? = null,
+        unbind: Boolean = false,
+    ) {
+        if (unbind) runCatching { context.unbindService(serviceConnection) }
         bindingRequested = false
-        pendingCommands.clear()
-        scope.launch { _loadError.value = getString(Res.string.error_unknown) }
+        pendingCommands.disconnected()
+        PlaybackEventLog.warn(
+            PlaybackEventKind.PLAYER,
+            "Playback service binding failed; pending commands were retained.",
+            details = mapOf(
+                "reason" to reason,
+                "pendingCommands" to pendingCommands.size.toString(),
+                "retryAttempt" to bindingRetryAttempt.toString(),
+            ),
+            error = error,
+        )
+        if (pendingCommands.hasPending) {
+            scheduleBindingRetry()
+        } else {
+            scope.launch { _loadError.value = getString(Res.string.error_unknown) }
+        }
+    }
+
+    private fun scheduleBindingRetry() {
+        if (bindingRetryJob?.isActive == true) return
+        bindingRetryAttempt += 1
+        if (bindingRetryAttempt > 10) {
+            bindingRetryAttempt = 0
+            PlaybackEventLog.error(
+                PlaybackEventKind.PLAYER,
+                "Playback service could not connect after repeated attempts; the song command remains queued.",
+                details = mapOf("pendingCommands" to pendingCommands.size.toString()),
+            )
+            scope.launch { _loadError.value = getString(Res.string.error_unknown) }
+            return
+        }
+        val delayMs = (250L * bindingRetryAttempt).coerceAtMost(2_000L)
+        PlaybackEventLog.info(
+            PlaybackEventKind.PLAYER,
+            "Retrying playback service binding.",
+            details = mapOf(
+                "attempt" to bindingRetryAttempt.toString(),
+                "delayMs" to delayMs.toString(),
+                "pendingCommands" to pendingCommands.size.toString(),
+            ),
+        )
+        bindingRetryJob = scope.launch {
+            delay(delayMs)
+            bindingRetryJob = null
+            ensureConnected()
+        }
     }
 
     private fun disconnect() {
@@ -458,34 +528,61 @@ class PlayerConnection(
                 name: ComponentName?,
                 service: IBinder?,
             ) {
-                val binder = service as MusicService.MusicBinder
+                val binder = service as? MusicService.MusicBinder
+                if (binder == null) {
+                    bindingFailed("Android connected with an unexpected binder", unbind = true)
+                    return
+                }
                 val s = binder.getService()
+                PlaybackEventLog.info(PlaybackEventKind.PLAYER, "Playback service binder connected.")
                 connectionJob?.cancel()
                 connectionJob =
                     scope.launch {
-                        s.awaitPlaybackRestore()
-                        observationScope?.cancel()
-                        musicService?.player?.removePlayerListener(readinessListener)
-                        musicService = s
-                        observationScope = CoroutineScope(scope.coroutineContext + Job(scope.coroutineContext[Job]))
-                        observeService(s)
-                        _isConnected.value = true
-                        pendingCommands.connected()
+                        try {
+                            s.awaitPlaybackRestore()
+                            observationScope?.cancel()
+                            musicService?.player?.removePlayerListener(readinessListener)
+                            musicService = s
+                            observationScope = CoroutineScope(scope.coroutineContext + Job(scope.coroutineContext[Job]))
+                            observeService(s)
+                            _isConnected.value = true
+                            bindingRetryAttempt = 0
+                            bindingRetryJob?.cancel()
+                            bindingRetryJob = null
+                            PlaybackEventLog.info(
+                                PlaybackEventKind.PLAYER,
+                                "Playback service is ready; dispatching retained commands.",
+                                details = mapOf("pendingCommands" to pendingCommands.size.toString()),
+                            )
+                            pendingCommands.connected()
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            PlaybackEventLog.warn(
+                                PlaybackEventKind.PLAYER,
+                                "Playback service restore failed before commands could be dispatched.",
+                                error = error,
+                            )
+                            bindingFailed("awaitPlaybackRestore failed", error, unbind = true)
+                        }
                     }
             }
 
-            override fun onServiceDisconnected(name: ComponentName?) = disconnect()
+            override fun onServiceDisconnected(name: ComponentName?) {
+                PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "Playback service disconnected.")
+                disconnect()
+            }
 
             override fun onBindingDied(name: ComponentName?) {
+                PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "Playback service binding died.")
                 disconnect()
-                context.unbindService(this)
+                runCatching { context.unbindService(this) }
                 bindingRequested = false
-                ensureConnected()
+                if (pendingCommands.hasPending) scheduleBindingRetry() else ensureConnected()
             }
 
             override fun onNullBinding(name: ComponentName?) {
-                context.unbindService(this)
-                bindingFailed()
+                bindingFailed("Android returned a null binding", unbind = true)
             }
         }
 
@@ -806,6 +903,12 @@ class PlayerConnection(
         startPositionMs: Long = 0L,
         startVideo: Boolean = false,
     ) {
+        PlaybackEventLog.info(
+            PlaybackEventKind.PLAYER,
+            "PlayerConnection received a song playback command.",
+            videoId = song.id,
+            details = mapOf("serviceConnected" to _isConnected.value.toString()),
+        )
         Settings.shared.pendingContinuePlayback = false
         if (song.isUnavailable) return
         cancelPlaylistRequest()
@@ -1024,6 +1127,16 @@ class PlayerConnection(
         songsOnly: Boolean = false,
         startVideo: Boolean = false,
     ) {
+        PlaybackEventLog.info(
+            PlaybackEventKind.PLAYER,
+            "PlayerConnection received a queue playback command.",
+            videoId = songs.getOrNull(startIndex)?.id,
+            details = mapOf(
+                "queueSize" to songs.size.toString(),
+                "startIndex" to startIndex.toString(),
+                "serviceConnected" to _isConnected.value.toString(),
+            ),
+        )
         Settings.shared.pendingContinuePlayback = false
         if (songs.any { it.isUnavailable }) {
             val queue = MusicQueue().apply { setQueue(songs, startIndex) }

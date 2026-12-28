@@ -73,6 +73,7 @@ interface AndroidPlaybackPlayer {
 
     /** The current item already ended through an end-of-stream failure, even though the player is idle. */
     val playbackCompletedAtEof: Boolean
+    fun keepResumedStream(failure: PlaybackFailure): Boolean
     val loadError: StateFlow<String?>
     var videoEnabled: Boolean
     var videoFrameListener: ((Any) -> Unit)?

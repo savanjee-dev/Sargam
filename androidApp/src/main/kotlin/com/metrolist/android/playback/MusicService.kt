@@ -626,8 +626,27 @@ class MusicService :
     }
 
     override fun onBind(intent: Intent?): IBinder? {
+        val infrastructureReady = (application as App).infrastructureReady
         initializePlaybackIfNeeded()
-        if (!::player.isInitialized) return null
+        val playerInitialized = ::player.isInitialized
+        PlaybackEventLog.info(
+            PlaybackEventKind.PLAYER,
+            "MusicService received an Android bind request.",
+            details = mapOf(
+                "infrastructureReady" to infrastructureReady.toString(),
+                "playerInitialized" to playerInitialized.toString(),
+                "internalBind" to (intent?.getBooleanExtra("internal_bind", false) == true).toString(),
+            ),
+        )
+        if (!playerInitialized) {
+            PlaybackEventLog.warn(
+                PlaybackEventKind.PLAYER,
+                "MusicService returned a null binder because playback infrastructure is not ready.",
+                details = mapOf("infrastructureReady" to infrastructureReady.toString()),
+            )
+            return null
+        }
+        PlaybackEventLog.info(PlaybackEventKind.PLAYER, "MusicService returned its playback binder.")
         return if (intent?.getBooleanExtra("internal_bind", false) == true) binder else super.onBind(intent)
     }
 
@@ -1753,7 +1772,10 @@ class MusicService :
             player.streamFailure.collectLatest { request ->
                 try {
                     (media3Player as? MediaSessionPlayer)?.setTerminalError(null)
-                    handleStreamFailure(request.failure, request.freshAudioSession)
+                    PlaybackNetworkRecovery.untilResumed(
+                        positionMs = player::getRealtimePositionMs,
+                        keepStream = { player.keepResumedStream(request.failure) },
+                    ) { handleStreamFailure(request.failure, request.freshAudioSession) }
                 } finally {
                     player.finishPlaybackRecovery(request.transitionId)
                 }
