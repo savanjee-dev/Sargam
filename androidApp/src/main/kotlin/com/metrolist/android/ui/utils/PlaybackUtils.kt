@@ -4,6 +4,12 @@ import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.CoroutineScope
 
+/**
+ * Dispatches a song tap immediately. PlayerConnection owns service binding and
+ * queues playback commands until the playback service is ready, so this call
+ * must not be delayed in a screen-scoped coroutine that can be cancelled when
+ * the UI changes.
+ */
 @Suppress("UNUSED_PARAMETER")
 fun playSong(
     song: SongItem,
