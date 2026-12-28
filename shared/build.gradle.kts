@@ -441,6 +441,10 @@ kotlin {
                     compileOnly(libs.sentry)
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
+                    implementation(libs.beatweave.analysis)
+                    implementation(libs.beatweave.learned.beats.get().toString()) {
+                        exclude(group = "com.microsoft.onnxruntime")
+                    }
                     implementation(libs.okhttp)
                 }
             }
