@@ -28,6 +28,45 @@ object PlaybackNetworkRecovery {
         preparationCategory: PlaybackFailureCategory,
     ): Boolean = failure.isMediaSourceFailure && (handles(failure.category) || handles(preparationCategory))
 
+    private const val CHECK_INTERVAL_MS = 250L
+    private const val RESUMED_MS = 10_000L
+    private const val RESUME_STALL_MS = 1_000L
+    private const val MIN_ADVANCE_MS = 25L
+
+    /**
+     * Keep an interrupted stream if it begins advancing again while recovery is resolving a replacement.
+     */
+    suspend fun untilResumed(
+        positionMs: () -> Long,
+        keepStream: () -> Boolean,
+        recover: suspend () -> Unit,
+    ) = coroutineScope {
+        val recovery = launch { recover() }
+        val observer = launch {
+            var previousMs = positionMs()
+            var playedMs = 0L
+            var stalledMs = 0L
+            while (true) {
+                delay(CHECK_INTERVAL_MS)
+                val position = positionMs()
+                if (position - previousMs >= MIN_ADVANCE_MS) {
+                    playedMs += CHECK_INTERVAL_MS
+                    stalledMs = 0L
+                } else {
+                    stalledMs += CHECK_INTERVAL_MS
+                    if (stalledMs >= RESUME_STALL_MS) playedMs = 0L
+                }
+                previousMs = position
+                if (stalledMs == 0L && playedMs >= RESUMED_MS && keepStream()) {
+                    recovery.cancel()
+                    break
+                }
+            }
+        }
+        recovery.join()
+        observer.cancel()
+    }
+
     suspend fun recover(
         isCurrent: () -> Boolean,
         connected: () -> Boolean,
