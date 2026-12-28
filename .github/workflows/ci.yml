@@ -104,6 +104,34 @@ jobs:
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
+  # PR #44 gets the second signed, installable playback test APK.
+  # This is internal testing only and never publishes a Stable GitHub release.
+  android-pr44-test:
+    name: Android installable test APK (test-2)
+    needs: changes
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 44 && needs.changes.outputs.android == 'true'
+    uses: ./.github/workflows/reusable-android-build.yml
+    with:
+      run-verification: true
+      assemble: true
+      variant: foss
+      app-version: 1.0.10-test-2
+      upload-artifact: true
+      artifact-name: SurSargam-test-2
+      publish-release: false
+      require-signing: true
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+
   # PR #41 gets a signed, installable internal test build. This is deliberately
   # limited to this PR and never creates or publishes a Stable GitHub release.
   android-pr41-test:
