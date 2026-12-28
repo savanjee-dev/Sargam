@@ -1289,6 +1289,13 @@ class DefaultStreamResolver(
     }
 }
 
+private fun StreamResolveException.isWatchConfigFailure(): Boolean {
+    if (reason != StreamResolveException.Reason.NETWORK || cause !is IllegalStateException) return false
+    val failures = diagnostics?.attempts?.filterNot { it.outcome.startsWith("selection:") } ?: return false
+    return failures.isNotEmpty() &&
+        failures.all { (it.clientName == "WATCH_PAGE" || it.clientName == "WATCH_PAGE_AUTH") && it.outcome.startsWith("config:") }
+}
+
 private val ExtractedStream.finiteDurationSeconds: Long?
     get() =
         mediaMetadata?.durationSeconds?.takeIf { it > 0L }
