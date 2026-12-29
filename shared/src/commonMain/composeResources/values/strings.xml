@@ -6625,4 +6625,290 @@
     
     <!-- Translators: Pluralized count or status for blocked users count in the Listen Together. %1$d is the user count. -->
     
+
+
+    <!-- Restored missing upstream v14.2.1 resources -->
+<string name="edit_history_entry">Edit history entry</string>
+
+<string name="remove_from_history">Remove from history</string>
+
+<string name="app_icon_neural_aero">Neural Aero</string>
+
+<string name="app_icon_neural_synth">Neural Synth</string>
+
+<string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
+
+<string name="app_icon_rainbow_spectrum">Rainbow Spectrum</string>
+
+<string name="app_icon_christmas">Christmas</string>
+
+<string name="app_icon_palestine">Palestine</string>
+
+<string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
+
+<string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
+
+<string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Classic</string>
+
+<string name="app_icon_palestine_plain">Palestine Plain</string>
+
+<string name="app_icon_palestine_white">Palestine White</string>
+
+<string name="app_icon_palestine_flag">Palestine Flag</string>
+
+<string name="app_icon_plus">Plus</string>
+
+<string name="app_icon_pink_sass">Pink Sass</string>
+
+<string name="app_icon_midnight_blue">Midnight Blue</string>
+
+<string name="app_icon_electric_lime">Electric Lime</string>
+
+<string name="app_icon_ember">Ember</string>
+
+<string name="app_icon_deep_teal">Deep Teal</string>
+
+<string name="app_icon_lavender">Lavender</string>
+
+<string name="app_icon_grape">Grape</string>
+
+<string name="lyrics_provider_youtube_captions_description">Captions of the exact YouTube video, with word timing when available</string>
+
+<string name="lyrics_provider_youtube_music_description">Line-synced or plain lyrics from YouTube Music</string>
+
+<string name="lyrics_provider_simpmusic_description">Community lyrics matched by YouTube ID. Automatic lookup uses this source only for music videos.</string>
+
+<string name="android_auto_pinned_playlists_order">Playlists appear on the car home screen in the order you pin them.</string>
+
+<string name="backup_share_title">Share backup</string>
+
+<string name="backup_share_desc">Create a backup and send it straight to another app</string>
+
+<string name="scrobbling_description">Send played tracks to every service you turn on</string>
+
+<string name="skip_soundproof_artists">Skip AI music with SoundProof</string>
+
+<string name="skip_soundproof_artists_desc">Download the SoundProof list from GitHub daily. Metrolist checks artist names on this device and may skip artists who share a name. Data by NuclearBlox (ODbL 1.0) and Soul0verAI by xoundbyte (CC BY 4.0).</string>
+
+<string name="listen_together_transfer_host">Transfer host</string>
+
+<string name="updates_downloading_title">Downloading the update</string>
+
+<string name="device_connect_forget_failed">Could not save that the device was forgotten. Reopen Metrolist and check that it is no longer paired.</string>
+
+<string name="ai_model_recommended">Recommended for lyrics</string>
+
+<string name="ai_model_others">Other models, not tested for lyrics</string>
+
+<string name="ai_model_show_all">Show all models</string>
+
+<string name="ai_translation_enable_online_description">Show lyrics in your language below the original words. Metrolist sends the words of the song to an online AI service.</string>
+
+<string name="podcast_seek_on_skip">Podcast seek on skip</string>
+
+<string name="podcast_seek_on_skip_desc">Next and previous seek by the seek duration in podcast episodes instead of changing track. Press and hold next or previous on screen, or press three times quickly with car controls, to change episode</string>
+
+<string name="podcast_skip_next_episode">Skip to next episode</string>
+
+<string name="podcast_skip_previous_episode">Skip to previous episode</string>
+
+<string name="auto_download_playlist_additions">Keep playlists downloaded</string>
+
+<string name="auto_download_playlist_additions_desc">Automatically download new and missing songs from playlists you have downloaded.</string>
+
+<string name="automix_mobile_data">Use mobile data for Mix</string>
+
+<string name="automix_mobile_data_confirm">Songs that are not cached will be downloaded a second time over mobile data.</string>
+
+<string name="mixing_preview">Preview</string>
+
+<string name="mixing_stop_preview">Stop</string>
+
+<string name="mixing_time_position">%1$s\u2003bar %2$d.%3$d</string>
+
+<string name="speed_dial_move_earlier">Move earlier in Speed dial</string>
+
+<string name="speed_dial_move_later">Move later in Speed dial</string>
+
+<string name="account_keyring_save_required">Unlock or create a system keyring to store your account details securely.</string>
+
+<string name="account_unlock_keyring">Unlock keyring</string>
+
+<string name="settings_home_sections_selected_only">Show only selected sections</string>
+
+<string name="settings_home_sections_selected_only_description">New sections stay hidden until you turn them on here.</string>
+
+<string name="login_webview_unavailable">The sign-in page could not open. Enable or update Android System WebView or Chrome, then try again.</string>
+
+<string name="edit_sidebar_summary">Show, hide or reorder sidebar items</string>
+
+<string name="login_webview2_unavailable">Microsoft Edge WebView2 is missing or blocked on this computer, so the login window cannot open. Use Token login to sign in instead.</string>
+
+<plurals name="import_unresolved_songs">
+        <item quantity="one">%1$d song could not be loaded or matched.</item>
+        <item quantity="other">%1$d songs could not be loaded or matched.</item>
+    </plurals>
+
+<string name="show_player_collapse_button">Show player collapse button</string>
+
+<string name="stands_with_palestine">This project stands with Palestine</string>
+
+<string name="recognition_resolving_youtube">Finding on YouTube Music…</string>
+
+<string name="recognition_not_on_youtube">No match found on YouTube Music</string>
+
+<string name="search_in_app">Search in Metrolist</string>
+
+<string name="skip_all">Skip all</string>
+
+<string name="copy_error">Copy error</string>
+
+<string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
+
+<string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
+
+<string name="playlist_save_failed">Couldn't add to %1$s</string>
+
+<string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
+
+<string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
+
+<string name="ai_badge">AI</string>
+
+<string name="ai_badge_description">Labeled as AI-generated by YouTube Music</string>
+
+<string name="desktop_wayland_unavailable">Metrolist could not open its window on Wayland, and X11 is not available as a fallback. Update your graphics drivers, or sign in to an X11 session.</string>
+
+<string name="desktop_wayland_unavailable_flatpak">Metrolist could not open its window on Wayland, and this Flatpak cannot use X11 as a fallback. To allow X11, run this command in a terminal and start Metrolist again:\n\n%1$s</string>
+
+<string name="music_link_failed">Could not open this Spotify or Apple Music link. Check the link and your connection, then try again.</string>
+
+<string name="discord_error_activity_rejected">Discord could not read this activity. Change your Rich Presence settings, then refresh.</string>
+
+<string name="mark_as_played">Mark as played</string>
+
+<string name="mark_as_unplayed">Mark as unplayed</string>
+
+<string name="play_alongside_other_apps">Play alongside other apps</string>
+
+<string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+
+<string name="crash_updates_downloading_title" translatable="false">Downloading the update</string>
+
+<string name="crash_continue" translatable="false">Continue</string>
+
+<string name="crash_description_continue" translatable="false">Continue to keep listening. To help us fix this, share the log, not a screenshot.</string>
+
+<string name="crash_description_save" translatable="false">Restart to keep listening. To help us fix this, save the log and share it, not a screenshot.</string>
+
+<string name="crash_save_log" translatable="false">Save log</string>
+
+<string name="ai_setup_summary">Read lyrics in your language. Free, no account needed.</string>
+
+<string name="ai_setup_intro">Metrolist can show a translation below each line of a song. AI writes it while you listen.</string>
+
+<string name="ai_setup_language">Translate into</string>
+
+<string name="ai_setup_free_facts">It is free, and you do not need an account. Metrolist sends the words of the song to %1$s, an online AI service, which may keep them.</string>
+
+<string name="ai_setup_openrouter_facts">You are signed in to OpenRouter. A free account can make about %1$d requests a day, and a long song can use more than one. Metrolist sends the words of the song to OpenRouter, which passes them to an AI company that may keep them.</string>
+
+<string name="ai_setup_turn_on">Turn on translation</string>
+
+<string name="ai_setup_checking">Checking that it works…</string>
+
+<string name="ai_setup_use_openrouter">Use an OpenRouter account instead</string>
+
+<string name="ai_setup_use_free">Use the free service without an account</string>
+
+<string name="ai_setup_openrouter_intro">OpenRouter is a website that gives apps access to AI. To connect it with Metrolist:</string>
+
+<string name="ai_setup_openrouter_step_open">1. Open OpenRouter in your browser and sign in, or create a free account.</string>
+
+<string name="ai_setup_openrouter_step_copy">2. Allow access for Metrolist. OpenRouter then shows you a code. Copy it.</string>
+
+<string name="ai_setup_openrouter_step_paste">3. Come back here and paste the code.</string>
+
+<string name="ai_setup_openrouter_open">Open OpenRouter</string>
+
+<string name="ai_setup_openrouter_open_again">Open OpenRouter again</string>
+
+<string name="ai_setup_openrouter_code">Code from OpenRouter</string>
+
+<string name="ai_setup_openrouter_failed">Could not connect to OpenRouter. Open it again to get a new code.</string>
+
+<string name="ai_setup_finished_headline">Translation is on</string>
+
+<string name="ai_setup_finished_description">Open the lyrics of a song in another language to see its translation. To hide it, open the lyrics menu and turn off "%1$s".</string>
+
+<string name="ai_setup_error_busy">The translation service is busy. Wait a few minutes, then try again.</string>
+
+<string name="ai_setup_error_rate">Too many translations in a short time. Wait a few minutes, then try again.</string>
+
+<string name="ai_setup_error_network">The translation service did not answer. Check your internet connection, then try again.</string>
+
+<string name="ai_setup_error_daily">Your OpenRouter account has used its free translations for today. Try again tomorrow, or use the free service without an account.</string>
+
+<string name="ai_setup_error_privacy">Your OpenRouter privacy settings block the free AI models. Allow free models there, then try again.</string>
+
+<string name="ai_setup_error_sign_in">OpenRouter no longer accepts your sign-in. Sign in again to continue.</string>
+
+<string name="ai_setup_error_credit">Your OpenRouter account or key has reached its spending limit. Check the limit, then try again.</string>
+
+<string name="ai_setup_error_other">The translation test did not work. Wait a few minutes, then try again.</string>
+
+<string name="remote_api_title">Remote API</string>
+
+<string name="settings_remote_api_overview">Let scripts and AI assistants manage playlists and playback</string>
+
+<string name="remote_api_enable">Enable remote API</string>
+
+<string name="remote_api_summary">Lets scripts and AI assistants search songs, create and edit playlists and control playback over HTTP. Every client needs its own access token.</string>
+
+<string name="remote_api_footer">The API runs while Metrolist is open. By default, only apps on this device can connect.</string>
+
+<string name="remote_api_failed">The remote API could not start</string>
+
+<string name="remote_api_mcp">MCP adapter</string>
+
+<string name="remote_api_mcp_summary">Also serve the Model Context Protocol for AI assistants. It uses the same clients and permissions as the API.</string>
+
+<string name="remote_api_allow_network">Allow other devices</string>
+
+<string name="remote_api_allow_network_summary">Clients send access tokens in cleartext over HTTP. Anyone who can read the traffic can use the token. Only enable this on a trusted network or VPN.</string>
+
+<string name="remote_api_port">Port</string>
+
+<string name="remote_api_port_hint">%1$d to %2$d</string>
+
+<string name="remote_api_address">API address</string>
+
+<string name="remote_api_mcp_address">MCP address</string>
+
+<string name="remote_api_token">Access token</string>
+
+<string name="remote_api_clients">Clients</string>
+
+<string name="remote_api_add_client">Add client</string>
+
+<string name="remote_api_add_client_summary">Create an access token for a script or assistant</string>
+
+<string name="remote_api_client_name_hint">Client name</string>
+
+<string name="remote_api_new_token">Token for %1$s</string>
+
+<string name="remote_api_new_token_summary">%1$s\nCopy it now. It is not shown again.</string>
+
+<string name="remote_api_new_token_done">Done</string>
+
+<string name="remote_api_client_last_used">Last used %1$s</string>
+
+<string name="remote_api_client_never_used">Never used</string>
+
+<string name="remote_api_local_network_denied">Other devices cannot reach Metrolist without the local network permission. Allow it in the system settings to turn this on.</string>
+
+<string name="remote_api_revoke">Revoke</string>
+
+<string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+
 </resources>
