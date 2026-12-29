@@ -16,6 +16,10 @@ Pre-cache resolves up to two upcoming audio tracks without taking playback owner
 
 While the song cache is enabled, Android fetches the missing ranges of the current direct-stream capture once playback passes one-third of the song's duration, in the stream's range chunks as playback does, so the song reaches the song cache before it ends while avoiding wasted caching on early skips. It stops on a track change, while offline and when clearing the cache discards the capture. Changing the cache limit keeps the captures that fit the new limit and lets caching under way finish, so the song that plays keeps filling and reaches the cache. Muxed video files and SABR streams are unchanged. In audio mode the buffered part of the seek bar shows how far the song can play without the network: the player's time-based buffer, or all of it once the capture is complete and for cached and downloaded audio. A partial capture does not extend it, because its ranges need not be contiguous and bytes do not map to playback time for variable-bitrate audio. Every seek bar style except Default draws it, as does the Vintage mini player. Default stays the stock Material 3 slider; Standard with buffer is that slider with the buffered part shaded in its own colors.
 
+Mix needs complete songs for analysis, blends and the editor's preview. It reads the cached or downloaded song where there is one. Otherwise it copies a complete session capture, or downloads the current pair when network settings allow, into `automix-sources`, which keeps the four newest songs. A file only gets its final name once its byte count and container are verified. Blends themselves stay in memory.
+
+The song cache total includes these copies, and clearing the song cache deletes them. A file the player still reads is deleted by a later cleanup. Saved transitions and song analyses stay intact. Mix activation and mobile data permission stay on the device when restoring a backup.
+
 ## Downloads
 
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.
@@ -25,6 +29,8 @@ Android downloads allow up to three resource attempts. HTTP rejections reach the
 Android retries cancellation from an individual stream request while the download worker remains active. Exhausted attempts mark the song failed and let the queue continue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
 
 Playlist download subscriptions and download queues stay on each device. Restoring an older backup ignores its subscriptions and keeps any already on the destination.
+
+The "Keep playlists downloaded" switch is off by default and stays on each device. Tapping Download queues the current songs. On Android and iOS, a manual download can use saved tracks when the remote playlist fails to load. Turning the switch on downloads missing songs from previously downloaded playlists and keeps up with later additions. If a playlist refresh fails, remote additions wait for the next successful refresh. Turning the switch off leaves downloaded files and queued requests in place. Auto download on like and Auto download saved albums and playlists work independently.
 
 On Android, Cancel all in the notification or download queue stops pending downloads and their playlist subscriptions. The queue asks for confirmation first. Dismissing the dialog leaves the queue running. Stop downloading in a partially downloaded playlist keeps completed files and requests shared with other playlists or queued separately. Requests saved before the app recorded their source are treated as separate downloads.
 
@@ -88,8 +94,6 @@ Desktop stores media in `animated_artwork_cache` under its data directory and us
 
 Finite MP4/WebM files and supported finite HLS playlists have a 32 MiB per-file limit and a 15-second transfer deadline. Live, encrypted, discontinuous and cross-origin playlists keep native URL playback. Active snapshots survive cache clearing until their last reader closes. Session files remain temporary when retention is disabled.
 
-## Verification
-
-Run affected [platform checks](checks.md#platform-checks). Use disposable storage to check cold-cache completion, seeks, crossfades, cache clear during capture, low disk space, failed migration and each download destination. On iOS, check that throttled capture does not block unrelated playback or republish after clear.
+## Desktop auto-download
 
 On desktop, Auto download saved albums and playlists starts downloads only after saving succeeds. Albums finish loading their remaining tracks first. Playlists use complete stored membership or load all pages, and downloads continue after leaving the collection page. Unavailable and blocked songs are filtered through the normal download path.

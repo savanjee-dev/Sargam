@@ -8,7 +8,6 @@ package com.metrolist.desktop.ui.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,13 +48,13 @@ import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
 import com.metrolist.shared.ui.screens.SearchScreen
+import com.metrolist.shared.ui.screens.searchPlaylistPlayer
 import com.metrolist.shared.ui.screens.searchScreenText
 import kotlinx.coroutines.launch
 
 @Composable
 fun SearchResultsList(
     requestBackgroundFocus: () -> Unit,
-    colorScheme: ColorScheme,
     onBack: () -> Unit,
 ) {
     val uiState = SearchState.uiState
@@ -88,6 +87,7 @@ fun SearchResultsList(
                 menuAnchor.open()
             },
             onSongSave = { PlayerState.showAddToPlaylistSong = it },
+            onPlaylistPlay = searchPlaylistPlayer(AppState.scope, AppState.snackbarHostState),
             onAlbumPlay = { PlaylistAlbumState.playAlbum(it.id) },
             onHistoryItemClick = { query ->
                 SearchState.search(query)
@@ -107,9 +107,6 @@ fun SearchResultsList(
             },
             onArtistClick = { artistId ->
                 ArtistState.fetchArtistData(artistId)
-            },
-            onAlbumClick = { albumId ->
-                PlaylistAlbumState.fetchAlbumData(albumId)
             },
             onShuffleClick = { item ->
                 if (item is ArtistItem) {

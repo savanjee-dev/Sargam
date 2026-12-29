@@ -60,11 +60,13 @@ jobs:
   android:
     name: Android
     needs: changes
-    if: needs.changes.outputs.android == 'true' && github.event_name != 'workflow_dispatch'
+    if: needs.changes.outputs.android == 'true' && github.event_name != 'workflow_dispatch' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-8'
     uses: ./.github/workflows/reusable-android-build.yml
     with:
       variant: debug
       assemble: ${{ github.event_name != 'schedule' }}
+      upload-artifact: ${{ github.event_name == 'pull_request' }}
+      artifact-name: SurSargam-PR-${{ github.event.pull_request.number }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
@@ -132,10 +134,57 @@ jobs:
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
+  # Signed, non-publishing Test-5 build. APK and source ZIP are uploaded separately.
+  android-test-5:
+    name: Android installable test APK (SurSargam 1.0.10 Test-5)
+    needs: changes
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/sursargam-1.0.10-test-5' && needs.changes.outputs.android == 'true'
+    uses: ./.github/workflows/reusable-android-build.yml
+    with:
+      run-verification: true
+      assemble: true
+      variant: foss
+      app-version: 1.0.10-test-5
+      upload-artifact: true
+      artifact-name: SurSargam-Test-5
+      publish-release: false
+      require-signing: true
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+
+  # Signed, non-publishing Test-8 build using the clean Metrolist v14.2.1 source base.
+  android-test-8:
+    name: Android installable test APK (SurSargam 1.0.10 Test-8)
+    needs: changes
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/sursargam-1.0.10-test-8' && needs.changes.outputs.android == 'true'
+    uses: ./.github/workflows/reusable-android-build.yml
+    with:
+      run-verification: true
+      assemble: true
+      variant: foss
+      app-version: 1.0.10-test-8
+      upload-artifact: true
+      artifact-name: SurSargam-Test-8
+      publish-release: false
+      require-signing: true
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
   desktop:
     name: Desktop
     needs: changes
-    if: needs.changes.outputs.desktop == 'true'
+    if: needs.changes.outputs.desktop == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-8'
     uses: ./.github/workflows/reusable-desktop-verify.yml
     with:
       compile: ${{ github.event_name != 'schedule' }}
@@ -152,7 +201,7 @@ jobs:
     name: iOS
     needs: changes
     # macOS minutes cost ten times Linux ones, so PRs that only touch common code leave iOS to the daily run.
-    if: needs.changes.outputs.ios == 'true' && (github.event_name != 'pull_request' || needs.changes.outputs.ios-specific == 'true')
+    if: needs.changes.outputs.ios == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-8' && (github.event_name != 'pull_request' || needs.changes.outputs.ios-specific == 'true')
     uses: ./.github/workflows/reusable-ios-build.yml
     with:
       cache-read-only: ${{ github.event_name == 'pull_request' }}

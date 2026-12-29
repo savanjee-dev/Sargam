@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.utils
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
@@ -23,8 +24,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.tv.tvFocusRestorer
 import com.metrolist.shared.utils.isDesktop
 
+@Composable
 private fun Modifier.verticalMouseDragScroll(
     state: ScrollableState,
     enabled: Boolean,
@@ -32,7 +35,8 @@ private fun Modifier.verticalMouseDragScroll(
     reverseDirection: Boolean = false,
 ): Modifier =
     if (isDesktop && enabled) {
-        mouseDragScroll(state, horizontal = false, flingBehavior = flingBehavior, reverseDirection = reverseDirection)
+        (if (reverseDirection) this else smoothWheelScroll(state, Orientation.Vertical))
+            .mouseDragScroll(state, horizontal = false, flingBehavior = flingBehavior, reverseDirection = reverseDirection)
     } else {
         this
     }
@@ -62,7 +66,7 @@ fun DragScrollableColumn(
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyColumn(
-        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+        modifier = modifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,
@@ -88,7 +92,7 @@ fun DragScrollableGrid(
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyVerticalGrid(
         columns = columns,
-        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+        modifier = modifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,

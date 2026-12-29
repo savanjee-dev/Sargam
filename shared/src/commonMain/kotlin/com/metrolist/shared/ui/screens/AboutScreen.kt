@@ -281,7 +281,7 @@ fun AboutScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "SurSargam is inspired by the Metrolist open-source project. We acknowledge the original project and its contributors for their work, ideas and technical foundation, which helped inspire SurSargam. SurSargam has its own identity and includes independent branding and modifications.",
+                        text = "SurSargam is an independently branded music app built on open-source foundations, with its own identity, design, and ongoing development.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
