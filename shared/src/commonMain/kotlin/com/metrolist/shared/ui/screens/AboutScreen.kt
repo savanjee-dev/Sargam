@@ -10,6 +10,9 @@ package com.metrolist.shared.ui.screens
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -36,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -95,6 +99,14 @@ import com.metrolist.shared.generated.resources.about_creator_name
 import com.metrolist.shared.generated.resources.about_creator_role
 import com.metrolist.shared.generated.resources.about_creator_title
 import com.metrolist.shared.generated.resources.about_description
+import com.metrolist.shared.generated.resources.about_contributors_title
+import com.metrolist.shared.generated.resources.about_contributors_gratitude
+import com.metrolist.shared.generated.resources.about_contributors_message
+import com.metrolist.shared.generated.resources.about_contributor_role
+import com.metrolist.shared.generated.resources.about_contributor_akshat_jha
+import com.metrolist.shared.generated.resources.about_contributor_jayshiv_chaudhary
+import com.metrolist.shared.generated.resources.about_contributor_akash
+import com.metrolist.shared.generated.resources.about_donate
 import com.metrolist.shared.generated.resources.about_license_heading
 import com.metrolist.shared.generated.resources.about_license_name
 import com.metrolist.shared.generated.resources.about_licenses_subtitle
@@ -316,7 +328,9 @@ fun AboutScreen(
                     onClick = { showCreatorProfile = true },
                 )
 
-                Button(
+                ContributorsCard()
+
+                DonateButton(
                     onClick = {
                         runCatching {
                             uriHandler.openUri(
@@ -324,16 +338,7 @@ fun AboutScreen(
                             )
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text("♥", style = MaterialTheme.typography.titleMedium)
-                        Text("Donate")
-                    }
-                }
+                )
 
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Connect", style = MaterialTheme.typography.titleSmall,
@@ -486,6 +491,113 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
         AboutAvatarShape.SUNNY -> MaterialShapes.Cookie9Sided.toPolygonShape()
         AboutAvatarShape.GEM -> MaterialShapes.Cookie12Sided.toPolygonShape()
     }
+
+@Composable
+private fun ContributorsCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Text(
+                stringResource(Res.string.about_contributors_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                stringResource(Res.string.about_contributors_gratitude),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                stringResource(Res.string.about_contributors_message),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ContributorRow(stringResource(Res.string.about_contributor_akshat_jha))
+                ContributorRow(stringResource(Res.string.about_contributor_jayshiv_chaudhary))
+                ContributorRow(stringResource(Res.string.about_contributor_akash))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContributorRow(name: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            name,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            Text(
+                stringResource(Res.string.about_contributor_role),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DonateButton(onClick: () -> Unit) {
+    val heartScale by rememberInfiniteTransition(label = "donateHeart").animateFloat(
+        initialValue = 1f,
+        targetValue = 1.18f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 620),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "donateHeartPulse",
+    )
+
+    Button(
+        onClick = onClick,
+        modifier = Modifier.align(Alignment.CenterHorizontally).height(40.dp),
+        shape = CircleShape,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Text(
+                "♥",
+                modifier = Modifier.graphicsLayer {
+                    scaleX = heartScale
+                    scaleY = heartScale
+                },
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+            Text(
+                stringResource(Res.string.about_donate),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
 
 @Composable
 private fun CreatorCard(
