@@ -77,6 +77,7 @@ import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.DefaultOpenTabKey
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
+import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.constants.DeletedPlaylistIdsJsonKey
 import com.metrolist.shared.constants.DensityScaleKey
 import com.metrolist.shared.constants.DesktopLyricsPaneWidthKey
@@ -376,6 +377,9 @@ class Settings(
     // Brand-account page id, valid only while delegatedSessionDataSyncId equals dataSyncId; blank for a personal account.
     var delegatedSessionId by preference(DelegatedSessionIdKey, "")
     var delegatedSessionDataSyncId by preference(DelegatedSessionDataSyncIdKey, "")
+
+    // "<session fingerprint>:<MusicMembership>". Read through InnerTube.SessionSnapshot.musicMembership().
+    var musicMembership by preference(MusicMembershipKey, "")
     var innerTubeAuthUser by preference("0")
     var accountName by preference("")
     var accountEmail by preference("")

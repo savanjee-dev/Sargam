@@ -238,6 +238,16 @@ fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
         isUnavailable = isUnavailable,
     )
 
+/** Songs and episodes in order, as the songs the player queues. */
+internal fun List<YTItem>.playableSongs(): List<SongItem> =
+    mapNotNull { item ->
+        when (item) {
+            is SongItem -> item
+            is EpisodeItem -> item.toSongItem()
+            else -> null
+        }
+    }
+
 @Immutable
 @Serializable
 data class BrowseItem(
