@@ -6004,4 +6004,5 @@
     <string name="import_api_no_matches">None of the tracks matched a song on YouTube Music.</string>
     <string name="import_api_partial">Import incomplete. Use add_to_playlist with the returned playlist ID and retry_tracks to finish.</string>
     <string name="mixing_enable">Mix</string>
+    <string name="mixing_analyzing">Analyzing…</string>
 </resources>
