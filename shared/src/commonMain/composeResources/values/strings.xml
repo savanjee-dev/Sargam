@@ -6029,4 +6029,5 @@
     <string name="crash_today" translatable="false">Today, %1$s</string>
     <string name="crash_yesterday" translatable="false">Yesterday, %1$s</string>
     <string name="brand_simpmusic" translatable="false">SimpMusic</string>
+    <string name="mixing_transition_auto">Auto</string>
 </resources>
