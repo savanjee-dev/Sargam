@@ -30,8 +30,12 @@ private val AppIcon.aliasName: String
 object IconUtils {
     @Synchronized
     fun syncWithPreference(context: Context) {
-        val preferred = AppIcon.fromPreference(Settings.shared.appIcon)
-        if (!hasIcon(context, preferred)) Settings.shared.appIcon = AppIcon.ORIGINAL.name
+        val savedPreference = Settings.shared.appIcon
+        val preferred = AppIcon.fromPreference(savedPreference)
+        // Normalize any previously selected hidden Palestine icon to the default launcher icon.
+        if (savedPreference != preferred.name || !hasIcon(context, preferred)) {
+            Settings.shared.appIcon = AppIcon.ORIGINAL.name
+        }
         setIcon(context, preferred)
     }
 
