@@ -1,3 +1,24 @@
+---v1.0.11
+# SurSargam 1.0.11
+
+**✨ Release highlights**
+- Clearer, more detailed release notes for the About-page refinements introduced in the approved Test-12 update.
+- Better explanation of the Donate button's placement, label, static outlined token icon, and softly filled capsule design.
+
+**🤝 Contributors & acknowledgements**
+- The update notes now describe the roomier, consistently presented contributor cards for **Akshat Jha**, **Jayshiv Chaudhary**, and **Akash**.
+- The separate **With gratitude** acknowledgement remains recognised.
+
+**🛡️ Compatibility**
+- Carries forward the approved 1.0.10 code baseline without changing playback, settings, updater behaviour, package identity, signing compatibility, or existing functionality.
+
+**🪲 Bug fixes & stability**
+- Includes routine bug-fix and stability maintenance.
+
+**📦 Release details**
+- Stable release · Android
+- Version: 1.0.11 · Build: {{BUILD_NUMBER}}
+
 ---v1.0.10
 # SurSargam 1.0.10
 
