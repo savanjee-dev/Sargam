@@ -19,13 +19,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.beta_tag
-import com.metrolist.shared.generated.resources.mixing_enable
+import com.metrolist.shared.generated.resources.mix
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun mixingTitle(): String = "${stringResource(Res.string.mixing_enable)} ${stringResource(Res.string.beta_tag)}"
+internal fun mixingTitle(): String = "${stringResource(Res.string.mix)} ${stringResource(Res.string.beta_tag)}"
 
 /** Turns Mix on or off in the playlist header, and shows what the song analysis is doing while it is on. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
