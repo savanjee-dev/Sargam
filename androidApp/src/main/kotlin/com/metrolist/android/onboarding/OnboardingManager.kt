@@ -1,17 +1,32 @@
 package com.metrolist.android.onboarding
 
 import android.content.Context
+import androidx.core.content.edit
 
 /**
- * SurSargam skips first-run onboarding so a fresh install opens directly to Home.
- * Runtime permissions are still requested by the individual features that need them.
+ * Fresh SurSargam installs open directly to Home.
+ * Legacy database migration remains available when an unsupported old library is detected.
  */
 class OnboardingManager(
-    @Suppress("UNUSED_PARAMETER") context: Context,
-    @Suppress("UNUSED_PARAMETER") hasLegacyInstallation: Boolean,
+    context: Context,
+    hasLegacyInstallation: Boolean,
 ) {
-    val isComplete: Boolean
-        get() = true
+    private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    fun complete() = Unit
+    init {
+        if (hasLegacyInstallation) preferences.edit { putBoolean(KEY_COMPLETE, false) }
+    }
+
+    val isComplete: Boolean
+        get() = preferences.getBoolean(KEY_COMPLETE, true)
+
+    fun complete() {
+        preferences.edit { putBoolean(KEY_COMPLETE, true) }
+    }
+
+    companion object {
+        // Keep the existing preference namespace so upgrades preserve prior migration state.
+        private const val PREFERENCES_NAME = "metrolist_onboarding"
+        private const val KEY_COMPLETE = "completed_v1"
+    }
 }
