@@ -1,3 +1,3 @@
 # SurSargam Test-7 retry trigger
 
-CI-only marker. The missing playlist-import string resources are now included on the integration branch. This verification build is non-publishing.
+CI-only marker to run the signed Test-7 build after fixing the workflow's pull-request base-branch filter and the missing playlist-import resources. No Stable release is published.
