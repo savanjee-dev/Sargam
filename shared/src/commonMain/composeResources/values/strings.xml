@@ -5997,4 +5997,10 @@
 
     <string name="import_error_search_limited">Some tracks could not be matched because music search was temporarily limited. You can retry the missing tracks later.</string>
     <string name="import_status_search_paused">Music search is temporarily paused. Waiting before continuing…</string>
+    <string name="import_api_invalid_duration">Track duration must be a non-negative number of seconds.</string>
+    <string name="import_api_invalid_search">The search permission value is invalid.</string>
+    <string name="import_api_lookup_failed">Some tracks could not be found. Check the track details and try again.</string>
+    <string name="import_api_missing_track">A track is missing its required title or artist.</string>
+    <string name="import_api_no_matches">No tracks could be matched. Try different track details.</string>
+    <string name="import_api_partial">The playlist was created, but some tracks could not be added.</string>
 </resources>
