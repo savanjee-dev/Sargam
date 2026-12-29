@@ -1,35 +1,41 @@
-name: Build SurSargam APK
+name: Build SurSargam Test APK
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      app-version:
+        description: Internal test version
+        required: false
+        default: 1.0.10-test-7
+        type: string
+
+permissions:
+  contents: read
 
 concurrency:
-  # Dispatched APK builds get their own group so pushes to main cannot cancel them.
-  group: android-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  group: sursargam-test-apk-\${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Android
+    name: Android test build
     uses: ./.github/workflows/reusable-android-build.yml
     permissions:
-      contents: write
+      contents: read
     with:
-      # This isolated restoration branch is release-authorized: verify, sign, and publish
-      # only after the complete Stable release gate succeeds.
       run-verification: true
       variant: foss
       upload-artifact: true
-      artifact-name: SurSargam-APK
-      publish-release: true
+      artifact-name: SurSargam-Test-7
+      publish-release: false
       require-signing: true
       cache-read-only: false
+      app-version: \${{ inputs.app-version || '1.0.10-test-7' }}
     secrets:
-      # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
-      # with SIGNING_PASSWORD used for both JKS passwords and alias sargam-release.
-      # Prefer explicit split secrets when present, but support the established setup.
-      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
-      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      KEYSTORE_PATH: \${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: \${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: \${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: \${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: \${{ secrets.GRADLE_ENCRYPTION_KEY }}
