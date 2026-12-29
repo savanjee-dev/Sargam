@@ -2,7 +2,7 @@ name: Build SurSargam Test APK
 
 on:
   pull_request:
-    branches: [main]
+    branches: [integration/sursargam-upstream-14.2.1]
   workflow_dispatch:
     inputs:
       app-version:
