@@ -214,10 +214,10 @@ jobs:
         run: |
           set -euo pipefail
           bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/sursargam-release-notes.md"
-          grep -qE '^(## .+|[*][*].+[*][*])
+          if ! grep -qE '^(## .+|[*][*].+[*][*])' "$RUNNER_TEMP/sursargam-release-notes.md"; then
             echo "Release changelog must contain descriptive sections for $APP_VERSION" >&2
             exit 1
-          }
+          fi
           bullet_count="$(grep -cE '^[[:space:]]*-[[:space:]]+[^[:space:]]' "$RUNNER_TEMP/sursargam-release-notes.md" || true)"
           if (( bullet_count < 2 )); then
             echo "Release changelog for $APP_VERSION must contain at least two specific change bullets" >&2
