@@ -6035,4 +6035,18 @@
     <string name="mixing_discard">Discard</string>
     <string name="mixing_discard_title">Discard changes?</string>
     <string name="mixing_discard_message">Discard your changes? Your edits will be lost.</string>
+    <!-- Restored upstream transition editor resources -->
+    <string name="mixing_keep_editing">Keep editing</string>
+    <string name="mixing_preset_afterglow">Afterglow</string>
+    <string name="mixing_preset_blend">Blend</string>
+    <string name="mixing_preset_dissolve">Dissolve</string>
+    <string name="mixing_preset_fade">Fade</string>
+    <string name="mixing_preset_melt">Melt</string>
+    <string name="mixing_preset_none">No transition</string>
+    <string name="mixing_preset_rise">Rise</string>
+    <string name="mixing_preset_slam">Slam</string>
+    <string name="mixing_preset_surge">Surge</string>
+    <string name="mixing_preset_wave">Wave</string>
+    <string name="mixing_save_failed">Couldn't save the transition. Try again.</string>
+    <string name="mixing_transition_title">Transition</string>
 </resources>
