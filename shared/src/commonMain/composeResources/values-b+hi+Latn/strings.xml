@@ -255,7 +255,7 @@
     <string name="credits_license_desc">Licensed under GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Devmode pehle se hi chaalu hai</string>
     <string name="discord_enable_rich_presence">Discord par dikhaye ki kya sun rahe hai</string>
-    <string name="discord_listen_to_metrolist">SurSargam me sune</string>
+    <string name="discord_listen_to_SurSargam">SurSargam me sune</string>
     <string name="discord_login_description">Apne discord ki account ko jode</string>
     <string name="discord_rich_presence">Sunne ki jaankari</string>
     <string name="discord_state">Sthiti</string>
@@ -595,7 +595,7 @@
     <string name="device_connect_rescan">Fir se scan kare</string>
     <string name="device_connect_account_mismatch">Alag khata</string>
     <string name="device_connect_grant_permission">Anumati de</string>
-    <string name="side_menu_welcome">Metrolist me aapka swagat hai</string>
+    <string name="side_menu_welcome">SurSargam me aapka swagat hai</string>
     <string name="action_cannot_be_undone">Karya purvvat nahi ki jaa sakti.</string>
     <string name="add">Jode</string>
     <string name="add_a_song">Gaana jode</string>
@@ -615,7 +615,7 @@
     <string name="lyrics_source_preference">Lyrics ke sutro ki pasand</string>
     <string name="device_connect_summary">Apne network ke devices ko jode jo ek khate me sign in hai. Gopniy (ECDH + AES-GCM).</string>
     <string name="device_connect_permission_needed">LAN khoj ke liye aas pas device ki anumati jaruri hai</string>
-    <string name="startup_error_title">Metrolist shuru karne mein gadbadi</string>
+    <string name="startup_error_title">SurSargam shuru karne mein gadbadi</string>
     <string name="lyrics_show_translations">Anuvaad dikhaye</string>
     <string name="artist_latest_release">Sabse nayi release</string>
     <string name="top_tracks">Sabse lokpriya gaane</string>
@@ -650,7 +650,7 @@
     <string name="available_devices">Uplabdh devices</string>
     <string name="no_device_connected">Koi device juda nahi hai</string>
     <string name="no_device_found">Koi device nahi mila</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA ya Metrolist ke saath sangat koi device nahi mila.</string>
+    <string name="no_compatible_devices">Google Cast, FCast, DLNA ya SurSargam ke saath sangat koi device nahi mila.</string>
     <string name="show_player_cast_button">Cast button dikhao</string>
     <string name="show_player_video_button">Audio/video picker dikhao</string>
     <string name="onboarding_language_lyrics_description">App ki bhasha aur bol dikhane ka tareeka chunein.</string>
@@ -740,9 +740,9 @@
     <string name="updates_notification_settings">Android ki notification settings</string>
     <string name="widget_recognizer_open_result">Pehchaana gaya gaana kholein</string>
     <string name="statistics_load_failed">Aankde refresh nahi ho sake. Dobara koshish karein.</string>
-    <string name="desktop_platform_unsupported">Metrolist is operating system ko support nahi karta. Windows 10 ya naya version, macOS, ya Omarchy ke alawa koi Linux distribution istemaal karein.</string>
+    <string name="desktop_platform_unsupported">SurSargam is operating system ko support nahi karta. Windows 10 ya naya version, macOS, ya Omarchy ke alawa koi Linux distribution istemaal karein.</string>
     <string name="shortcut_toggle_expanded">Player ko bada ya chhota karein</string>
-    <string name="desktop_display_unavailable">Metrolist is session ke X display se nahi jud saka. DISPLAY set karke ise apne desktop session se chalaein.</string>
+    <string name="desktop_display_unavailable">SurSargam is session ke X display se nahi jud saka. DISPLAY set karke ise apne desktop session se chalaein.</string>
     <string name="webkit_install_hint">App ke andar sign in karne ke liye WebKitGTK 4.1 (%1$s) chahiye. Ise system ke package manager se install karein.</string>
     <string name="webkit_install_command">Is command se install karein:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage version bhi sign in ke liye system ki WebKitGTK libraries istemaal karte hain.</string>
@@ -755,7 +755,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Awaaz: %2$s</string>
-    <string name="download_folder_unavailable">Yeh folder istemaal nahi ho saka. Aisa folder chunein jismein likha ja sake aur system ya sandbox Metrolist ko access de.</string>
+    <string name="download_folder_unavailable">Yeh folder istemaal nahi ho saka. Aisa folder chunein jismein likha ja sake aur system ya sandbox SurSargam ko access de.</string>
     <string name="window_maximize">Sabse bada karein</string>
     <string name="window_restore">Khidki ka purana aakar laayein</string>
     <string name="equalizer_stream_unavailable">Samaan karne wala aur preamp is stream ke liye uplabdh nahi hain. Badlav tab laagu honge jab koi samarthit gaana chalega.</string>
@@ -819,7 +819,7 @@
     <string name="onboarding_migration_description">Hamein SurSargam ka ek alag database mila hai. Geet suchiyan, sunne ka itihas, pasand kiye gaye gaane aur library ka data yahin migrate karein. Migration fail hone par aap asli database vapas la sakte hain.</string>
     <string name="onboarding_migration_complete_title">Aapka khata migrate ho gaya</string>
     <string name="onboarding_migration_complete_description">Aapka khata, geet suchiyan, sunne ka itihas, pasand kiye gaye gaane aur library ka data SurSargam ke is version mein taiyar hain.</string>
-    <string name="onboarding_crash_reports_title">Metrolist ko behtar banane mein madad karein</string>
+    <string name="onboarding_crash_reports_title">SurSargam ko behtar banane mein madad karein</string>
     <string name="onboarding_crash_reports_description">Samasyaon ko dhoondhne aur theek karne mein hamari madad ke liye Sentry se vaikalpik diagnostic jaankari saajha karein. Aap ise kabhi bhi Settings mein badal sakte hain.</string>
     <string name="onboarding_notifications_title">Suchnaon ki anumati dein</string>
     <string name="onboarding_notifications_description">Gaane chalne aur downloads ke liye suchnayein chalu karein.</string>
@@ -835,7 +835,7 @@
     <string name="onboarding_finish_title">Sab taiyar hai</string>
     <string name="onboarding_finish_description">Setup poora ho gaya. Sunna shuru karein, ya pehle apna khata aur data le aayein.</string>
     <string name="onboarding_restore_backup">Backup se vapas layein</string>
-    <string name="onboarding_settings_hint">Metrolist ko apne hisaab se badalne ke liye upar daayein menu se Settings kholein.</string>
+    <string name="onboarding_settings_hint">SurSargam ko apne hisaab se badalne ke liye upar daayein menu se Settings kholein.</string>
     <string name="onboarding_no_saved_accounts">Koi juda hua khata nahi mila.</string>
     <string name="onboarding_account_picture">%1$s ki profile tasveer</string>
     <string name="onboarding_backup_picker_title">SurSargam ka backup vapas layein</string>
