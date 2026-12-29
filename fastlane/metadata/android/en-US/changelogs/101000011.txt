@@ -1,0 +1,11 @@
+✨ RELEASE HIGHLIGHTS
+Clearer notes for the approved About-page refinements, including the Donate button's placement, label, outlined token icon, and softly filled capsule design.
+
+🤝 CONTRIBUTORS
+Detailed recognition of Akshat Jha, Jayshiv Chaudhary, and Akash, with roomier, consistent cards and the separate “With gratitude” acknowledgement.
+
+🛡️ COMPATIBILITY
+Preserves playback, settings, updater, package identity, signing compatibility, and existing functionality.
+
+🪲 BUG FIXES
+Routine bug-fix and stability maintenance.
