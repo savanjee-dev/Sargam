@@ -6911,4 +6911,15 @@
 
 <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
 
+
+    <!-- SurSargam contributors and About-page donation button. -->
+    <string name="about_contributors_title">Contributors</string>
+    <string name="about_contributors_gratitude">With gratitude</string>
+    <string name="about_contributors_message">Special thanks to everyone who supported SurSargam through valuable suggestions, testing, feedback, and financial contributions. Your support helped make this project possible.</string>
+    <string name="about_contributor_role">Contributor</string>
+    <string name="about_contributor_akshat_jha">Akshat Jha</string>
+    <string name="about_contributor_jayshiv_chaudhary">Jayshiv Chaudhary</string>
+    <string name="about_contributor_akash">Akash</string>
+    <string name="about_donate">Donate</string>
+
 </resources>
