@@ -29,7 +29,11 @@ private val AppIcon.aliasName: String
 
 object IconUtils {
     @Synchronized
-    fun syncWithPreference(context: Context) = setIcon(context, AppIcon.fromPreference(Settings.shared.appIcon))
+    fun syncWithPreference(context: Context) {
+        val preferred = AppIcon.fromPreference(Settings.shared.appIcon)
+        if (!hasIcon(context, preferred)) Settings.shared.appIcon = AppIcon.ORIGINAL.name
+        setIcon(context, preferred)
+    }
 
     /** Returns false for seasonal/legacy aliases absent from this particular APK manifest. */
     fun hasIcon(context: Context, icon: AppIcon): Boolean =
