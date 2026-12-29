@@ -2,7 +2,7 @@ name: Build SurSargam Test APK
 
 on:
   pull_request:
-    branches: [main]
+    branches: [integration/sursargam-upstream-14.2.1]
   workflow_dispatch:
     inputs:
       app-version:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sursargam-test-apk-\${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  group: sursargam-test-apk-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,10 +32,10 @@ jobs:
       publish-release: false
       require-signing: true
       cache-read-only: false
-      app-version: \${{ inputs.app-version || '1.0.10-test-7' }}
+      app-version: ${{ inputs.app-version || '1.0.10-test-7' }}
     secrets:
-      KEYSTORE_PATH: \${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
-      KEYSTORE_PASSWORD: \${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
-      KEY_ALIAS: \${{ secrets.KEY_ALIAS || 'sargam-release' }}
-      KEY_PASSWORD: \${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
-      GRADLE_ENCRYPTION_KEY: \${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
