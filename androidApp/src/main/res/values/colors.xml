@@ -19,6 +19,10 @@
     <color name="app_icon_pink_sass_background">#FF008C</color>
     <color name="app_icon_plus_background">#FBFBFC</color>
 
+    <color name="app_icon_sargam_glow_background">#10152B</color>
+    <color name="app_icon_raga_sunset_background">#2B1228</color>
+    <color name="app_icon_monsoon_melody_background">#073B3A</color>
+
     <color name="widget_text_primary">@color/widget_on_surface</color>
     <color name="widget_text_secondary">@color/widget_on_surface_variant</color>
 </resources>

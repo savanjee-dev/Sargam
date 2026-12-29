@@ -423,6 +423,23 @@ jobs:
             --notes-file "$RUNNER_TEMP/sursargam-release-notes.md" \
             --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
 
+          # Verify GitHub published the exact version-specific changelog used for this build.
+          published_body="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq '.body')"
+          expected_body="$(cat "$RUNNER_TEMP/sursargam-release-notes.md")"
+          if [[ "$published_body" != "$expected_body" ]]; then
+            echo "Published release notes do not match docs/changelog.md for $APP_VERSION" >&2
+            exit 1
+          fi
+          mapfile -t published_assets < <(
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+          )
+          for expected_asset in SurSargam.apk SurSargam-Source.zip; do
+            printf '%s\\n' "${published_assets[@]}" | grep -Fxq "$expected_asset" || {
+              echo "Published release is missing $expected_asset" >&2
+              exit 1
+            }
+          done
+
       - name: Upload installable SurSargam APK
         if: inputs.upload-artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
