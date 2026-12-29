@@ -2529,16 +2529,6 @@ private fun SurSargamUpdateDialog(
                     }
                 }
 
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape)
-                        .background(colors.secondaryContainer),
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(0.72f).height(4.dp).clip(CircleShape)
-                            .background(colors.primary),
-                    )
-                }
-
                 Button(
                     onClick = onDownload,
                     modifier = Modifier.fillMaxWidth(),
