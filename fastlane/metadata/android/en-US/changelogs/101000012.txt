@@ -1,0 +1,11 @@
+🎨 LAUNCHER ICONS
+Added three SurSargam-inspired alternate icons: Sargam Glow, Raga Sunset, and Monsoon Melody. The existing icon remains the default.
+
+⚙️ ICON SELECTION
+Alternate icons can be previewed and applied from the App Icon page.
+
+🛡️ COMPATIBILITY
+Playback, library, settings, updater, package identity, and signing compatibility are preserved.
+
+🪲 BUG FIXES
+Fixed the App Icon page showing only the default icon by adding the missing Android launcher aliases.

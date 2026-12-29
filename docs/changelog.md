@@ -1,3 +1,25 @@
+---v1.0.12
+# SurSargam 1.0.12
+
+**🎨 New launcher icon choices**
+- Added three SurSargam-inspired alternate launcher icons: **Sargam Glow**, **Raga Sunset**, and **Monsoon Melody**.
+- Kept the existing SurSargam icon as the default; users can preview and apply an alternate icon from the App Icon page.
+- Matched each option to the original sound-wave and bansuri artwork with its own coordinated colour palette.
+
+**⚙️ Icon selection**
+- Added the Android launcher aliases and adaptive icon assets required for each alternate to appear in the picker and be selected.
+- Preserved the existing icon-selection preference and single-active-launcher-icon behaviour.
+
+**🛡️ Compatibility**
+- Preserves playback, library, settings, updater behaviour, package identity, signing compatibility, and existing functionality.
+
+**🪲 Bug fixes**
+- Fixed the App Icon page showing only the default icon because alternate launcher aliases were missing from the Android manifest.
+
+**📦 Release details**
+- Stable release · Android
+- Version: 1.0.12 · Build: {{BUILD_NUMBER}}
+
 ---v1.0.11
 # SurSargam 1.0.11
 

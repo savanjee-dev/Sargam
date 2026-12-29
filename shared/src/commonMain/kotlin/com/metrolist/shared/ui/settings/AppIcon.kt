@@ -20,6 +20,9 @@ import com.metrolist.shared.generated.resources.app_icon_midnight_blue
 import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
+import com.metrolist.shared.generated.resources.app_icon_sargam_glow
+import com.metrolist.shared.generated.resources.app_icon_raga_sunset
+import com.metrolist.shared.generated.resources.app_icon_monsoon_melody
 import com.metrolist.shared.generated.resources.app_icon_palestine
 import com.metrolist.shared.generated.resources.app_icon_palestine_flag
 import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_classic
@@ -49,6 +52,9 @@ enum class AppIcon(
     val isPalestineVariant: Boolean = false,
 ) {
     ORIGINAL(Res.string.app_icon_original),
+    SARGAM_GLOW(Res.string.app_icon_sargam_glow),
+    RAGA_SUNSET(Res.string.app_icon_raga_sunset),
+    MONSOON_MELODY(Res.string.app_icon_monsoon_melody),
     CHRISTMAS(Res.string.app_icon_christmas),
     PALESTINE(Res.string.app_icon_palestine),
     PALESTINE_KEFFIYEH_SOFT(Res.string.app_icon_palestine_keffiyeh_soft, isPalestineVariant = true),
