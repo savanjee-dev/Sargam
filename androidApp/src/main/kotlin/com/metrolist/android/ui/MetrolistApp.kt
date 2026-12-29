@@ -683,7 +683,7 @@ fun MetrolistApp(
             }
         }
 
-        SupportPrompt()
+        SupportPrompt(isEligible = currentRoute == Screen.Home && !playbackViewModel.playerConnection.playbackActive())
 
         PopupContent(updatePrompt) { release ->
             AlertDialog(
