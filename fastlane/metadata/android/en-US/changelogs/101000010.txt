@@ -1,2 +1,7 @@
 SurSargam 1.0.10 includes the approved Test-12 changes and final About-page refinements.
-Improved the Donate button presentation and restored spacious, individually presented contributor cards while preserving playback, settings, updater, and package compatibility.
+
+Donate button: moved directly below the Lead Developer — Savan Jee tile, with a clear Donate label, a static outlined token icon, and a softly filled capsule design.
+
+Contributors: refined the individual cards for Akshat Jha, Jayshiv Chaudhary, and Akash with more comfortable spacing and a consistent, equally prominent presentation. The separate “With gratitude” acknowledgement remains in place.
+
+Existing playback, settings, updater, package identity, and app functionality are preserved.
