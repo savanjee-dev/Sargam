@@ -5997,4 +5997,5 @@
 
     <string name="import_error_search_limited">YouTube Music is temporarily limiting searches from your network. Wait a while, then try the import again.</string>
     <string name="import_status_search_paused">YouTube Music is limiting searches. Checked %1$d of %2$d, waiting to continue…</string>
+    <string name="import_api_invalid_duration">Expected whole seconds or -1 for an unknown duration.</string>
 </resources>
