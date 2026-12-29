@@ -1,3 +1,15 @@
+---v1.0.10
+# SurSargam 1.0.10
+
+## About and contributions
+- Added the Donate button directly below the Lead Developer — Savan Jee tile, with a clearly visible label, a static outlined token icon, and a softly filled capsule background.
+- Restored comfortable spacing in the individual contributor cards for Akshat Jha, Jayshiv Chaudhary, and Akash.
+- Kept the gratitude acknowledgement separate from the contributor cards.
+
+## Compatibility
+- Includes the approved Test-12 changes and the additional About-page refinements.
+- Preserves the existing playback, settings, updater, package identity, signing compatibility, and other app functionality.
+
 ---v1.0.9
 # SurSargam 1.0.9
 
