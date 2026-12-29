@@ -49,7 +49,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -113,7 +112,6 @@ import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
-import com.metrolist.shared.ui.settings.LocalSettingsNestedBackHandler
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
@@ -141,7 +139,6 @@ fun AboutScreen(
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    val nestedBackHandler = LocalSettingsNestedBackHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
@@ -161,26 +158,6 @@ fun AboutScreen(
 
     NavigationBackHandler(enabled = showLicenses || showCreatorProfile) {
         if (showCreatorProfile) showCreatorProfile = false else showLicenses = false
-    }
-
-    DisposableEffect(showLicenses, showCreatorProfile, nestedBackHandler) {
-        nestedBackHandler?.handler =
-            when {
-                showCreatorProfile -> {
-                    {
-                        showCreatorProfile = false
-                        true
-                    }
-                }
-                showLicenses -> {
-                    {
-                        showLicenses = false
-                        true
-                    }
-                }
-                else -> null
-            }
-        onDispose { nestedBackHandler?.handler = null }
     }
 
     LaunchedEffect(Unit) {
