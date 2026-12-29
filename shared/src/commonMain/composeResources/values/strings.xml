@@ -6012,4 +6012,9 @@
     <string name="artist_list_ellipsis" translatable="false">…</string>
     <string name="artist_list_separator">, </string>
     <string name="crash_app_version" translatable="false">SurSargam %1$s</string>
+    <string name="crash_clear_title" translatable="false">Delete crash logs?</string>
+    <string name="crash_clear_description" translatable="false">This deletes every saved crash log on this device.</string>
+    <string name="crash_delete" translatable="false">Delete</string>
+    <string name="crash_logs_empty" translatable="false">No crash logs</string>
+    <string name="crash_logs_empty_description" translatable="false">If SurSargam crashes, its log is saved here.</string>
 </resources>
