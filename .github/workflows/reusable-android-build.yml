@@ -434,7 +434,7 @@ jobs:
             gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
           )
           for expected_asset in SurSargam.apk SurSargam-Source.zip; do
-            printf '%s\\n' "${published_assets[@]}" | grep -Fxq "$expected_asset" || {
+            printf '%s\n' "${published_assets[@]}" | grep -Fxq "$expected_asset" || {
               echo "Published release is missing $expected_asset" >&2
               exit 1
             }
