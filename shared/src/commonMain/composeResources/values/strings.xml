@@ -6017,4 +6017,13 @@
     <string name="crash_delete" translatable="false">Delete</string>
     <string name="crash_logs_empty" translatable="false">No crash logs</string>
     <string name="crash_logs_empty_description" translatable="false">If SurSargam crashes, its log is saved here.</string>
+
+    <string name="crash_copy_link" translatable="false">Copy link</string>
+    <string name="crash_log" translatable="false">Crash log</string>
+    <string name="crash_share_link" translatable="false">Share link</string>
+    <string name="crash_updates_available" translatable="false">Update available</string>
+    <string name="crash_updates_nightly_hint" translatable="false">The nightly may fix this crash</string>
+    <string name="crash_updates_release_hint" translatable="false">SurSargam %1$s may fix this crash</string>
+    <string name="crash_upload_failed_hint" translatable="false">Tap to try again, or share the log instead.</string>
+    <string name="crash_uploaded" translatable="false">Log uploaded</string>
 </resources>
