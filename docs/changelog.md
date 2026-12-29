@@ -1,10 +1,16 @@
 ---v1.0.10
 # SurSargam 1.0.10
 
-## About and contributions
-- Added the Donate button directly below the Lead Developer — Savan Jee tile, with a clearly visible label, a static outlined token icon, and a softly filled capsule background.
-- Restored comfortable spacing in the individual contributor cards for Akshat Jha, Jayshiv Chaudhary, and Akash.
-- Kept the gratitude acknowledgement separate from the contributor cards.
+## About page and donations
+- Added the Donate button directly below the Lead Developer — Savan Jee tile.
+- Made the Donate label clearly visible and replaced the pulsing heart with a static outlined token-style icon.
+- Added a softly filled capsule background to make the donation action easy to recognise without making it visually distracting.
+
+## Contributors and acknowledgements
+- Refined the individual contributor cards for **Akshat Jha**, **Jayshiv Chaudhary**, and **Akash**.
+- Restored comfortable spacing and a roomier card layout, matching the presentation in Stable 1.0.9 instead of cramped cards.
+- Kept all three contributors equally recognised with a consistent presentation.
+- Retained the separate “With gratitude” acknowledgement rather than merging it into the contributor cards.
 
 ## Compatibility
 - Includes the approved Test-12 changes and the additional About-page refinements.
