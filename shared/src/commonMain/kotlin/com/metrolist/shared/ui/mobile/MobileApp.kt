@@ -2118,7 +2118,7 @@ fun MobileApp(
                 )
             }
 
-            SupportPrompt()
+            SupportPrompt(isEligible = currentRoute == MobileRoute.Home && !playerState.isPlaying)
 
             PopupVisibility(visible = showContinuePlaybackPrompt) {
                 AlertDialog(
