@@ -6011,4 +6011,5 @@
     <!-- Artist-list punctuation used in song and album subtitles. -->
     <string name="artist_list_ellipsis" translatable="false">…</string>
     <string name="artist_list_separator">, </string>
+    <string name="crash_app_version" translatable="false">SurSargam %1$s</string>
 </resources>
