@@ -6005,4 +6005,5 @@
     <string name="import_api_partial">Import incomplete. Use add_to_playlist with the returned playlist ID and retry_tracks to finish.</string>
     <string name="mixing_enable">Mix</string>
     <string name="mixing_analyzing">Analyzing…</string>
+    <string name="mixing_bpm">%1$d BPM</string>
 </resources>
