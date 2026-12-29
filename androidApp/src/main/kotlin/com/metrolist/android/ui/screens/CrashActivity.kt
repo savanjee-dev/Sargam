@@ -62,6 +62,7 @@ import com.metrolist.shared.generated.resources.crash_share_title
 import com.metrolist.shared.generated.resources.crash_updates_install
 import com.metrolist.shared.generated.resources.download_error_storage_full
 import com.metrolist.shared.settings.ThemePaletteStyle
+import com.metrolist.shared.update.nightlyBuildCommit
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.crash.CrashLogsScreen
@@ -315,7 +316,7 @@ private fun AppUpdateState.toCrashUpdate(): CrashUpdate =
         is AppUpdateState.Downloaded -> CrashUpdate.Available(release.crashVersion, busy = installing)
     }
 
-private val GitHubRelease.crashVersion: String? get() = version.takeUnless { isNightly }
+private val GitHubRelease.crashVersion: String? get() = version.takeUnless { nightlyBuildCommit(it) != null }
 
 /** Follows the wallpaper like the app does by default. Settings stay unread, because they can be what crashed. */
 @Composable
