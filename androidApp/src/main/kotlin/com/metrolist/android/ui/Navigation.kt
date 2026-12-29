@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.filter_library
+import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
@@ -68,7 +68,7 @@ import kotlin.time.Duration.Companion.milliseconds
 val Screen.labelRes: StringResource?
     get() =
         when (this) {
-            Screen.Home -> Res.string.app_name
+            Screen.Home -> Res.string.home
             Screen.Library -> Res.string.filter_library
             Screen.Search -> Res.string.search
             Screen.EasterEgg -> Res.string.mysterious_fourth_tab
@@ -121,6 +121,7 @@ fun MetrolistNavigationScaffold(
     selectedItemFocusRequester: FocusRequester = FocusRequester.Default,
     bottomExitFocusRequester: FocusRequester = FocusRequester.Default,
     contentFocusRequester: FocusRequester = FocusRequester.Default,
+    acceptsFocus: () -> Boolean = { true },
     onScrollToTop: (Screen) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -214,13 +215,11 @@ fun MetrolistNavigationScaffold(
                 navigationRailContainerColor = Color.Transparent,
             ),
         containerColor = Color.Transparent,
-        isSidebarExpanded = false,
-        isSidebarExpandable = false,
         navigationItemVerticalArrangement = Arrangement.Center,
         itemModifier = { screen ->
             val index = screens.indexOf(screen)
             searchLongPressModifier(screen)
-                .focusProperties { canFocus = navigationVisible }
+                .focusProperties { canFocus = navigationVisible && acceptsFocus() }
                 .tvFocusHighlight(
                     shape = RoundedCornerShape(16.dp),
                     scale = 1.04f,

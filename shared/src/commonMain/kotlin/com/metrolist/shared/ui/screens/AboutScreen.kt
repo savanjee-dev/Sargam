@@ -9,7 +9,11 @@ package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -35,6 +39,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -49,7 +55,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -95,6 +100,14 @@ import com.metrolist.shared.generated.resources.about_creator_name
 import com.metrolist.shared.generated.resources.about_creator_role
 import com.metrolist.shared.generated.resources.about_creator_title
 import com.metrolist.shared.generated.resources.about_description
+import com.metrolist.shared.generated.resources.about_contributors_title
+import com.metrolist.shared.generated.resources.about_contributors_gratitude
+import com.metrolist.shared.generated.resources.about_contributors_message
+import com.metrolist.shared.generated.resources.about_contributor_role
+import com.metrolist.shared.generated.resources.about_contributor_akshat_jha
+import com.metrolist.shared.generated.resources.about_contributor_jayshiv_chaudhary
+import com.metrolist.shared.generated.resources.about_contributor_akash
+import com.metrolist.shared.generated.resources.about_donate
 import com.metrolist.shared.generated.resources.about_license_heading
 import com.metrolist.shared.generated.resources.about_license_name
 import com.metrolist.shared.generated.resources.about_licenses_subtitle
@@ -113,7 +126,6 @@ import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
-import com.metrolist.shared.ui.settings.LocalSettingsNestedBackHandler
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
@@ -141,7 +153,6 @@ fun AboutScreen(
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    val nestedBackHandler = LocalSettingsNestedBackHandler.current
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
@@ -161,26 +172,6 @@ fun AboutScreen(
 
     NavigationBackHandler(enabled = showLicenses || showCreatorProfile) {
         if (showCreatorProfile) showCreatorProfile = false else showLicenses = false
-    }
-
-    DisposableEffect(showLicenses, showCreatorProfile, nestedBackHandler) {
-        nestedBackHandler?.handler =
-            when {
-                showCreatorProfile -> {
-                    {
-                        showCreatorProfile = false
-                        true
-                    }
-                }
-                showLicenses -> {
-                    {
-                        showLicenses = false
-                        true
-                    }
-                }
-                else -> null
-            }
-        onDispose { nestedBackHandler?.handler = null }
     }
 
     LaunchedEffect(Unit) {
@@ -281,7 +272,7 @@ fun AboutScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "SurSargam is inspired by the Metrolist open-source project. We acknowledge the original project and its contributors for their work, ideas and technical foundation, which helped inspire SurSargam. SurSargam has its own identity and includes independent branding and modifications.",
+                        text = "SurSargam is an independently branded music app built on open-source foundations, with its own identity, design, and ongoing development.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -338,82 +329,18 @@ fun AboutScreen(
                     onClick = { showCreatorProfile = true },
                 )
 
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        "Contributors",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        "People who helped shape the SurSargam project.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    listOf("Akshat Jha", "Jayshiv Chaudhary", "Akash").forEachIndexed { index, contributor ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    modifier = Modifier.size(42.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            "0${index + 1}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(
-                                        contributor,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        "Contributor",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            Text(
-                                "With gratitude",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                "Thank you to everyone who supported SurSargam with suggestions, testing, feedback and contributions. Your support is sincerely appreciated.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ContributorsCard()
+
+                DonateButton(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    onClick = {
+                        runCatching {
+                            uriHandler.openUri(
+                                "upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam",
                             )
                         }
-                    }
-                }
+                    },
+                )
 
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Connect", style = MaterialTheme.typography.titleSmall,
@@ -568,6 +495,113 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
     }
 
 @Composable
+private fun ContributorsCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Text(
+                stringResource(Res.string.about_contributors_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                stringResource(Res.string.about_contributors_gratitude),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                stringResource(Res.string.about_contributors_message),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ContributorRow(stringResource(Res.string.about_contributor_akshat_jha))
+                ContributorRow(stringResource(Res.string.about_contributor_jayshiv_chaudhary))
+                ContributorRow(stringResource(Res.string.about_contributor_akash))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContributorRow(name: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            name,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            Text(
+                stringResource(Res.string.about_contributor_role),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DonateButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val heartScale by rememberInfiniteTransition(label = "donateHeart").animateFloat(
+        initialValue = 1f,
+        targetValue = 1.18f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 620),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "donateHeartPulse",
+    )
+
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(40.dp),
+        shape = CircleShape,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Text(
+                "♥",
+                modifier = Modifier.graphicsLayer {
+                    scaleX = heartScale
+                    scaleY = heartScale
+                },
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+            Text(
+                stringResource(Res.string.about_donate),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
+@Composable
 private fun CreatorCard(
     colorScheme: ColorScheme,
     onClick: () -> Unit,
@@ -621,6 +655,7 @@ private fun CreatorCard(
 
 @Composable
 private fun CreatorProfileDialog(onDismiss: () -> Unit) {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     var expanded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { expanded = true }
     val scale by animateFloatAsState(
@@ -713,6 +748,9 @@ private fun CreatorProfileDialog(onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                AboutInfoRow("GitHub", "View the SurSargam source repository") {
+                    runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
+                }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),

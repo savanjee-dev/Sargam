@@ -1,6 +1,6 @@
 /**
- * Metrolist Project (C) 2026
- * Licensed under GPL-3.0 | See git history for contributors
+ * SurSargam Android application.
+ * Licensed under GPL-3.0.
  */
 
 package com.metrolist.android.utils
@@ -8,148 +8,45 @@ package com.metrolist.android.utils
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.annotation.DrawableRes
-import com.metrolist.android.R
-import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.app_icon_aurum_dark
-import com.metrolist.shared.generated.resources.app_icon_aurum_light
-import com.metrolist.shared.generated.resources.app_icon_gradient_dark
-import com.metrolist.shared.generated.resources.app_icon_gradient_light
-import com.metrolist.shared.generated.resources.app_icon_haze_dark
-import com.metrolist.shared.generated.resources.app_icon_haze_light
-import com.metrolist.shared.generated.resources.app_icon_leap_dark
-import com.metrolist.shared.generated.resources.app_icon_leap_light
-import com.metrolist.shared.generated.resources.app_icon_metromallow
-import com.metrolist.shared.generated.resources.app_icon_original
-import com.metrolist.shared.generated.resources.app_icon_pride_aurora
-import com.metrolist.shared.generated.resources.app_icon_pride_spectrum
-import com.metrolist.shared.generated.resources.app_icon_static
-import com.metrolist.shared.generated.resources.app_icon_train_black
-import com.metrolist.shared.generated.resources.app_icon_train_white
-import com.metrolist.shared.generated.resources.app_icon_zenith_dark
-import com.metrolist.shared.generated.resources.app_icon_zenith_light
 import com.metrolist.shared.settings.Settings
-import org.jetbrains.compose.resources.StringResource
+import com.metrolist.shared.ui.settings.AppIcon
 
 private const val MANIFEST_PACKAGE = "com.metrolist.android"
-private val LEGACY_ALIAS_NAMES = listOf("MainActivityDefault", "MainActivityDynamic", "MainActivityDynamicBg")
 
-enum class AppIcon(
-    val aliasName: String,
-    val labelRes: StringResource,
-    @DrawableRes val previewRes: Int,
-    @DrawableRes val previewBackgroundRes: Int? = null,
-    val enabledByDefault: Boolean = false,
-) {
-    ORIGINAL(
-        aliasName = "MainActivityOriginal",
-        labelRes = Res.string.app_icon_original,
-        previewRes = R.drawable.ic_launcher_foreground,
-        previewBackgroundRes = R.drawable.app_icon_original_background,
-        enabledByDefault = true,
-    ),
-    AURUM_DARK(
-        aliasName = "MainActivityAurumDark",
-        labelRes = Res.string.app_icon_aurum_dark,
-        previewRes = R.drawable.app_icon_aurum_dark_foreground,
-        previewBackgroundRes = R.drawable.app_icon_aurum_dark_background,
-    ),
-    AURUM_LIGHT(
-        aliasName = "MainActivityAurumLight",
-        labelRes = Res.string.app_icon_aurum_light,
-        previewRes = R.drawable.app_icon_aurum_light_foreground,
-        previewBackgroundRes = R.drawable.app_icon_aurum_light_background,
-    ),
-    HAZE_DARK(
-        aliasName = "MainActivityHazeDark",
-        labelRes = Res.string.app_icon_haze_dark,
-        previewRes = R.drawable.app_icon_haze_dark_foreground,
-        previewBackgroundRes = R.drawable.app_icon_haze_dark_background,
-    ),
-    ARCTIC_HAZE(
-        aliasName = "MainActivityArcticHaze",
-        labelRes = Res.string.app_icon_haze_light,
-        previewRes = R.drawable.app_icon_arctic_haze_foreground,
-        previewBackgroundRes = R.drawable.app_icon_arctic_haze_background,
-    ),
-    LEAP_DARK(
-        aliasName = "MainActivityLeapDark",
-        labelRes = Res.string.app_icon_leap_dark,
-        previewRes = R.drawable.app_icon_leap_dark_foreground,
-        previewBackgroundRes = R.drawable.app_icon_leap_dark_background,
-    ),
-    LAVENDER_LEAP(
-        aliasName = "MainActivityLavenderLeap",
-        labelRes = Res.string.app_icon_leap_light,
-        previewRes = R.drawable.app_icon_lavender_leap_foreground,
-        previewBackgroundRes = R.drawable.app_icon_lavender_leap_background,
-    ),
-    METROMALLOW(
-        aliasName = "MainActivityMetromallow",
-        labelRes = Res.string.app_icon_metromallow,
-        previewRes = R.drawable.app_icon_metromallow_foreground,
-        previewBackgroundRes = R.drawable.app_icon_metromallow_background,
-    ),
-    PRIDE_SPECIAL(
-        aliasName = "MainActivityPrideSpecial",
-        labelRes = Res.string.app_icon_pride_aurora,
-        previewRes = R.drawable.app_icon_pride_special_foreground,
-        previewBackgroundRes = R.drawable.app_icon_pride_special_background,
-    ),
-    PRIDE_SPECTRUM(
-        aliasName = "MainActivityPrideSpectrum",
-        labelRes = Res.string.app_icon_pride_spectrum,
-        previewRes = R.drawable.app_icon_pride_spectrum_foreground,
-        previewBackgroundRes = R.drawable.app_icon_pride_spectrum_background,
-    ),
-    STATIC(
-        aliasName = "MainActivityKayeStatic",
-        labelRes = Res.string.app_icon_static,
-        previewRes = R.drawable.app_icon_static_foreground,
-        previewBackgroundRes = R.drawable.app_icon_static_background,
-    ),
-    ZENITH_WHITE(
-        aliasName = "MainActivityZenithWhite",
-        labelRes = Res.string.app_icon_zenith_dark,
-        previewRes = R.drawable.app_icon_zenith_white_foreground,
-        previewBackgroundRes = R.drawable.app_icon_zenith_white_background,
-    ),
-    ZENITH_BLACK(
-        aliasName = "MainActivityZenithBlack",
-        labelRes = Res.string.app_icon_zenith_light,
-        previewRes = R.drawable.app_icon_zenith_black_foreground,
-        previewBackgroundRes = R.drawable.app_icon_zenith_black_background,
-    ),
-    GRADIENT(
-        aliasName = "MainActivityGradient",
-        labelRes = Res.string.app_icon_gradient_dark,
-        previewRes = R.drawable.app_icon_gradient_full,
-    ),
-    GRADIENT_LIGHT(
-        aliasName = "MainActivityGradientLight",
-        labelRes = Res.string.app_icon_gradient_light,
-        previewRes = R.drawable.app_icon_gradient_light_full,
-    ),
-    TRAIN_BLACK(
-        aliasName = "MainActivityTrainBlack",
-        labelRes = Res.string.app_icon_train_black,
-        previewRes = R.drawable.app_icon_train_black_full,
-    ),
-    TRAIN_WHITE(
-        aliasName = "MainActivityTrainWhite",
-        labelRes = Res.string.app_icon_train_white,
-        previewRes = R.drawable.app_icon_train_white_full,
-    ),
-    ;
+/** Aliases older versions enabled. Keep them disabled without removing their manifest identities. */
+private val RETIRED_ALIAS_NAMES = listOf("MainActivityDefault", "MainActivityDynamic", "MainActivityDynamicBg")
 
-    companion object {
-        fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: ORIGINAL
-    }
-}
+/** The manifest alias that shows this icon. Renaming one drops the launcher entry of everyone who selected it. */
+private val AppIcon.aliasName: String
+    get() =
+        "MainActivity" +
+            when (this) {
+                AppIcon.STATIC -> "KayeStatic"
+                else -> name.split('_').joinToString("") { it.lowercase().replaceFirstChar(Char::uppercaseChar) }
+            }
 
 object IconUtils {
     @Synchronized
-    fun syncWithPreference(context: Context) = setIcon(context, AppIcon.fromPreference(Settings.shared.appIcon))
+    fun syncWithPreference(context: Context) {
+        val savedPreference = Settings.shared.appIcon
+        val preferred = AppIcon.fromPreference(savedPreference)
+        // Normalize any previously selected hidden Palestine icon to the default launcher icon.
+        if (savedPreference != preferred.name || !hasIcon(context, preferred)) {
+            Settings.shared.appIcon = AppIcon.ORIGINAL.name
+        }
+        setIcon(context, preferred)
+    }
+
+    /** Returns false for seasonal/legacy aliases absent from this particular APK manifest. */
+    fun hasIcon(context: Context, icon: AppIcon): Boolean =
+        try {
+            context.packageManager.getActivityInfo(icon.componentName(context), PackageManager.MATCH_DISABLED_COMPONENTS)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
 
     @Synchronized
     fun setIcon(
@@ -157,35 +54,62 @@ object IconUtils {
         icon: AppIcon,
     ) {
         val pm = context.packageManager
-        val selectedComponent = icon.componentName(context)
+        // A stale preference or an alias omitted by a build must never crash app startup/settings.
+        val selected = if (hasIcon(context, icon)) icon else AppIcon.ORIGINAL
+        if (!hasIcon(context, selected)) return
 
-        if (!pm.isEnabled(selectedComponent, icon.enabledByDefault)) {
-            pm.setComponentEnabledSetting(
-                selectedComponent,
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP,
+        val changes =
+            buildList {
+                if (!pm.isEnabled(selected.componentName(context), enabledByDefault = selected == AppIcon.ORIGINAL)) {
+                    add(selected.componentName(context) to PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+                }
+                val others =
+                    (AppIcon.entries.filter { hasIcon(context, it) } - selected)
+                        .associate { it.componentName(context) to (it == AppIcon.ORIGINAL) } +
+                        RETIRED_ALIAS_NAMES
+                            .map { ComponentName(context, "$MANIFEST_PACKAGE.$it") }
+                            .filter { component ->
+                                try {
+                                    pm.getActivityInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS)
+                                    true
+                                } catch (_: PackageManager.NameNotFoundException) {
+                                    false
+                                }
+                            }.associateWith { false }
+                others.forEach { (component, enabledByDefault) ->
+                    if (pm.isEnabled(component, enabledByDefault)) {
+                        add(component to PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+                    }
+                }
+            }
+        if (changes.isEmpty()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.setComponentEnabledSettings(
+                changes.map { (component, state) ->
+                    PackageManager.ComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+                },
             )
-        }
-
-        AppIcon.entries.filterNot { it == icon }.forEach { other ->
-            val component = other.componentName(context)
-            if (pm.isEnabled(component, other.enabledByDefault)) {
-                pm.setComponentEnabledSetting(
-                    component,
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP,
-                )
+        } else {
+            changes.forEach { (component, state) ->
+                pm.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
             }
         }
+    }
 
-        LEGACY_ALIAS_NAMES.forEach { aliasName ->
-            val component = ComponentName(context, "$MANIFEST_PACKAGE.$aliasName")
-            if (pm.getComponentEnabledSetting(component) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
-                pm.setComponentEnabledSetting(
-                    component,
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP,
-                )
+    /** Returns the requested icon, safely falling back when an old or seasonal alias is not in the manifest. */
+    @DrawableRes
+    fun iconResource(
+        context: Context,
+        icon: AppIcon,
+    ): Int {
+        val pm = context.packageManager
+        return try {
+            pm.getActivityInfo(icon.componentName(context), PackageManager.MATCH_DISABLED_COMPONENTS).iconResource
+        } catch (_: PackageManager.NameNotFoundException) {
+            try {
+                pm.getActivityInfo(AppIcon.ORIGINAL.componentName(context), PackageManager.MATCH_DISABLED_COMPONENTS).iconResource
+            } catch (_: PackageManager.NameNotFoundException) {
+                context.applicationInfo.icon
             }
         }
     }

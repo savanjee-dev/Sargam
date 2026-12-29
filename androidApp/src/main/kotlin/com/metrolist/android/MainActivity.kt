@@ -56,29 +56,32 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.display.applyRefreshRatePreference
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
+import com.metrolist.android.onboarding.OnboardingDestination
+import com.metrolist.android.onboarding.OnboardingScreen
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.android.playback.playbackAudioQuality
 import com.metrolist.android.playback.prefetchIncomingAudio
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.toAndroidContentHints
 import com.metrolist.android.ui.IncomingDestination
 import com.metrolist.android.ui.MetrolistApp
 import com.metrolist.android.ui.screens.settings.DiscordLoginFlow
+import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.toIncomingDestination
 import com.metrolist.android.utils.CrashHandler
+import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.applyContentRegion
-import com.metrolist.shared.ui.LocalIsInPipMode
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.theme.appearanceDensity
-import com.metrolist.shared.youtube.playback.AndroidTokenProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CancellationException
@@ -112,6 +115,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_PLAYLIST_IMPORT = "com.metrolist.music.action.PLAYLIST_IMPORT"
         const val EXTRA_IMPORT_RESULT_MESSAGE = "import_result_message"
         const val ACTION_DOWNLOADS = "com.metrolist.music.action.DOWNLOADS"
+        const val ACTION_DOWNLOADS_CANCEL_ALL = "com.metrolist.music.action.DOWNLOADS_CANCEL_ALL"
         const val ACTION_LISTEN_TOGETHER = "com.metrolist.music.action.LISTEN_TOGETHER"
         const val ACTION_LIBRARY = "com.metrolist.music.action.LIBRARY"
         const val ACTION_UPDATES = "com.metrolist.music.action.UPDATES"
@@ -135,7 +139,6 @@ class MainActivity : ComponentActivity() {
 
     private val incomingIntentState = mutableStateOf<Intent?>(null)
     private var incomingPlaybackSong: Deferred<SongItem>? = null
-    private val isInPipModeState = mutableStateOf(false)
     private val navigationRestoration: NavigationRestorationViewModel by viewModels()
     private lateinit var startupPresentation: StartupPresentation
     private var startupTraceOpen = false
@@ -153,19 +156,7 @@ class MainActivity : ComponentActivity() {
         }
         var splashReleased = false
         try {
-            val splashScreen = installSplashScreen()
-            splashScreen.setOnExitAnimationListener { splashProvider ->
-                splashProvider.view
-                    .animate()
-                    .alpha(0f)
-                    .scaleX(1.025f)
-                    .scaleY(1.025f)
-                    .setDuration(420L)
-                    .setInterpolator(android.view.animation.DecelerateInterpolator())
-                    .withEndAction { splashProvider.remove() }
-                    .start()
-            }
-            splashScreen.setKeepOnScreenCondition {
+            installSplashScreen().setKeepOnScreenCondition {
                 val now = SystemClock.elapsedRealtime()
                 val keep = startupPresentation.keepSplash(now, app.startup.isReady, recovery.isRecovering, app.restoringBackup)
                 if (!keep && !splashReleased) {
@@ -185,7 +176,7 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
-            recovery.report.collect { id -> if (id != null) showStartupRecovery() }
+            recovery.failure.collect { failure -> if (failure != null) showStartupRecovery() }
         }
         recovery.run { initializeActivity(savedInstanceState) }
     }
@@ -196,8 +187,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showStartupRecovery() {
-        val id = (application as App).recovery.claimReport(window.decorView.hasWindowFocus()) ?: return
-        CrashHandler.launch(this, id, terminateAfterHandoff = true)
+        when (val failure = (application as App).recovery.claimFailure(window.decorView.hasWindowFocus())) {
+            null -> return
+            is StartupRecovery.Failure.Report -> CrashHandler.launch(this, failure.id, terminateAfterHandoff = true)
+            StartupRecovery.Failure.StorageFull -> CrashHandler.launchStorageFull(this)
+        }
         finish()
     }
 
@@ -209,12 +203,14 @@ class MainActivity : ComponentActivity() {
         val pendingIntent =
             if (savedInstanceState?.containsKey("incomingIntent") == true) {
                 savedInstanceState.getParcelable<Intent>("incomingIntent")
+            } else if (intent.isRecognitionRelaunchedFromHistory()) {
+                // Recents replays the intent that first opened the task, which would turn the microphone on again.
+                null
             } else {
                 intent
             }
         incomingIntentState.value = pendingIntent
         setIntent(pendingIntent ?: Intent(this, MainActivity::class.java))
-        isInPipModeState.value = isInPictureInPictureMode
         WindowCompat.enableEdgeToEdge(window)
         val lightSystemBars = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -248,6 +244,12 @@ class MainActivity : ComponentActivity() {
                 }
                 consumeDiscordCallback(intent)
                 app.restoreDeviceConnectIfEnabled()
+                // Applied before setContent; MetrolistApp only follows later changes.
+                GlobalYouTube.applyContentRegion(
+                    contentCountry = Settings.shared.contentCountry,
+                    contentLanguage = Settings.shared.contentLanguage,
+                    systemLocale = AppLocale.systemLocale(this@MainActivity),
+                )
                 prepareIncomingPlayback()
                 showContent()
             }
@@ -255,14 +257,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun prepareIncomingPlayback() {
+        if (!(application as App).onboardingManager.isComplete) return
         val destination = incomingIntentState.value?.toIncomingDestination() as? IncomingDestination.PlayVideo ?: return
-        GlobalYouTube.applyContentRegion(
-            contentCountry = Settings.shared.contentCountry,
-            contentLanguage = Settings.shared.contentLanguage,
-            systemLocale = AppLocale.systemLocale(this),
-        )
         lifecycleScope.launch {
-            (get<TokenProvider>() as? AndroidTokenProvider)?.prewarm()
+            get<TokenProvider>().prewarm()
         }
         get<PlayerConnection>().ensureConnected()
         incomingPlaybackSong =
@@ -334,24 +332,48 @@ class MainActivity : ComponentActivity() {
                 LocalStartupPresentation provides startupPresentation,
                 LocalViewConfiguration provides viewConfiguration,
                 LocalMinimumInteractiveComponentSize provides LocalMinimumInteractiveComponentSize.current * touchTargetScale,
-                LocalIsInPipMode provides isInPipModeState.value,
                 LocalDensity provides density,
                 LocalVisualWorkActive provides visualWorkActive,
                 LocalDecorativeAnimationInterval provides if (windowFocused) 50.milliseconds else 200.milliseconds,
             ) {
+                val app = application as App
+                var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
                 Box(Modifier.fillMaxSize().onGloballyPositioned { startupPresentation.contentLaidOut = true }) {
-                    MetrolistApp(
-                        navigationSaveKey = navigationRestoration.saveKey,
-                        incomingIntent = incomingIntentState.value,
-                        incomingPlaybackSong = incomingPlaybackSong,
-                        onExitApp = ::exitApp,
-                        onIncomingIntentConsumed = { consumed ->
-                            if (incomingIntentState.value === consumed) {
-                                incomingIntentState.value = null
-                                setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                    if (onboardingComplete) {
+                        MetrolistApp(
+                            navigationSaveKey = navigationRestoration.saveKey,
+                            incomingIntent = incomingIntentState.value,
+                            incomingPlaybackSong = incomingPlaybackSong,
+                            onExitApp = ::exitApp,
+                            onIncomingIntentConsumed = { consumed ->
+                                if (incomingIntentState.value === consumed) {
+                                    incomingIntentState.value = null
+                                    setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                                }
+                            },
+                        )
+                    } else {
+                        val tvDevice = remember { isAndroidTv() }
+                        CompositionLocalProvider(LocalIsTv provides tvDevice) {
+                            MetrolistTheme {
+                                OnboardingScreen(
+                                    migration = app.legacyInstallMigration,
+                                    hasLegacyInstallationOverride = app.hadLegacyInstallationAtStartup,
+                                    onComplete = { sendCrashReports, destination ->
+                                        app.completeOnboarding(sendCrashReports)
+                                        incomingIntentState.value =
+                                            when (destination) {
+                                                OnboardingDestination.HOME -> incomingIntentState.value
+                                                OnboardingDestination.LOGIN -> Intent(ACTION_LOGIN)
+                                                OnboardingDestination.BACKUP_RESTORE -> Intent(ACTION_BACKUP_RESTORE)
+                                            }
+                                        prepareIncomingPlayback()
+                                        onboardingComplete = true
+                                    },
+                                )
                             }
-                        },
-                    )
+                        }
+                    }
                 }
             }
         }
@@ -367,14 +389,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         endStartupTrace()
         super.onDestroy()
-    }
-
-    override fun onPictureInPictureModeChanged(
-        isInPictureInPictureMode: Boolean,
-        newConfig: Configuration,
-    ) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        isInPipModeState.value = isInPictureInPictureMode
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -413,3 +427,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private fun Intent.isRecognitionRelaunchedFromHistory(): Boolean =
+    action == MainActivity.ACTION_RECOGNITION && (flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0

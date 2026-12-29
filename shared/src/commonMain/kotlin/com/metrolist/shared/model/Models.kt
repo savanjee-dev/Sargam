@@ -61,6 +61,8 @@ data class SongItem(
     val playbackProgressPercent: Int? = null,
     override val isUnavailable: Boolean = false,
     val downloadedAt: Long? = null,
+    // Only the local queue snapshot persists playback origin. It stays out of shared song payloads.
+    @Transient val queuePlaylistId: String? = null,
 ) : YTItem()
 
 val SongItem.artworkExplicitness: Boolean?
@@ -206,8 +208,14 @@ data class EpisodeItem(
     val durationText: String? = null,
     val playbackProgressPercent: Int? = null,
     val playbackPositionMs: Long? = null,
+    val markPlayedToken: String? = null,
+    val markUnplayedToken: String? = null,
+    val markedPlayed: Boolean = false,
     override val isUnavailable: Boolean = false,
-) : YTItem()
+) : YTItem() {
+    val isPlayed: Boolean
+        get() = markedPlayed || (playbackProgressPercent != null && playbackProgressPercent >= 100)
+}
 
 fun YTItem.isAvailableOffline(cachedSongIds: Set<String>): Boolean =
     when (this) {
@@ -236,6 +244,31 @@ fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
         playbackPositionMs = playbackPositionMs,
         playbackProgressPercent = playbackProgressPercent,
         isUnavailable = isUnavailable,
+    )
+
+/** Songs and episodes in order, as the songs the player queues. */
+internal fun List<YTItem>.playableSongs(): List<SongItem> =
+    mapNotNull { item ->
+        when (item) {
+            is SongItem -> item
+            is EpisodeItem -> item.toSongItem()
+            else -> null
+        }
+    }
+
+/** Apply only played-state fields so a concurrent save/update is not overwritten. */
+fun EpisodeItem.withPlayedUpdate(update: EpisodeItem): EpisodeItem =
+    copy(
+        markedPlayed = update.markedPlayed,
+        playbackProgressPercent = update.playbackProgressPercent,
+        playbackPositionMs = update.playbackPositionMs,
+    )
+
+/** Apply only saved-state fields so a concurrent played update is not overwritten. */
+fun EpisodeItem.withSavedUpdate(update: EpisodeItem): EpisodeItem =
+    copy(
+        saved = update.saved,
+        playlistSetVideoId = update.playlistSetVideoId,
     )
 
 @Immutable
@@ -369,6 +402,8 @@ data class BrowsePageData(
     val title: String? = null,
     val sections: List<HomeSection> = emptyList(),
     val continuation: String? = null,
+    /** Visitor that served the page. Some continuation tokens only resolve for that visitor. */
+    val visitorData: String? = null,
 )
 
 @Serializable
@@ -428,9 +463,16 @@ fun List<YTItem>.filterEpisodeSearchResults(filter: SearchFilter): List<YTItem> 
     }
 
 @Serializable
+data class SearchContinuation(
+    val token: String,
+    val authenticated: Boolean,
+    @Transient internal val visitorData: String? = null,
+)
+
+@Serializable
 data class SearchResultPage(
     val items: List<YTItem>,
-    val continuation: String? = null,
+    val continuation: SearchContinuation? = null,
     val onlineSearchFailed: Boolean = false,
     @Transient val onlineSearchError: YouTubeRequestError? = null,
 )
@@ -439,7 +481,13 @@ data class SearchResultPage(
 data class SearchSuggestions(
     val queries: List<String>,
     val recommendedItems: List<YTItem>,
-)
+) {
+    /** YouTube returns the typed text as a suggestion, usually the first one. */
+    fun queriesOtherThan(typedText: String): List<String> {
+        val typedQuery = typedText.trim()
+        return queries.filterNot { it.trim().equals(typedQuery, ignoreCase = true) }
+    }
+}
 
 const val MUSIC_VIDEO_TYPE_OMV = "MUSIC_VIDEO_TYPE_OMV"
 const val MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO = "MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO"
@@ -473,8 +521,7 @@ val SongItem.canSwitchToMusicVideo: Boolean
 val SongItem.canSwitchToAudioTrack: Boolean
     get() =
         isVideoSong &&
-            !isUploaded &&
-            !isUploadedType(musicVideoType) &&
+            !isLive &&
             !isLocal &&
             !id.startsWith("local_") &&
             !isPodcast
@@ -540,24 +587,40 @@ enum class LyricsProvider {
     ;
 
     companion object {
-        val alwaysLastFallbacks: List<LyricsProvider> = listOf(YOUTUBESUBTITLE, YOUTUBE)
-
         val userConfigurable: List<LyricsProvider> =
-            listOf(LYPRIO, BETTERLYRICS, LRCRED, UNISON, LRCLIB, KUGOU, PAXSENIX, LIMUSIC)
+            listOf(
+                LYPRIO,
+                LRCRED,
+                LRCLIB,
+                BETTERLYRICS,
+                UNISON,
+                KUGOU,
+                PAXSENIX,
+                LIMUSIC,
+                YOUTUBESUBTITLE,
+                YOUTUBE,
+                SIMPMUSIC,
+            )
+
+        // Stored provider lists predate these sources, so each has its own switch instead of reading as disabled.
+        val separatelyEnabled: Set<LyricsProvider> = setOf(YOUTUBESUBTITLE, YOUTUBE, SIMPMUSIC)
+
+        // Removed providers, as named in stored settings and saved lyrics.
+        private const val RETIRED_LYRICSPLUS = "LYRICSPLUS"
+        private const val RETIRED_VIDEO_ID_LYRICS = "ZEMER"
+        private val retiredProviderNames = listOf(RETIRED_LYRICSPLUS, RETIRED_VIDEO_ID_LYRICS)
+
+        internal fun retiredProviderName(token: String): String? = retiredProviderNames.find { it.equals(token.trim(), ignoreCase = true) }
 
         private val legacyDefaultUserOrders =
             listOf(
-                listOf("LYRICSPLUS", "BETTERLYRICS", "LRCLIB", "KUGOU"),
-                listOf("BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX", "LYRICSPLUS", "ZEMER"),
-                listOf("LYPRIO", "BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX", "LYRICSPLUS", "ZEMER"),
+                listOf(RETIRED_LYRICSPLUS, "BETTERLYRICS", "LRCLIB", "KUGOU"),
+                listOf("BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX") + retiredProviderNames,
+                listOf("LYPRIO", "BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX") + retiredProviderNames,
             )
 
-        val afterUserLyricsFallbacks: List<LyricsProvider> = listOf(YOUTUBESUBTITLE, YOUTUBE)
-
-        val lyprioFallbacks: List<LyricsProvider> = listOf(LRCRED, LRCLIB)
-
-        fun automaticFetchOrder(providers: List<LyricsProvider>): List<LyricsProvider> =
-            ((listOf(LYPRIO) + lyprioFallbacks).filter { it in providers } + providers).distinct()
+        // Automatic lookup skips retries and broadened queries for these sources.
+        val singleAttemptProviders: Set<LyricsProvider> = setOf(LRCRED, LRCLIB)
 
         fun parseTokenFromSettings(token: String): LyricsProvider? {
             val t = token.trim()
@@ -586,26 +649,18 @@ enum class LyricsProvider {
             if (parsed.isEmpty() || isLegacyDefaultUserOrder(csv, parsed)) {
                 return userConfigurable
             }
-            val withoutFallbacks = parsed.filter { it !in alwaysLastFallbacks }
-            val seen = mutableSetOf<LyricsProvider>()
-            for (p in withoutFallbacks) {
-                if (p in userConfigurable) seen.add(p)
-            }
-            val ordered = seen.toMutableList()
-            for (p in userConfigurable) {
-                if (p !in ordered) ordered.add(p)
-            }
-            return ordered
+            return (parsed.filter { it in userConfigurable } + userConfigurable).distinct()
         }
 
         fun parseEnabledFromStoredCsv(csv: String): Set<LyricsProvider> {
             val trimmed = csv.trim()
             if (trimmed.equals("NONE", ignoreCase = true)) return emptySet()
-            if (trimmed.isBlank()) return userConfigurable.toSet()
+            val listed = userConfigurable - separatelyEnabled
+            if (trimmed.isBlank()) return listed.toSet()
             val parsed =
-                trimmed.split(",").mapNotNull { parseTokenFromSettings(it) }.filter { it in userConfigurable }
+                trimmed.split(",").mapNotNull { parseTokenFromSettings(it) }.filter { it in listed }
             if (isLegacyDefaultUserOrder(csv, parsed)) {
-                return userConfigurable.toSet()
+                return listed.toSet()
             }
             return parsed.toSet()
         }
@@ -614,30 +669,10 @@ enum class LyricsProvider {
             csv: String,
             parsed: List<LyricsProvider>,
         ): Boolean =
-            csv.split(",").mapNotNull {
-                when (val token = it.trim()) {
-                    "LyricsPlus", "LYRICSPLUS" -> "LYRICSPLUS"
-                    "Zemer", "ZEMER" -> "ZEMER"
-                    else -> parseTokenFromSettings(token)?.takeIf { provider -> provider in parsed }?.name
-                }
+            csv.split(",").mapNotNull { token ->
+                retiredProviderName(token)
+                    ?: parseTokenFromSettings(token)?.takeIf { provider -> provider in parsed }?.name
             } in legacyDefaultUserOrders
-
-        fun preferredProvidersForFetch(
-            userOrder: List<LyricsProvider>,
-            enabled: Set<LyricsProvider>,
-            youtubeCaptionsEnabled: Boolean,
-            preferVideoProviders: Boolean = false,
-        ): List<LyricsProvider> {
-            val userEnabled = userOrder.filter { it in enabled }
-            val fallbacks = afterUserLyricsFallbacks.filter { it != YOUTUBESUBTITLE || youtubeCaptionsEnabled }
-            if (userEnabled.isEmpty()) {
-                return fallbacks
-            }
-            if (!preferVideoProviders) {
-                return userEnabled + fallbacks
-            }
-            return (fallbacks + userEnabled).distinct()
-        }
     }
 }
 
