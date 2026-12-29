@@ -6100,4 +6100,6 @@
         <item quantity="one">%1$d bar</item>
         <item quantity="other">%1$d bars</item>
     </plurals>
+    <string name="mixing_move_back_bar">Move back one bar</string>
+    <string name="mixing_move_forward_bar">Move forward one bar</string>
 </resources>
