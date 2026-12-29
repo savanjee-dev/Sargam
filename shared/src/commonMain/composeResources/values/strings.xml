@@ -6096,4 +6096,8 @@
     <string name="mixing_style_volume_10">Cut in fade out</string>
     <string name="mixing_style_volume_11">Fade in fast out</string>
     <string name="mixing_style_none">None</string>
+    <plurals name="mixing_bars">
+        <item quantity="one">%1$d bar</item>
+        <item quantity="other">%1$d bars</item>
+    </plurals>
 </resources>
