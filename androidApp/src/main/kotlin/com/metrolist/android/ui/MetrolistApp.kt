@@ -14,6 +14,17 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.ui.window.Dialog
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -687,40 +698,13 @@ fun MetrolistApp(
         SupportPrompt(isEligible = currentRoute == Screen.Home && !isPlaybackActive)
 
         PopupContent(updatePrompt) { release ->
-            AlertDialog(
-                onDismissRequest = { updatePrompt = null },
-                title = { Text(stringResource(Res.string.updates_available_title, release.version)) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(Res.string.updates_available_message))
-                        Text(
-                            text = stringResource(Res.string.updates_changelog_preview),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = release.changelogSnippet(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 7,
-                        )
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            updatePrompt = null
-                            navigator.navigate(Screen.UpdateDetails)
-                            updateScope.launch { AppUpdateManager.download(context, release) }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.updates_action))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { updatePrompt = null }, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.action_not_now))
-                    }
+            SurSargamUpdateDialog(
+                release = release,
+                onDismiss = { updatePrompt = null },
+                onDownload = {
+                    updatePrompt = null
+                    navigator.navigate(Screen.UpdateDetails)
+                    updateScope.launch { AppUpdateManager.download(context, release) }
                 },
             )
         }
@@ -2326,32 +2310,253 @@ private fun AppTitleWithUpdateWarning(
     }
 }
 
-private fun GitHubRelease.changelogSnippet(): String {
-    val lines =
-        body
-            .orEmpty()
-            .lineSequence()
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .toList()
-    val versionHeading =
-        lines.indexOfFirst { line ->
-            line.trimStart('#', ' ').startsWith("Version $version", ignoreCase = true)
+private data class UpdateChangelogSection(
+    val title: String,
+    val emoji: String,
+    val entries: List<String>,
+)
+
+private fun GitHubRelease.changelogSections(): List<UpdateChangelogSection> {
+    val allLines = body.orEmpty().lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
+    val versionMarker = allLines.indexOfFirst { line ->
+        line.startsWith("---v", ignoreCase = true) &&
+            line.substringAfter("---v").trim().equals(version.removePrefix("v"), ignoreCase = true)
+    }
+    var lines = if (versionMarker >= 0) {
+        allLines.drop(versionMarker + 1).takeWhile { !it.startsWith("---v", ignoreCase = true) }
+    } else {
+        allLines
+    }
+    val releaseTitle = lines.indexOfFirst { line ->
+        val heading = line.trimStart('#', ' ').trim()
+        heading.equals("SurSargam $version", ignoreCase = true) ||
+            heading.equals("Version $version", ignoreCase = true)
+    }
+    if (releaseTitle >= 0) lines = lines.drop(releaseTitle + 1)
+
+    val sections = mutableListOf<UpdateChangelogSection>()
+    var currentTitle: String? = null
+    var currentEmoji = "✨"
+    val currentEntries = mutableListOf<String>()
+
+    fun saveSection() {
+        val title = currentTitle
+        if (title != null && currentEntries.isNotEmpty()) {
+            sections += UpdateChangelogSection(title, currentEmoji, currentEntries.toList())
         }
-    val firstChangesHeading =
-        lines.indexOfFirst { line ->
-            line.startsWith('#') && !line.contains("maintenance mode", ignoreCase = true)
+        currentEntries.clear()
+    }
+
+    fun setSection(rawTitle: String) {
+        saveSection()
+        val title = rawTitle.replace("**", "").replace("__", "").trim().trimEnd(':')
+        val normalized = title.lowercase()
+        currentTitle = when {
+            "contributor" in normalized || "acknowledgement" in normalized || "gratitude" in normalized -> "People & acknowledgements"
+            "compatib" in normalized -> "Compatibility"
+            "bug" in normalized || "fix" in normalized || "stability" in normalized -> "Bug fixes & stability"
+            "release detail" in normalized -> "Release details"
+            "about" in normalized || "donat" in normalized || "support" in normalized -> "About & support"
+            "feature" in normalized || "highlight" in normalized || "improvement" in normalized -> "Highlights & improvements"
+            else -> title.ifBlank { "Highlights" }
         }
-    val startIndex =
-        when {
-            versionHeading >= 0 -> versionHeading + 1
-            firstChangesHeading >= 0 -> firstChangesHeading
-            else -> 0
+        currentEmoji = when (currentTitle) {
+            "People & acknowledgements" -> "🤝"
+            "Compatibility" -> "🛡️"
+            "Bug fixes & stability" -> "🪲"
+            "Release details" -> "📦"
+            "About & support" -> "💜"
+            else -> "✨"
         }
-    return lines
-        .subList(startIndex, lines.size)
-        .take(15)
-        .joinToString("\n")
+    }
+
+    for (line in lines) {
+        val isSectionHeading =
+            (line.startsWith("**") && line.endsWith("**")) ||
+                line.startsWith("## ") ||
+                (line.startsWith("# ") && !line.startsWith("# SurSargam", ignoreCase = true))
+        if (isSectionHeading) {
+            setSection(line.removePrefix("## ").removePrefix("# ").removeSurrounding("**").trim())
+            continue
+        }
+        val isBullet = line.startsWith("- ") || line.startsWith("* ") || line.startsWith("• ")
+        if (isBullet) {
+            if (currentTitle == null) setSection("Highlights")
+            currentEntries += line.drop(2).replace("**", "").trim()
+        } else if (currentEntries.isNotEmpty()) {
+            val last = currentEntries.removeAt(currentEntries.lastIndex)
+            currentEntries += "$last \${line.replace("**", "").trim()}"
+        }
+    }
+    saveSection()
+
+    return sections.ifEmpty {
+        val fallback = lines
+            .filter { it.startsWith("- ") || it.startsWith("* ") || it.startsWith("• ") }
+            .map { it.drop(2).replace("**", "").trim() }
+        if (fallback.isEmpty()) emptyList()
+        else listOf(UpdateChangelogSection("Highlights & improvements", "✨", fallback))
+    }
+}
+
+@Composable
+private fun SurSargamUpdateDialog(
+    release: GitHubRelease,
+    onDismiss: () -> Unit,
+    onDownload: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val transition = rememberInfiniteTransition(label = "update-popup-ring")
+    val ringRotation by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 5200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "update-popup-ring-rotation",
+    )
+    val sections = remember(release.version, release.body) { release.changelogSections() }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 520.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colors.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(shape = CircleShape, color = colors.secondaryContainer) {
+                            Text(
+                                text = "NEW UPDATE",
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                color = colors.onSecondaryContainer,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        Text(
+                            text = "A fresh update is here!",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = stringResource(Res.string.updates_available_title, release.version),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                    Box(modifier = Modifier.size(62.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            progress = 0.76f,
+                            modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = ringRotation },
+                            color = colors.tertiary,
+                            trackColor = colors.tertiaryContainer,
+                            strokeWidth = 4.dp,
+                        )
+                        Text("♫", style = MaterialTheme.typography.headlineMedium, color = colors.primary)
+                    }
+                }
+
+                Text(
+                    text = stringResource(Res.string.updates_changelog_preview),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface,
+                )
+
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 270.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    if (sections.isEmpty()) {
+                        Text(
+                            text = stringResource(Res.string.updates_available_message),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                        )
+                    } else {
+                        sections.forEach { section ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.large,
+                                color = colors.surfaceContainerLow,
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Text(section.emoji, style = MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            text = section.title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.onSurface,
+                                        )
+                                    }
+                                    section.entries.forEach { entry ->
+                                        Row(
+                                            verticalAlignment = Alignment.Top,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            Text("•", color = colors.primary, style = MaterialTheme.typography.bodyMedium)
+                                            Text(
+                                                text = entry,
+                                                modifier = Modifier.weight(1f),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape)
+                        .background(colors.secondaryContainer),
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(0.72f).height(4.dp).clip(CircleShape)
+                            .background(colors.primary),
+                    )
+                }
+
+                Button(
+                    onClick = onDownload,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    contentPadding = PaddingValues(vertical = 14.dp),
+                ) {
+                    Text(stringResource(Res.string.updates_action), fontWeight = FontWeight.SemiBold)
+                    Text("  ↓", fontWeight = FontWeight.Bold)
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(Res.string.action_not_now))
+                }
+            }
+        }
+    }
 }
 
 val navTabMetadata: Map<String, Any> = mapOf("nav_tab" to true)
