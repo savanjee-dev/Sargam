@@ -683,7 +683,8 @@ fun MetrolistApp(
             }
         }
 
-        SupportPrompt(isEligible = currentRoute == Screen.Home && !playbackViewModel.playerConnection.playbackActive())
+        val isPlaybackActive by playbackViewModel.playerConnection.playbackActive().collectAsState(initial = false)
+        SupportPrompt(isEligible = currentRoute == Screen.Home && !isPlaybackActive)
 
         PopupContent(updatePrompt) { release ->
             AlertDialog(
