@@ -90,7 +90,10 @@ enum class AppIcon(
         this != CHRISTMAS || date.month == Month.DECEMBER || (date.month == Month.JANUARY && date.day <= 7)
 
     companion object {
-        fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: ORIGINAL
+        fun fromPreference(value: String): AppIcon =
+            entries.firstOrNull { it.name == value }
+                ?.takeUnless { it == PALESTINE || it.isPalestineVariant }
+                ?: ORIGINAL
 
         /** The icons the picker offers today, including an out-of-season [selected] icon. */
         fun available(
@@ -99,7 +102,9 @@ enum class AppIcon(
         ): List<AppIcon> {
             val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
             val restricted = if (regionRestricted) setOf(PRIDE_SPECIAL, PRIDE_SPECTRUM) else emptySet()
-            return entries.filter { it !in restricted && (it == selected || it.isInSeason(today)) }
+            // Keep Palestine-themed legacy icon assets for compatibility, but do not expose them in the public picker.
+            val hidden = setOf(PALESTINE) + entries.filter { it.isPalestineVariant }
+            return entries.filter { it !in restricted && it !in hidden && (it == selected || it.isInSeason(today)) }
         }
     }
 }
