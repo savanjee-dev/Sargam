@@ -1,1 +1,2 @@
-Updated the Android playback foundation and SurSargam update compatibility.
+SurSargam 1.0.10 includes the approved Test-12 changes and final About-page refinements.
+Improved the Donate button presentation and restored spacious, individually presented contributor cards while preserving playback, settings, updater, and package compatibility.
