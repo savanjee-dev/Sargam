@@ -3,7 +3,7 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- "InnerTune" is replaced with "SurSargam" -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
@@ -831,7 +831,7 @@
     <!-- Discord Settings -->
     <!-- Translators: Imperative action label for enable rich presence in the Discord integration. -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <!-- Translators: Label for listen to metrolist in the Discord integration. -->
+    <!-- Translators: Label for listen to SurSargam in the Discord integration. -->
     <string name="discord_listen_to_metrolist">Listen to SurSargam</string>
     <!-- Translators: Supporting text beneath the login option in the Discord integration. -->
     <string name="discord_login_description">Connect your Discord account</string>
@@ -4018,7 +4018,7 @@
     <string name="menu_application_logs">Application logs</string>
     <!-- Translators: Progress or status message for report issue in the desktop application menu. -->
     <string name="menu_report_issue">Report an issue…</string>
-    <!-- Translators: Label for about metrolist in the desktop application menu. -->
+    <!-- Translators: Label for about SurSargam in the desktop application menu. -->
     <string name="menu_about_metrolist">About SurSargam</string>
     <!-- Translators: Label for song in the desktop application menu. -->
     <string name="menu_song">Song</string>
@@ -4784,7 +4784,7 @@
     <string name="tray_hide_miniplayer">Hide miniplayer</string>
     <!-- Translators: Label for tray settings in the desktop system tray. -->
     <string name="tray_settings">Settings</string>
-    <!-- Translators: Label for quit metrolist in the desktop system tray. -->
+    <!-- Translators: Label for quit SurSargam in the desktop system tray. -->
     <string name="tray_quit_metrolist">Quit SurSargam</string>
 
     <!-- Desktop: Discord login -->
@@ -6177,8 +6177,8 @@
     
     
     <!-- Translators: Error when a Sonos speaker refuses control. The path names menus in the Sonos app. -->
-    <string name="cast_sonos_upnp_disabled">Sonos is blocking Metrolist. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
-    <!-- Translators: Shown when another app or a TV starts playing on the speaker Metrolist was casting to. -->
+    <string name="cast_sonos_upnp_disabled">Sonos is blocking SurSargam. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
+    <!-- Translators: Shown when another app or a TV starts playing on the speaker SurSargam was casting to. -->
     <string name="cast_receiver_taken_over">Casting ended because something else started playing on this speaker.</string>
     <!-- Translators: Label for FCast in the Cast device dialog. -->
     
@@ -6437,7 +6437,7 @@
     
     <!-- Translators: Error when a Sonos speaker refuses control. The path names menus in the Sonos app. -->
     
-    <!-- Translators: Shown when another app or a TV starts playing on the speaker Metrolist was casting to. -->
+    <!-- Translators: Shown when another app or a TV starts playing on the speaker SurSargam was casting to. -->
     
     <!-- Translators: Label for FCast in the Cast device dialog. -->
     
@@ -6688,13 +6688,13 @@
 
 <string name="skip_soundproof_artists">Skip AI music with SoundProof</string>
 
-<string name="skip_soundproof_artists_desc">Download the SoundProof list from GitHub daily. Metrolist checks artist names on this device and may skip artists who share a name. Data by NuclearBlox (ODbL 1.0) and Soul0verAI by xoundbyte (CC BY 4.0).</string>
+<string name="skip_soundproof_artists_desc">Download the SoundProof list from GitHub daily. SurSargam checks artist names on this device and may skip artists who share a name. Data by NuclearBlox (ODbL 1.0) and Soul0verAI by xoundbyte (CC BY 4.0).</string>
 
 <string name="listen_together_transfer_host">Transfer host</string>
 
 <string name="updates_downloading_title">Downloading the update</string>
 
-<string name="device_connect_forget_failed">Could not save that the device was forgotten. Reopen Metrolist and check that it is no longer paired.</string>
+<string name="device_connect_forget_failed">Could not save that the device was forgotten. Reopen SurSargam and check that it is no longer paired.</string>
 
 <string name="ai_model_recommended">Recommended for lyrics</string>
 
@@ -6702,7 +6702,7 @@
 
 <string name="ai_model_show_all">Show all models</string>
 
-<string name="ai_translation_enable_online_description">Show lyrics in your language below the original words. Metrolist sends the words of the song to an online AI service.</string>
+<string name="ai_translation_enable_online_description">Show lyrics in your language below the original words. SurSargam sends the words of the song to an online AI service.</string>
 
 <string name="podcast_seek_on_skip">Podcast seek on skip</string>
 
@@ -6757,7 +6757,7 @@
 
 <string name="recognition_not_on_youtube">No match found on YouTube Music</string>
 
-<string name="search_in_app">Search in Metrolist</string>
+<string name="search_in_app">Search in SurSargam</string>
 
 <string name="skip_all">Skip all</string>
 
@@ -6777,9 +6777,9 @@
 
 <string name="ai_badge_description">Labeled as AI-generated by YouTube Music</string>
 
-<string name="desktop_wayland_unavailable">Metrolist could not open its window on Wayland, and X11 is not available as a fallback. Update your graphics drivers, or sign in to an X11 session.</string>
+<string name="desktop_wayland_unavailable">SurSargam could not open its window on Wayland, and X11 is not available as a fallback. Update your graphics drivers, or sign in to an X11 session.</string>
 
-<string name="desktop_wayland_unavailable_flatpak">Metrolist could not open its window on Wayland, and this Flatpak cannot use X11 as a fallback. To allow X11, run this command in a terminal and start Metrolist again:\n\n%1$s</string>
+<string name="desktop_wayland_unavailable_flatpak">SurSargam could not open its window on Wayland, and this Flatpak cannot use X11 as a fallback. To allow X11, run this command in a terminal and start SurSargam again:\n\n%1$s</string>
 
 <string name="music_link_failed">Could not open this Spotify or Apple Music link. Check the link and your connection, then try again.</string>
 
@@ -6791,7 +6791,7 @@
 
 <string name="play_alongside_other_apps">Play alongside other apps</string>
 
-<string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+<string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. SurSargam won't request audio focus except in cars, which need it to play sound.</string>
 
 <string name="crash_updates_downloading_title" translatable="false">Downloading the update</string>
 
@@ -6805,13 +6805,13 @@
 
 <string name="ai_setup_summary">Read lyrics in your language. Free, no account needed.</string>
 
-<string name="ai_setup_intro">Metrolist can show a translation below each line of a song. AI writes it while you listen.</string>
+<string name="ai_setup_intro">SurSargam can show a translation below each line of a song. AI writes it while you listen.</string>
 
 <string name="ai_setup_language">Translate into</string>
 
-<string name="ai_setup_free_facts">It is free, and you do not need an account. Metrolist sends the words of the song to %1$s, an online AI service, which may keep them.</string>
+<string name="ai_setup_free_facts">It is free, and you do not need an account. SurSargam sends the words of the song to %1$s, an online AI service, which may keep them.</string>
 
-<string name="ai_setup_openrouter_facts">You are signed in to OpenRouter. A free account can make about %1$d requests a day, and a long song can use more than one. Metrolist sends the words of the song to OpenRouter, which passes them to an AI company that may keep them.</string>
+<string name="ai_setup_openrouter_facts">You are signed in to OpenRouter. A free account can make about %1$d requests a day, and a long song can use more than one. SurSargam sends the words of the song to OpenRouter, which passes them to an AI company that may keep them.</string>
 
 <string name="ai_setup_turn_on">Turn on translation</string>
 
@@ -6821,11 +6821,11 @@
 
 <string name="ai_setup_use_free">Use the free service without an account</string>
 
-<string name="ai_setup_openrouter_intro">OpenRouter is a website that gives apps access to AI. To connect it with Metrolist:</string>
+<string name="ai_setup_openrouter_intro">OpenRouter is a website that gives apps access to AI. To connect it with SurSargam:</string>
 
 <string name="ai_setup_openrouter_step_open">1. Open OpenRouter in your browser and sign in, or create a free account.</string>
 
-<string name="ai_setup_openrouter_step_copy">2. Allow access for Metrolist. OpenRouter then shows you a code. Copy it.</string>
+<string name="ai_setup_openrouter_step_copy">2. Allow access for SurSargam. OpenRouter then shows you a code. Copy it.</string>
 
 <string name="ai_setup_openrouter_step_paste">3. Come back here and paste the code.</string>
 
@@ -6865,7 +6865,7 @@
 
 <string name="remote_api_summary">Lets scripts and AI assistants search songs, create and edit playlists and control playback over HTTP. Every client needs its own access token.</string>
 
-<string name="remote_api_footer">The API runs while Metrolist is open. By default, only apps on this device can connect.</string>
+<string name="remote_api_footer">The API runs while SurSargam is open. By default, only apps on this device can connect.</string>
 
 <string name="remote_api_failed">The remote API could not start</string>
 
@@ -6905,7 +6905,7 @@
 
 <string name="remote_api_client_never_used">Never used</string>
 
-<string name="remote_api_local_network_denied">Other devices cannot reach Metrolist without the local network permission. Allow it in the system settings to turn this on.</string>
+<string name="remote_api_local_network_denied">Other devices cannot reach SurSargam without the local network permission. Allow it in the system settings to turn this on.</string>
 
 <string name="remote_api_revoke">Revoke</string>
 
