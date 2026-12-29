@@ -592,7 +592,7 @@ class YouTubeRepository(
         token: String,
         setLogin: Boolean = innerTube.useLoginForBrowse,
         visitorData: String? = null,
-    ): YouTubeDataPage<YTItem> = browseOperations.getBrowseShelfContinuation(token, setLogin, visitorData)
+    ): YouTubeDataPage<YTItem> = browseOperations.getBrowseShelfContinuation(token, setLogin)
 
     suspend fun getCompleteLibraryItemsResult(force: Boolean = true): LibraryItemsResult {
         val requestSession = innerTube.sessionSnapshot()
