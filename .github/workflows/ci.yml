@@ -60,7 +60,7 @@ jobs:
   android:
     name: Android
     needs: changes
-    if: needs.changes.outputs.android == 'true' && github.event_name != 'workflow_dispatch' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-6'
+    if: needs.changes.outputs.android == 'true' && github.event_name != 'workflow_dispatch' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-7'
     uses: ./.github/workflows/reusable-android-build.yml
     with:
       variant: debug
@@ -158,19 +158,19 @@ jobs:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
 
-  # Signed, non-publishing Test-6 build using the Metrolist v14.2.1 Android playback port.
-  android-test-6:
-    name: Android installable test APK (SurSargam 1.0.10 Test-6)
+  # Signed, non-publishing Test-7 build using the Metrolist v14.2.1 Android playback port.
+  android-test-7:
+    name: Android installable test APK (SurSargam 1.0.10 Test-7)
     needs: changes
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/sursargam-1.0.10-test-6' && needs.changes.outputs.android == 'true'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/sursargam-1.0.10-test-7' && needs.changes.outputs.android == 'true'
     uses: ./.github/workflows/reusable-android-build.yml
     with:
       run-verification: true
       assemble: true
       variant: foss
-      app-version: 1.0.10-test-6
+      app-version: 1.0.10-test-7
       upload-artifact: true
-      artifact-name: SurSargam-Test-6
+      artifact-name: SurSargam-Test-7
       publish-release: false
       require-signing: true
       cache-read-only: false
@@ -184,7 +184,7 @@ jobs:
   desktop:
     name: Desktop
     needs: changes
-    if: needs.changes.outputs.desktop == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-6'
+    if: needs.changes.outputs.desktop == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-7'
     uses: ./.github/workflows/reusable-desktop-verify.yml
     with:
       compile: ${{ github.event_name != 'schedule' }}
@@ -201,7 +201,7 @@ jobs:
     name: iOS
     needs: changes
     # macOS minutes cost ten times Linux ones, so PRs that only touch common code leave iOS to the daily run.
-    if: needs.changes.outputs.ios == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-6' && (github.event_name != 'pull_request' || needs.changes.outputs.ios-specific == 'true')
+    if: needs.changes.outputs.ios == 'true' && github.event.pull_request.head.ref != 'test/sursargam-1.0.10-test-7' && (github.event_name != 'pull_request' || needs.changes.outputs.ios-specific == 'true')
     uses: ./.github/workflows/reusable-ios-build.yml
     with:
       cache-read-only: ${{ github.event_name == 'pull_request' }}
