@@ -250,6 +250,7 @@ import com.metrolist.shared.constants.SponsorBlockEnabledKey
 import com.metrolist.shared.constants.SupportPromptDismissedKey
 import com.metrolist.shared.constants.SupportPromptLaunchThresholdKey
 import com.metrolist.shared.constants.SupportPromptLaunchesKey
+import com.metrolist.shared.constants.SupportPromptLastShownAtKey
 import com.metrolist.shared.constants.SwipeToRemoveFromQueueKey
 import com.metrolist.shared.constants.SwipeToRemoveSongKey
 import com.metrolist.shared.constants.SwipeToSongKey
@@ -372,6 +373,7 @@ class Settings(
     var supportPromptDismissed by preference(SupportPromptDismissedKey, false)
     var supportPromptLaunches by preference(SupportPromptLaunchesKey, 0)
     var supportPromptLaunchThreshold by preference(SupportPromptLaunchThresholdKey, 0)
+    var supportPromptLastShownAtEpochMillis by preference(SupportPromptLastShownAtKey, 0L)
     var visitorData by preference("")
     var dataSyncId by preference("")
 
