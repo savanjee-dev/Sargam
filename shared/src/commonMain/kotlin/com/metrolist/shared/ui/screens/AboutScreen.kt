@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -314,6 +315,25 @@ fun AboutScreen(
                     colorScheme = colorScheme,
                     onClick = { showCreatorProfile = true },
                 )
+
+                Button(
+                    onClick = {
+                        runCatching {
+                            uriHandler.openUri(
+                                "upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam",
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text("♥", style = MaterialTheme.typography.titleMedium)
+                        Text("Donate")
+                    }
+                }
 
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Connect", style = MaterialTheme.typography.titleSmall,
