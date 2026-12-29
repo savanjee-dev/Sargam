@@ -158,9 +158,9 @@ jobs:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
 
-  # Signed, non-publishing Test-8 build using the clean Metrolist v14.2.1 source base.
-  android-test-8:
-    name: Android installable test APK (SurSargam 1.0.10 Test-8)
+  # Signed, non-publishing Test-9 build: playback-verified Test-8 plus stability fixes.
+  android-test-9:
+    name: Android installable test APK (SurSargam 1.0.10 Test-9)
     needs: changes
     if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'test/sursargam-1.0.10-test-8' && needs.changes.outputs.android == 'true'
     uses: ./.github/workflows/reusable-android-build.yml
@@ -168,9 +168,9 @@ jobs:
       run-verification: true
       assemble: true
       variant: foss
-      app-version: 1.0.10-test-8
+      app-version: 1.0.10-test-9
       upload-artifact: true
-      artifact-name: SurSargam-Test-8
+      artifact-name: SurSargam-Test-9
       publish-release: false
       require-signing: true
       cache-read-only: false
