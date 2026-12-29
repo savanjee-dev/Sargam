@@ -214,7 +214,7 @@ jobs:
         run: |
           set -euo pipefail
           bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/sursargam-release-notes.md"
-          grep -qE '^(## .+|\*\*.+\*\*)
+          grep -qE '^(## .+|[*][*].+[*][*])$' "$RUNNER_TEMP/sursargam-release-notes.md" || {
             echo "Release changelog must contain descriptive sections for $APP_VERSION" >&2
             exit 1
           }
