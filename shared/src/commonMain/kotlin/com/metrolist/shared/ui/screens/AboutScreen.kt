@@ -521,6 +521,7 @@ private fun CreatorCard(
 
 @Composable
 private fun CreatorProfileDialog(onDismiss: () -> Unit) {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     var expanded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { expanded = true }
     val scale by animateFloatAsState(
@@ -613,6 +614,9 @@ private fun CreatorProfileDialog(onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                AboutInfoRow("GitHub", "View the SurSargam source repository") {
+                    runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") }
+                }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
