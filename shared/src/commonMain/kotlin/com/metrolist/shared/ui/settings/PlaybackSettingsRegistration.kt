@@ -14,7 +14,12 @@ package com.metrolist.shared.ui.settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -31,6 +36,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
+    var confirmAutomixMobileData by remember { mutableStateOf(false) }
+
     val audioQualityChoices =
         listOf(
             SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
@@ -132,6 +139,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.keep_paused_on_song_change_description),
                 checked = settings.keepPausedOnSongChange,
             ) { settings.keepPausedOnSongChange = it }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "playAlongsideOtherApps",
+                    title = stringResource(Res.string.play_alongside_other_apps),
+                    description = stringResource(Res.string.play_alongside_other_apps_description),
+                    checked = settings.playAlongsideOtherApps,
+                ) { settings.playAlongsideOtherApps = it }
+            }
             switch(
                 id = "autoSkipOnError",
                 title = stringResource(Res.string.auto_skip_next_on_error),
@@ -251,6 +266,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     SettingsPageId.EQUALIZER,
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
+            }
+            // Desktop networks are never reported as mobile data.
+            if (Automix.isSupported && host.platform != SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "automixMobileData",
+                    title = stringResource(Res.string.automix_mobile_data),
+                    checked = settings.automixMobileData,
+                ) {
+                    if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
+                }
             }
             switch(
                 id = "crossfadeEnabled",
@@ -380,25 +405,43 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     }
                 }
             }
-        }
-        if (host.platform != SettingsPlatform.DESKTOP) {
-            group("device", stringResource(Res.string.appearance_misc)) {
+            switch(
+                id = "autoDownloadPlaylistAdditions",
+                title = stringResource(Res.string.auto_download_playlist_additions),
+                description = stringResource(Res.string.auto_download_playlist_additions_desc),
+                checked = settings.autoDownloadPlaylistAdditions,
+            ) { enabled ->
                 if (host.platform == SettingsPlatform.ANDROID) {
-                    switch(
-                        "stopOnTaskClear",
-                        stringResource(Res.string.stop_music_on_task_clear),
-                        checked = settings.stopMusicOnTaskClear,
-                        description = stringResource(Res.string.settings_stop_on_close_summary),
-                    ) {
-                        settings.stopMusicOnTaskClear = it
-                    }
-                    switch(
-                        id = "replaceSystemPreviousWithLike",
-                        title = stringResource(Res.string.replace_system_previous_with_like),
-                        description = stringResource(Res.string.replace_system_previous_with_like_desc),
-                        checked = settings.replaceSystemPreviousWithLike,
-                    ) { settings.replaceSystemPreviousWithLike = it }
+                    host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS, enabled)
+                } else {
+                    settings.autoDownloadPlaylistAdditions = enabled
                 }
+            }
+        }
+        group("device", stringResource(Res.string.appearance_misc)) {
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    "stopOnTaskClear",
+                    stringResource(Res.string.stop_music_on_task_clear),
+                    checked = settings.stopMusicOnTaskClear,
+                    description = stringResource(Res.string.settings_stop_on_close_summary),
+                ) {
+                    settings.stopMusicOnTaskClear = it
+                }
+                switch(
+                    id = "podcastSeekOnSkip",
+                    title = stringResource(Res.string.podcast_seek_on_skip),
+                    description = stringResource(Res.string.podcast_seek_on_skip_desc),
+                    checked = settings.podcastSeekOnSkip,
+                ) { settings.podcastSeekOnSkip = it }
+                switch(
+                    id = "replaceSystemPreviousWithLike",
+                    title = stringResource(Res.string.replace_system_previous_with_like),
+                    description = stringResource(Res.string.replace_system_previous_with_like_desc),
+                    checked = settings.replaceSystemPreviousWithLike,
+                ) { settings.replaceSystemPreviousWithLike = it }
+            }
+            if (host.platform != SettingsPlatform.DESKTOP) {
                 switch(
                     id = "resumeOnBluetoothConnect",
                     title = stringResource(Res.string.resume_on_bluetooth_connect),
@@ -411,29 +454,38 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
                     checked = settings.pauseOnMute,
                 ) { settings.pauseOnMute = it }
-                val choices =
-                    listOf(
-                        SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
-                        SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
-                        SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
-                        SettingsChoice(
-                            KeepScreenOnMode.PLAYER_AND_LYRICS.name,
-                            stringResource(
-                                Res.string.keep_screen_on_both,
-                                stringResource(Res.string.lyrics),
-                                stringResource(Res.string.appearance_player),
-                            ),
-                        ),
-                    )
-                choice(
-                    id = "keepScreenOnMode",
-                    title = stringResource(Res.string.keep_screen_on),
-                    valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
-                    choices = choices,
-                    selectedChoiceId = settings.keepScreenOnMode.name,
-                    description = stringResource(Res.string.settings_screen_awake_summary),
-                ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
             }
+            val choices =
+                listOf(
+                    SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
+                    SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
+                    SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
+                    SettingsChoice(
+                        KeepScreenOnMode.PLAYER_AND_LYRICS.name,
+                        stringResource(
+                            Res.string.keep_screen_on_both,
+                            stringResource(Res.string.lyrics),
+                            stringResource(Res.string.appearance_player),
+                        ),
+                    ),
+                )
+            choice(
+                id = "keepScreenOnMode",
+                title = stringResource(Res.string.keep_screen_on),
+                valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
+                choices = choices,
+                selectedChoiceId = settings.keepScreenOnMode.name,
+                description = stringResource(Res.string.settings_screen_awake_summary),
+            ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
+    }
+    if (confirmAutomixMobileData) {
+        SettingsConfirmDialog(
+            title = stringResource(Res.string.automix_mobile_data),
+            message = stringResource(Res.string.automix_mobile_data_confirm),
+            confirmLabel = stringResource(Res.string.continue_action),
+            onConfirm = { settings.automixMobileData = true },
+            onDismiss = { confirmAutomixMobileData = false },
+        )
     }
 }

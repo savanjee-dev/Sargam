@@ -441,6 +441,10 @@ kotlin {
                     compileOnly(libs.sentry)
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
+                    implementation(libs.beatweave.analysis)
+                    implementation(libs.beatweave.learned.beats.get().toString()) {
+                        exclude(group = "com.microsoft.onnxruntime")
+                    }
                     implementation(libs.okhttp)
                 }
             }
@@ -467,6 +471,7 @@ kotlin {
                 implementation(libs.media3.common)
                 implementation(libs.media3.datasource)
                 implementation(libs.media3.okhttp)
+                implementation(project(":opusDecoder"))
             }
         }
         // Desktop and iOS both render through Skia.

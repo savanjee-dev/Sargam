@@ -636,7 +636,7 @@ suspend fun createStoredLocalPlaylist(
         entity
     }
 
-private suspend fun <T> playlistMutation(block: suspend () -> T): Result<T> =
+internal suspend fun <T> playlistMutation(block: suspend () -> T): Result<T> =
     try {
         Result.success(block())
     } catch (error: CancellationException) {
