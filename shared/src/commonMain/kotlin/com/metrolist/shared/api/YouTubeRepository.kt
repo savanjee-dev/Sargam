@@ -1093,7 +1093,7 @@ class YouTubeRepository(
             val songs = (shelf["contents"] ?: shelf["items"]).asArray().orEmpty().mapNotNull { parseItem(it.asObject()) as? SongItem }
             val reloadToken = shelf.playlistSuggestionReloadToken()
             requireCurrentSession(session)
-            PlaylistSuggestions(BlockedContent.filterSongs(songs, BlockedContent.feedSnapshot()), reloadToken, session, browseId)
+            PlaylistSuggestions(BlockedContent.filterSongs(songs, BlockedContent.snapshot()), reloadToken, session, browseId)
         } catch (error: CancellationException) {
             if (!canRetrySessionRead(session)) throw error
             getPlaylistSuggestions(playlistId, previous)
@@ -2924,7 +2924,7 @@ class YouTubeRepository(
 
     // Radio is a feed, but the song the user picked to start it stays.
     private fun RadioQueuePage.withoutHiddenFeedSongs(seedId: String?): RadioQueuePage {
-        val feed = BlockedContent.feedSnapshot()
+        val feed = BlockedContent.snapshot()
         val seed = BlockedContent.snapshot()
         return copy(songs = songs.filterNot { (if (it.id == seedId) seed else feed).isBlocked(it) })
     }
@@ -2962,7 +2962,7 @@ class YouTubeRepository(
                     params = endpoint["params"]?.jsonPrimitive?.contentOrNull,
                 )
             requireCurrentSession(session)
-            BlockedContent.filterSongs(parseRadioResponse(response), BlockedContent.feedSnapshot())
+            BlockedContent.filterSongs(parseRadioResponse(response), BlockedContent.snapshot())
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
