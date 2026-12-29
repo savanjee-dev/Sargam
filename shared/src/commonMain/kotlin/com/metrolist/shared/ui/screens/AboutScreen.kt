@@ -331,6 +331,7 @@ fun AboutScreen(
                 ContributorsCard()
 
                 DonateButton(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                     onClick = {
                         runCatching {
                             uriHandler.openUri(
@@ -557,7 +558,7 @@ private fun ContributorRow(name: String) {
 }
 
 @Composable
-private fun DonateButton(onClick: () -> Unit) {
+private fun DonateButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val heartScale by rememberInfiniteTransition(label = "donateHeart").animateFloat(
         initialValue = 1f,
         targetValue = 1.18f,
@@ -570,7 +571,7 @@ private fun DonateButton(onClick: () -> Unit) {
 
     Button(
         onClick = onClick,
-        modifier = Modifier.align(Alignment.CenterHorizontally).height(40.dp),
+        modifier = modifier.height(40.dp),
         shape = CircleShape,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
         colors = ButtonDefaults.buttonColors(
