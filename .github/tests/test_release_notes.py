@@ -63,7 +63,7 @@ class ChangelogTest(unittest.TestCase):
 
 
 class StableReleaseNotesTest(unittest.TestCase):
-    def fixture(self, root, notes='Finished notes\n', version_code='987'):
+    def fixture(self, root, notes='Finished notes\n', version_code='114000000'):
         (root / '.github').mkdir()
         (root / '.github/scripts').symlink_to(PARSER.parent, target_is_directory=True)
         (root / 'docs').mkdir()
@@ -84,7 +84,7 @@ class StableReleaseNotesTest(unittest.TestCase):
             ('empty entry', 'empty changelog entry'),
             ('missing store notes', 'Missing or empty fastlane changelog'),
             ('empty store notes', 'Missing or empty fastlane changelog'),
-            ('invalid version code', 'Could not read Android versionCode'),
+            ('invalid app version', 'Invalid stable app version'),
         ):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
@@ -99,10 +99,10 @@ class StableReleaseNotesTest(unittest.TestCase):
                     fastlane.rename(fastlane.with_name('154.txt'))
                 elif case == 'empty store notes':
                     fastlane.write_text('')
-                elif case == 'invalid version code':
-                    (root / 'androidApp/build.gradle.kts').write_text('versionCode = releaseCode\n')
+                elif case == 'invalid app version':
+                    pass
                 result = subprocess.run(['bash', '-c', script], cwd=root, capture_output=True, text=True, env={
-                    **os.environ, 'APP_VERSION': '14.0.0', 'RUNNER_TEMP': str(root),
+                    **os.environ, 'APP_VERSION': 'not-a-version' if case == 'invalid app version' else '14.0.0', 'RUNNER_TEMP': str(root),
                 })
                 self.assertEqual(result.returncode == 0, error is None, result.stderr)
                 if error:
@@ -110,9 +110,18 @@ class StableReleaseNotesTest(unittest.TestCase):
                 else:
                     self.assertEqual('Finished notes\n', (root / 'release-notes.md').read_text())
 
+    def test_checks_precede_all_stable_packaging_and_leave_tester_notes_separate(self):
+        workflow = (ROOT / '.github/workflows/release.yml').read_text()
+        self.assertLess(workflow.index('- name: Validate release notes'), workflow.index('- name: Require prior verification'))
+        for job in ('android', 'windows-native', 'windows', 'linux-native', 'linux', 'macos', 'ios', 'windows-manager'):
+            block = re.search(rf'(?ms)^  {job}:\n(.*?)(?=^  \S|\Z)', workflow)[1]
+            self.assertRegex(block, r'    needs: (prepare|\[prepare, [a-z-]+\])\n')
+
     def test_real_fastlane_note_matches_android_code_and_store_limit(self):
-        build = (ROOT / 'androidApp/build.gradle.kts').read_text()
-        code = re.search(r'^\s*versionCode\s*=\s*(\d+)\s*$', build, re.MULTILINE)[1]
+        properties = (ROOT / 'gradle.properties').read_text()
+        code_match = re.search(r'^appVersionCode=(\d+)$', properties, re.MULTILINE)
+        self.assertIsNotNone(code_match, 'appVersionCode must be configured')
+        code = code_match.group(1)
         notes = (ROOT / f'fastlane/metadata/android/en-US/changelogs/{code}.txt').read_text()
         self.assertTrue(notes.strip())
         self.assertLessEqual(len(notes), 500)
