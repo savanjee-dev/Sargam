@@ -577,7 +577,7 @@ class YouTubeRepository(
         title: String? = null,
         loadAllPages: Boolean = true,
         hideAiLabeled: Boolean = true,
-    ): BrowsePageData = browseOperations.getBrowsePageData(browseId, params, title, loadAllPages, hideAiLabeled)
+    ): BrowsePageData = browseOperations.getBrowsePageData(browseId, params, title, loadAllPages)
 
     suspend fun getHomeSectionsContinuation(
         token: String,
