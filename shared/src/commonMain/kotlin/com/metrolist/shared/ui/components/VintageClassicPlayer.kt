@@ -65,7 +65,6 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.sound.playMetroHonkIfEnabled
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -91,6 +90,8 @@ fun VintageClassicControls(
     onSkipPrevious: (() -> Unit)?,
     onTogglePlay: () -> Unit,
     onSkipNext: (() -> Unit)?,
+    onLongSkipPrevious: (() -> Unit)? = null,
+    onLongSkipNext: (() -> Unit)? = null,
     onToggleLike: () -> Unit,
     contentColor: Color,
     buttonColor: Color,
@@ -100,7 +101,6 @@ fun VintageClassicControls(
     buttonSize: Dp = 72.dp,
     playPauseFocusRequester: FocusRequester? = null,
     favoriteContentColor: Color? = null,
-    favoriteModifier: Modifier = Modifier,
 ) {
     val haptics = rememberMetrolistHaptics()
     val playPauseRoundness by animateDpAsState(
@@ -115,6 +115,7 @@ fun VintageClassicControls(
         )
 
     Row(
+        horizontalArrangement = Arrangement.Absolute.Left,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -138,7 +139,11 @@ fun VintageClassicControls(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = onSkipPrevious != null,
                 colors = iconColors,
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .tvFocusHighlight(CircleShape)
+                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -159,12 +164,11 @@ fun VintageClassicControls(
                     .size(buttonSize)
                     .clip(RoundedCornerShape(playPauseRoundness))
                     .background(buttonColor)
-                    .tvFocusHighlight(RoundedCornerShape(playPauseRoundness), color = onButtonColor)
+                    .tvFocusHighlight(RoundedCornerShape(playPauseRoundness), color = onButtonColor, outlined = true)
                     .then(
                         if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
                     ).semantics { contentDescription = playPauseDescription }
                     .clickable(role = Role.Button, onClick = {
-                        playMetroHonkIfEnabled()
                         haptics.toggle(!isPlaying)
                         onTogglePlay()
                     }),
@@ -192,7 +196,11 @@ fun VintageClassicControls(
                 onClick = { onSkipNext?.invoke() },
                 enabled = onSkipNext != null,
                 colors = iconColors,
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .tvFocusHighlight(CircleShape)
+                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -210,7 +218,7 @@ fun VintageClassicControls(
                     IconButtonDefaults.iconButtonColors(
                         contentColor = favoriteContentColor ?: if (isLiked) MaterialTheme.colorScheme.error else contentColor,
                     ),
-                modifier = favoriteModifier.size(48.dp).tvFocusHighlight(CircleShape),
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -300,7 +308,7 @@ private fun VintageCircleButton(
                 .navigationPopupSource()
                 .clip(RoundedCornerShape(24.dp))
                 .background(buttonColor)
-                .tvFocusHighlight(CircleShape, color = onButtonColor)
+                .tvFocusHighlight(CircleShape, color = onButtonColor, outlined = true)
                 .semantics { contentDescription = description }
                 .navigationPopupSource()
                 .clickable(role = Role.Button, onClick = onClick),
@@ -598,7 +606,7 @@ private fun VintageAudioVideoModeItem(
             modifier
                 .clip(shape)
                 .background(if (selected) selectedColor else Color.Transparent)
-                .tvFocusHighlight(shape, color = iconTint)
+                .tvFocusHighlight(shape, color = iconTint, outlined = true)
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

@@ -53,7 +53,6 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.sound.playMetroHonkIfEnabled
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -73,10 +72,11 @@ fun VintagePlayerControls(
     text: VintagePlayerControlsText,
     isPlaying: Boolean,
     isLoading: Boolean,
-    honkOnTogglePlay: Boolean = true,
     onSkipPrevious: (() -> Unit)?,
     onTogglePlay: () -> Unit,
     onSkipNext: (() -> Unit)?,
+    onLongSkipPrevious: (() -> Unit)? = null,
+    onLongSkipNext: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     sideButtonColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -137,7 +137,7 @@ fun VintagePlayerControls(
                 Modifier
                     .then(if (hasSecondaryControls) Modifier.widthIn(max = 600.dp).fillMaxWidth() else Modifier)
                     .padding(horizontal = 8.dp),
-            horizontalArrangement = if (hasSecondaryControls) Arrangement.SpaceBetween else Arrangement.spacedBy(spacing),
+            horizontalArrangement = if (hasSecondaryControls) Arrangement.Absolute.SpaceBetween else Arrangement.Absolute.spacedBy(spacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val primaryButtonModifier = if (hasSecondaryControls) Modifier.weight(1f, fill = false) else Modifier
@@ -167,7 +167,11 @@ fun VintagePlayerControls(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = enabled && onSkipPrevious != null,
                 colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
-                modifier = primaryButtonModifier.size(buttonSize).tvFocusHighlight(CircleShape),
+                modifier =
+                    primaryButtonModifier
+                        .size(buttonSize)
+                        .tvFocusHighlight(CircleShape)
+                        .episodeLongPress(enabled && onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -179,7 +183,6 @@ fun VintagePlayerControls(
 
             IconButton(
                 onClick = {
-                    playMetroHonkIfEnabled(honkOnTogglePlay)
                     haptic.perform(hapticType)
                     onTogglePlay()
                 },
@@ -219,7 +222,11 @@ fun VintagePlayerControls(
                 onClick = { onSkipNext?.invoke() },
                 enabled = enabled && onSkipNext != null,
                 colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
-                modifier = primaryButtonModifier.size(buttonSize).tvFocusHighlight(CircleShape),
+                modifier =
+                    primaryButtonModifier
+                        .size(buttonSize)
+                        .tvFocusHighlight(CircleShape)
+                        .episodeLongPress(enabled && onSkipNext != null, forward = true, action = onLongSkipNext),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
