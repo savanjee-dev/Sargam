@@ -496,7 +496,7 @@ object AppUpdateManager {
     ): Boolean =
         installMethod(crashRecovery) != UpdateInstallMethod.SYSTEM ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-            context.packageManager.canRequestPackageInstalls()
+            canRequestPackageInstallsSafely(context)
 
     fun installMethod(crashRecovery: Boolean = false): UpdateInstallMethod {
         val method =
@@ -532,10 +532,28 @@ object AppUpdateManager {
 
             UpdateInstallMethod.SYSTEM -> {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    context.packageManager.canRequestPackageInstalls() &&
+                    canRequestPackageInstallsSafely(context) &&
                     ownsUpdates(context)
             }
         }
+
+    /**
+     * Some installed builds may not expose REQUEST_INSTALL_PACKAGES in their final merged manifest.
+     * Verify the declaration and guard the framework call so an installer capability check can
+     * never crash the Updates screen.
+     */
+    private fun canRequestPackageInstallsSafely(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        return runCatching {
+            val requestedPermissions =
+                context.packageManager
+                    .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+                    .requestedPermissions
+                    .orEmpty()
+            Manifest.permission.REQUEST_INSTALL_PACKAGES in requestedPermissions &&
+                context.packageManager.canRequestPackageInstalls()
+        }.getOrDefault(false)
+    }
 
     // Android 12+ skips the prompt when an app updates itself, unless Android 14+ gave update ownership to another store.
     @RequiresApi(Build.VERSION_CODES.S)
