@@ -6008,4 +6008,7 @@
     <string name="mixing_bpm">%1$d BPM</string>
     <string name="mixing_wait_wifi">Waiting for Wi-Fi</string>
     <string name="mixing_wait_cool">Waiting to cool down</string>
+    <!-- Artist-list punctuation used in song and album subtitles. -->
+    <string name="artist_list_ellipsis" translatable="false">…</string>
+    <string name="artist_list_separator">, </string>
 </resources>
