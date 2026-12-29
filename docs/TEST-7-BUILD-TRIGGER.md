@@ -1,3 +1,3 @@
 # SurSargam Test-7 CI trigger
 
-This CI-only marker refreshes the signed Test-7 verification run after the integration branch fixes. The workflow is non-publishing (`publish-release: false`).
+Temporary CI-only marker for the signed Test-7 verification run. The integration branch now includes the About-page cleanup and translated SurSargam naming. This workflow does not publish a Stable release.
