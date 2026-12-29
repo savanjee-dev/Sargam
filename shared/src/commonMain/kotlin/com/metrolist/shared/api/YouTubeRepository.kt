@@ -402,8 +402,7 @@ class YouTubeRepository(
                 invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
                 return null
             }
-            val info = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) }
-            val membership = withContext(responseDecodeDispatcher) { parseMusicMembership(raw) }
+            val (info, membership) = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) to parseMusicMembership(raw) }
             if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
             if (info != null) {
                 YtLogger.w(TAG, "Account menu membership=$membership")
