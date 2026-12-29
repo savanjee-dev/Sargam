@@ -6095,4 +6095,5 @@
     <string name="mixing_style_volume_9">Fade in cut out</string>
     <string name="mixing_style_volume_10">Cut in fade out</string>
     <string name="mixing_style_volume_11">Fade in fast out</string>
+    <string name="mixing_style_none">None</string>
 </resources>
