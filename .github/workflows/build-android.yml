@@ -2,7 +2,7 @@ name: Build SurSargam Test APK
 
 on:
   pull_request:
-    branches: [integration/sursargam-upstream-14.2.1]
+    branches: [main]
   workflow_dispatch:
     inputs:
       app-version:
@@ -26,6 +26,7 @@ jobs:
       contents: read
     with:
       run-verification: true
+      assemble: true
       variant: foss
       upload-artifact: true
       artifact-name: SurSargam-Test-7
