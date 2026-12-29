@@ -599,7 +599,7 @@ private fun DonateButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Icon(
-                MetrolistIcons.Outlined.Token,
+                MetrolistIcons.Outlined.HandCoins,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
