@@ -1,6 +1,11 @@
 name: Build SurSargam APK
 
 on:
+  push:
+    branches:
+      - release/sursargam-1.0.10-approved-test12
+    paths:
+      - .github/release-trigger/sursargam-1.0.10
   workflow_dispatch:
 
 concurrency:
