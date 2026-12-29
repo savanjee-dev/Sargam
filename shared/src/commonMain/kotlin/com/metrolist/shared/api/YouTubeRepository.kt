@@ -996,7 +996,6 @@ class YouTubeRepository(
                 requestSession,
                 continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                 membershipSnapshot = membershipSnapshot,
-                hasPlaylistHeader = YouTubePlaylistParser.hasPlaylistHeader(response),
             )
         } catch (e: CancellationException) {
             if (canRetrySessionRead(requestSession)) {
