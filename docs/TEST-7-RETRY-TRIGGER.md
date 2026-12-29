@@ -1,3 +1,3 @@
 # SurSargam Test-7 retry trigger
 
-CI-only marker to verify the integration branch after adding the six missing remote playlist API string resources. No Stable release is published.
+Run the signed Android verification after adding explicit FOSS flavor launcher icon colors. This is a non-publishing internal build.
