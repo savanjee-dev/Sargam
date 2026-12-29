@@ -173,11 +173,15 @@ jobs:
           }
 
           if [[ "$PUBLISH_RELEASE" == "true" || -n "$APP_VERSION_OVERRIDE" ]]; then
-            # Keep Android versionCode above the legacy 14.1.1 release (14,001,001)
-            # while preserving monotonic ordering for subsequent SemVer releases.
+            # Internal test APKs use the SemVer-derived code. Reserve the next 1,000
+            # versionCode slots for each Stable release so users can update from tests
+            # to the corresponding Stable build without reinstalling.
             numeric_version="${version%%[-+]*}"
             IFS='.' read -r major minor patch <<< "$numeric_version"
             version_code="$((100000000 + major * 1000000 + minor * 1000 + patch))"
+            if [[ "$PUBLISH_RELEASE" == "true" ]]; then
+              version_code="$((version_code + 1000))"
+            fi
           else
             version_code=""
             while IFS='=' read -r key value; do
