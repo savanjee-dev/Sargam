@@ -1,27 +1,24 @@
 package com.metrolist.android.onboarding
 
 import android.content.Context
-import androidx.core.content.edit
 
+/**
+ * Onboarding is intentionally skipped in SurSargam: a fresh install opens directly to Home.
+ * Runtime permissions continue to be requested by the feature that needs them.
+ */
 class OnboardingManager(
     context: Context,
-    hasLegacyInstallation: Boolean,
+    @Suppress("UNUSED_PARAMETER") hasLegacyInstallation: Boolean,
 ) {
+    @Suppress("UNUSED_PARAMETER")
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    init {
-        if (hasLegacyInstallation) preferences.edit { putBoolean(KEY_COMPLETE, false) }
-    }
-
     val isComplete: Boolean
-        get() = preferences.getBoolean(KEY_COMPLETE, false)
+        get() = true
 
-    fun complete() {
-        preferences.edit { putBoolean(KEY_COMPLETE, true) }
-    }
+    fun complete() = Unit
 
     companion object {
-        private const val PREFERENCES_NAME = "metrolist_onboarding"
-        private const val KEY_COMPLETE = "completed_v1"
+        private const val PREFERENCES_NAME = "sursargam_onboarding"
     }
 }
