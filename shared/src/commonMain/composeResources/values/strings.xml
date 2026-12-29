@@ -6109,15 +6109,15 @@
     <string name="mixing_move_forward_beat">Move forward one beat</string>
     <!-- Translators: Supporting text beneath the crossfade option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for crossfade duration in the settings. -->
-    <string name="crossfade_duration">Crossfade duration</string>
+    
     <!-- Translators: Imperative action label for crossfade gapless in the settings. -->
-    <string name="crossfade_gapless">Disable for gapless albums</string>
+    
     <!-- Translators: Supporting text beneath the crossfade gapless option in the settings. -->
-    <string name="crossfade_gapless_desc">Don\u0027t crossfade if the album is gapless</string>
+    
 
     <!-- Romanization Settings -->
     <!-- Translators: Option to show translations included with lyrics. -->
-    <string name="lyrics_show_translations">Translations</string>
+    
     <string name="lyrics_translation_ai_running">Translating with AI…</string>
     <string name="lyrics_translation_ai_shown">Translated by AI</string>
     <string name="lyrics_translation_ai_available">Turn on to translate with AI</string>
@@ -6129,7 +6129,7 @@
     <string name="lyrics_translation_again">Translate again</string>
     <string name="lyrics_translation_again_description">Ask AI for a new translation</string>
     <!-- Translators: Heading for romanize in the lyrics. -->
-    <string name="lyrics_romanize_title">Romanization</string>
+    
     <!-- Translators: Option or section label for offline content in the settings. -->
     <!-- Translators: Label for feature name in the lyrics romanization. -->
     <!-- Translators: Supporting text beneath the download option in the lyrics romanization. -->
@@ -6139,259 +6139,256 @@
 
     <!-- Lyrics Offset Settings -->
     <!-- Translators: Label for offset in the lyrics. -->
-    <string name="lyrics_offset">Lyrics offset</string>
+    
 
     <!-- Settings home items -->
     <!-- Translators: Option or section label for lyrics translation in the settings. -->
-    <string name="settings_ai_lyrics_translation">AI lyrics translation</string>
+    
 
     <!-- Updater -->
     <!-- Translators: Heading for available in the app updates. -->
-    <string name="update_available_title">Update available</string>
+    
 
     <!-- Casting -->
     <!-- Translators: Label for cast in the connected-player controls and full player. -->
-    <string name="cast">Play on TVs and speakers</string>
+    
     <!-- Translators: Label for to device in the casting. -->
     <!-- Translators: Progress or status message for searching for cast devices in the Cast device dialog. -->
     <!-- Translators: Empty-state message for no cast devices found in the Cast device dialog. -->
     <!-- Translators: Label for connected to cast device in the Cast device dialog. %1$s is the device name. -->
     <!-- Translators: Label for disconnect cast in the Cast device dialog. -->
-    <string name="disconnect_cast">Disconnect</string>
-    <string name="cast_add_device_url">Add device by URL</string>
-    <string name="cast_keep_app_open">Keep Metrolist open for uninterrupted casting.</string>
-    <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
-    <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
-    <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    
+    
+    
+    
+    
+    
+    
     <!-- Translators: Message explaining permission required in the casting. -->
-    <string name="cast_permission_required">Local network access is required to find casting devices.</string>
+    
     <!-- Translators: Imperative action label for no media in the casting. -->
-    <string name="cast_no_media">Select a song before casting.</string>
+    
     <!-- Translators: Message explaining unsupported stream in the casting. -->
-    <string name="cast_unsupported_stream">This song does not have a cast-compatible stream.</string>
+    
     <!-- Translators: Error message about connection in the casting. -->
-    <string name="cast_connection_failed">Could not connect to the casting device.</string>
+    
     <!-- Translators: Error message about playback in the casting. -->
-    <string name="cast_playback_failed">The casting device could not complete that playback action.</string>
-    <string name="cast_stream_port_unavailable">Could not open a local streaming port for casting. Check that this network is available.</string>
-    <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming streaming connections from the speaker and that both devices are on the same network.</string>
+    
+    
+    
     <!-- Translators: Error when a Sonos speaker refuses control. The path names menus in the Sonos app. -->
     <string name="cast_sonos_upnp_disabled">Sonos is blocking Metrolist. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
     <!-- Translators: Shown when another app or a TV starts playing on the speaker Metrolist was casting to. -->
     <string name="cast_receiver_taken_over">Casting ended because something else started playing on this speaker.</string>
     <!-- Translators: Label for FCast in the Cast device dialog. -->
-    <string name="fcast" translatable="false">FCast</string>
+    
     <!-- Translators: Label for google cast in the Cast device dialog. -->
-    <string name="google_cast" translatable="false">Google Cast</string>
+    
     <!-- Translators: Label for DLNA in the Cast device dialog. -->
-    <string name="dlna" translatable="false">DLNA</string>
-    <string name="sonos" translatable="false">Sonos</string>
+    
+    
     <!-- Translators: Supporting text beneath the google cast option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for romanize as main in the lyrics. -->
     <!-- Translators: Heading for syllable in the lyrics romanization settings. -->
-    <string name="lyrics_romanization_syllable_title">Syllable romanization under words</string>
+    
     <!-- Translators: Supporting text beneath the syllable option in the lyrics romanization settings. -->
-    <string name="lyrics_romanization_syllable_description">Show romanization below each word in word-synced lyrics (Apple Music style)</string>
+    
     <!-- Translators: Option or section label for username in the Listen Together and integration settings. -->
-    <string name="username">Username</string>
+    
     <!-- Translators: Option or section label for password in the integration settings. -->
-    <string name="password">Password</string>
+    
 
     <!-- Translators: Supporting text beneath the download option in the downloads. -->
-    <string name="download_desc">Make available for offline playback</string>
+    
     <!-- Translators: Supporting text beneath the refetch option in the multiple app screens. -->
-    <string name="refetch_desc">Fetch the latest metadata from YouTube Music</string>
+    
     <!-- Translators: Heading for size warning in the download and cache management. -->
-    <string name="cache_size_warning_title">Reduce cache limit?</string>
+    
     <!-- Translators: Confirmation prompt for size warning in the download and cache management. %1$s is the current cache use; %2$s is the cached media type. -->
-    <string name="cache_size_warning_message">The new cache limit is smaller than the current usage (%1$s). The app may remove some files from %2$s to meet the new limit. Continue?</string>
+    
 
     <!-- Lyrics Animation Styles -->
     <!-- Translators: Label for animation style in the lyrics. -->
-    <string name="lyrics_animation_style">Word-by-word animation style</string>
+    
     <!-- Translators: Option or section label for none in the settings. -->
-    <string name="none">None</string>
+    
     <!-- Translators: Label for style in the Apple Music playlist import. -->
-    <string name="apple_music_style" translatable="false">Apple Music</string>
+    
     <!-- Translators: Option label for the Braccato lyrics animation style in settings. -->
-    <string name="braccato_style" translatable="false">Braccato</string>
+    
     <!-- Translators: Option or section label for expressive style in the settings. -->
-    <string name="expressive_style">Expressive</string>
+    
     <!-- Translators: Option or section label for simple style in the settings. -->
-    <string name="simple_style">Simple</string>
+    
     <!-- Translators: Label for text size in the lyrics. -->
-    <string name="lyrics_text_color">Lyrics text color</string>
-    <string name="lyrics_color_follow_theme">Follow theme</string>
-    <string name="lyrics_text_size">Lyrics text size</string>
+    
+    
+    
     <!-- Translators: Label for line spacing in the lyrics. -->
-    <string name="lyrics_line_spacing">Lyrics line spacing</string>
+    
     <!-- Translators: Option or section label for subtitle text size in the settings. -->
-    <string name="subtitle_text_size">Video subtitle text size</string>
+    
     <!-- Translators: Toggle to keep background vocals visible on inactive lines. -->
-    <string name="lyrics_always_show_background_lines">Always show background vocals</string>
+    
     <!-- Translators: Supporting text beneath the always show background lines option. -->
-    <string name="lyrics_always_show_background_lines_description">Keep background vocals visible when their main line is inactive</string>
+    
 
     <!-- Translators: Generic error-dialog title used outside playback errors. -->
-    <string name="error_title">Error</string>
+    
     <!-- Translators: Label for guest; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about playback; retained for translation compatibility but not currently referenced by app code. -->
 
     <!-- Widget strings -->
     <!-- Translators: Label for album art in the multiple app screens. -->
-    <string name="album_art">Album art</string>
+    
     <!-- Translators: Imperative action label for previous in the multiple app screens. -->
-    <string name="previous">Previous</string>
+    
     <!-- Translators: Label for play pause in the multiple app screens. -->
-    <string name="play_pause">Play/pause</string>
+    
     <!-- Translators: Imperative action label for next in the multiple app screens. -->
-    <string name="next">Next</string>
+    
     <!-- Translators: Label for not playing in the multiple app screens. -->
-    <string name="not_playing">No song playing</string>
+    
     <!-- Translators: Label for tap to play in the Android home-screen widget. -->
-    <string name="tap_to_play">Tap to open Metrolist</string>
+    
     <!-- Translators: Supporting text beneath the widget option in the Android home-screen widget. -->
-    <string name="widget_description">Music player widget with playback controls</string>
+    
     <!-- Translators: Supporting text beneath the turntable widget option in the Android home-screen widget. -->
-    <string name="turntable_widget_description">Circular artwork widget with playback controls</string>
+    
     <!-- Translators: Label for music player in the Android home-screen widget. -->
-    <string name="widget_music_player">Music player</string>
+    
     <!-- Translators: Label for the expressive pill-and-controls widget in the Android home-screen widget picker. -->
-    <string name="widget_expressive_player">Expressive player</string>
+    
     <!-- Translators: Supporting text beneath the expressive pill-and-controls widget in the Android home-screen widget picker. -->
-    <string name="widget_expressive_description">Pill artwork with scalloped playback controls</string>
+    
     <!-- Translators: Track duration with hours in a home-screen widget. Arguments are hours, two-digit minutes, and two-digit seconds. -->
-    <string name="widget_duration_hours">%1$s:%2$s:%3$s</string>
+    
     <!-- Translators: Track duration without hours in a home-screen widget. Arguments are minutes and two-digit seconds. -->
-    <string name="widget_duration_minutes">%1$s:%2$s</string>
+    
     <!-- Translators: Elapsed time and total duration in a home-screen widget. Both arguments are formatted times. -->
-    <string name="widget_time_pair">%1$s / %2$s</string>
+    
     <!-- Translators: Song title and artist announced for widget artwork. -->
-    <string name="widget_track_description">%1$s, %2$s</string>
+    
     <!-- Translators: Accessibility label for a playlist widget's play button. -->
-    <string name="widget_play_item">Play %1$s</string>
+    
     <!-- Translators: Label for turntable in the Android home-screen widget. -->
-    <string name="widget_turntable">Turntable</string>
+    
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->
-    <string name="widget_recognizer_name">Music recognizer</string>
+    
     <!-- Translators: Supporting text beneath the music recognizer option in the Android home-screen widget picker. -->
-    <string name="widget_recognizer_description">Identify songs playing around you from your home screen</string>
+    
     <!-- Translators: Idle prompt shown in the music recognizer home-screen widget. -->
-    <string name="widget_recognizer_tap_to_search">Tap to identify a song</string>
+    
     <!-- Translators: Status shown in the music recognizer home-screen widget while the recorded sample is being matched. -->
-    <string name="widget_recognizer_processing">Identifying…</string>
+    
     <!-- Translators: Status shown in the music recognizer home-screen widget when no song matched. -->
-    <string name="widget_recognizer_no_match">No match found. Try again</string>
+    
     <!-- Translators: Accessibility label for the microphone button in the music recognizer home-screen widget. -->
-    <string name="widget_recognizer_mic_desc">Identify a song</string>
+    
     <!-- Translators: Name of the notification channel used while the home-screen widget identifies a song. -->
-    <string name="widget_recognizer_channel_name">Music recognition</string>
+    
     <!-- Translators: Description of the notification channel used while the home-screen widget identifies a song. -->
-    <string name="widget_recognizer_channel_desc">Shows a notification while identifying a song from the widget</string>
+    
     <!-- Translators: Notification text shown while the home-screen widget records audio to identify a song. -->
-    <string name="widget_recognizer_notification_text">Recording audio to identify the song…</string>
+    
 
     <!-- Listen Together -->
     <!-- Translators: Label for listen together in the multiple app screens. -->
-    <string name="listen_together">Listen Together</string>
+    
     <!-- Translators: Label for server URL in the Listen Together. -->
-    <string name="listen_together_server_url">Server URL</string>
-    <string name="listen_together_invalid_server_url">Enter a wss:// address, or a ws:// address on your local network</string>
-    <string name="listen_together_insecure_server_title">Use an unencrypted connection?</string>
-    <string name="listen_together_insecure_server_message">People who can monitor or change traffic on this network can join your room as you and change playback. Use this server only on a network you trust.</string>
-    <string name="listen_together_server_name">Server name</string>
-    <string name="listen_together_server_maintainer">Maintainer</string>
-    <string name="listen_together_location_poland">Poland</string>
-    <string name="listen_together_location_custom">Custom</string>
-    <string name="listen_together_custom_server_name">Custom server</string>
-    <string name="listen_together_custom_server_maintainer">User</string>
-    <string name="listen_together_edit_server">Edit server details</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <!-- Translators: Label for custom server; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Listen Together room connection status. -->
-    <string name="listen_together_connected">Connected</string>
+    
     <!-- Translators: Progress or status message for reconnecting in the Listen Together. -->
-    <string name="listen_together_reconnecting">Reconnecting…</string>
+    
     <!-- Translators: Label for disconnected in the Listen Together. -->
-    <string name="listen_together_disconnected">Disconnected</string>
+    
     <!-- Translators: Error message about listen together in the Listen Together. -->
-    <string name="listen_together_error">Connection error</string>
+    
     <!-- Translators: Label for room code in the Listen Together. -->
-    <string name="listen_together_room_code">Room code</string>
+    
     <!-- Translators: Label for mute; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="mute">Mute</string>
+    
     <!-- Translators: Imperative action label for unmute; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="unmute">Unmute</string>
+    
     <!-- Translators: Label for logs in the Listen Together. -->
-    <string name="listen_together_logs">Connection logs</string>
+    
     <!-- Translators: Label for no logs in the Listen Together. -->
-    <string name="listen_together_no_logs">No logs yet</string>
+    
     <!-- Translators: Label for auto approval joins in the Listen Together. -->
-    <string name="listen_together_auto_approval_joins">Auto-approve join requests</string>
+    
     <!-- Translators: Label for auto approval suggestions in the Listen Together. -->
-    <string name="listen_together_auto_approval_suggestions">Auto-approve song suggestions</string>
+    
     <!-- Translators: Supporting text beneath the auto approval suggestions option in the Listen Together. -->
-    <string name="listen_together_auto_approval_suggestions_desc">Automatically approve and queue song suggestions from guests</string>
+    
     <!-- Translators: Label for sync volume in the Listen Together. -->
-    <string name="listen_together_sync_volume">Sync host volume</string>
+    
     <!-- Translators: Supporting text beneath the sync volume option in the Listen Together. -->
-    <string name="listen_together_sync_volume_desc">Guests follow the host volume level</string>
+    
     <!-- Translators: Message explaining not configured in the Listen Together. -->
-    <string name="listen_together_not_configured">Listen Together is not configured. Set the server URL in Settings, under Integrations, then Listen Together.</string>
+    
     <!-- Translators: Label for room created in the Listen Together. %1$s is the room code. -->
-    <string name="listen_together_room_created">Room created: %1$s</string>
+    
     <!-- Translators: Label for invalid room code in the Listen Together. -->
-    <string name="invalid_room_code">Invalid room code</string>
+    
     <!-- Translators: Imperative action label for leave room; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action that connects to a Listen Together server or room. -->
-    <string name="connect">Connect</string>
+    
     <!-- Translators: Label for approve in the Listen Together. -->
-    <string name="approve">Approve</string>
+    
     <!-- Translators: Label for reject in the Listen Together. -->
-    <string name="reject">Reject</string>
+    
     <!-- Translators: Imperative action label for clear in the multiple app screens. -->
-    <string name="clear">Clear</string>
+    
     <!-- Translators: Imperative action label for copy in the integration settings and player menu. -->
-    <string name="copy">Copy</string>
+    
     <!-- Translators: Label for not set in the Listen Together. -->
-    <string name="not_set">Not set</string>
+    
     <!-- Translators: Imperative action label for suggest to host in the multiple app screens. -->
-    <string name="suggest_to_host">Suggest to host</string>
+    
     <!-- Translators: Imperative action label for kick user in the Listen Together. -->
-    <string name="kick_user">Kick</string>
+    
     <!-- Translators: Imperative action label for enter username; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for enter room code; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for resync; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for blocked users in the Listen Together. -->
-    <string name="listen_together_blocked_users">Blocked users</string>
+    
     <!-- Translators: Pluralized count or status for blocked users count in the Listen Together. %1$d is the user count. -->
-    <plurals name="listen_together_blocked_users_count">
-        <item quantity="one">%1$d user blocked</item>
-        <item quantity="other">%1$d users blocked</item>
-    </plurals>
+    
     <!-- Translators: Supporting text beneath the crossfade option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for crossfade duration in the settings. -->
-    <string name="crossfade_duration">Crossfade duration</string>
+    
     <!-- Translators: Imperative action label for crossfade gapless in the settings. -->
-    <string name="crossfade_gapless">Disable for gapless albums</string>
+    
     <!-- Translators: Supporting text beneath the crossfade gapless option in the settings. -->
-    <string name="crossfade_gapless_desc">Don\u0027t crossfade if the album is gapless</string>
+    
 
     <!-- Romanization Settings -->
     <!-- Translators: Option to show translations included with lyrics. -->
-    <string name="lyrics_show_translations">Translations</string>
-    <string name="lyrics_translation_ai_running">Translating with AI…</string>
-    <string name="lyrics_translation_ai_shown">Translated by AI</string>
-    <string name="lyrics_translation_ai_available">Turn on to translate with AI</string>
-    <string name="lyrics_translation_ai_set_up">Set up AI to read lyrics in your language</string>
+    
+    
+    
+    
+    
     <!-- Translators: The translation came with the lyrics, not from AI. -->
-    <string name="lyrics_translation_source_shown">Provided with the lyrics</string>
-    <string name="lyrics_translation_hidden">Translation ready. Turn on to show it.</string>
-    <string name="lyrics_translation_none">This song needs no translation</string>
-    <string name="lyrics_translation_again">Translate again</string>
-    <string name="lyrics_translation_again_description">Ask AI for a new translation</string>
+    
+    
+    
+    
+    
     <!-- Translators: Heading for romanize in the lyrics. -->
-    <string name="lyrics_romanize_title">Romanization</string>
+    
     <!-- Translators: Option or section label for offline content in the settings. -->
     <!-- Translators: Label for feature name in the lyrics romanization. -->
     <!-- Translators: Supporting text beneath the download option in the lyrics romanization. -->
@@ -6401,234 +6398,231 @@
 
     <!-- Lyrics Offset Settings -->
     <!-- Translators: Label for offset in the lyrics. -->
-    <string name="lyrics_offset">Lyrics offset</string>
+    
 
     <!-- Settings home items -->
     <!-- Translators: Option or section label for lyrics translation in the settings. -->
-    <string name="settings_ai_lyrics_translation">AI lyrics translation</string>
+    
 
     <!-- Updater -->
     <!-- Translators: Heading for available in the app updates. -->
-    <string name="update_available_title">Update available</string>
+    
 
     <!-- Casting -->
     <!-- Translators: Label for cast in the connected-player controls and full player. -->
-    <string name="cast">Play on TVs and speakers</string>
+    
     <!-- Translators: Label for to device in the casting. -->
     <!-- Translators: Progress or status message for searching for cast devices in the Cast device dialog. -->
     <!-- Translators: Empty-state message for no cast devices found in the Cast device dialog. -->
     <!-- Translators: Label for connected to cast device in the Cast device dialog. %1$s is the device name. -->
     <!-- Translators: Label for disconnect cast in the Cast device dialog. -->
-    <string name="disconnect_cast">Disconnect</string>
-    <string name="cast_add_device_url">Add device by URL</string>
-    <string name="cast_keep_app_open">Keep Metrolist open for uninterrupted casting.</string>
-    <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
-    <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
-    <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    
+    
+    
+    
+    
+    
+    
     <!-- Translators: Message explaining permission required in the casting. -->
-    <string name="cast_permission_required">Local network access is required to find casting devices.</string>
+    
     <!-- Translators: Imperative action label for no media in the casting. -->
-    <string name="cast_no_media">Select a song before casting.</string>
+    
     <!-- Translators: Message explaining unsupported stream in the casting. -->
-    <string name="cast_unsupported_stream">This song does not have a cast-compatible stream.</string>
+    
     <!-- Translators: Error message about connection in the casting. -->
-    <string name="cast_connection_failed">Could not connect to the casting device.</string>
+    
     <!-- Translators: Error message about playback in the casting. -->
-    <string name="cast_playback_failed">The casting device could not complete that playback action.</string>
-    <string name="cast_stream_port_unavailable">Could not open a local streaming port for casting. Check that this network is available.</string>
-    <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming streaming connections from the speaker and that both devices are on the same network.</string>
+    
+    
+    
     <!-- Translators: Error when a Sonos speaker refuses control. The path names menus in the Sonos app. -->
-    <string name="cast_sonos_upnp_disabled">Sonos is blocking Metrolist. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
+    
     <!-- Translators: Shown when another app or a TV starts playing on the speaker Metrolist was casting to. -->
-    <string name="cast_receiver_taken_over">Casting ended because something else started playing on this speaker.</string>
+    
     <!-- Translators: Label for FCast in the Cast device dialog. -->
-    <string name="fcast" translatable="false">FCast</string>
+    
     <!-- Translators: Label for google cast in the Cast device dialog. -->
-    <string name="google_cast" translatable="false">Google Cast</string>
+    
     <!-- Translators: Label for DLNA in the Cast device dialog. -->
-    <string name="dlna" translatable="false">DLNA</string>
-    <string name="sonos" translatable="false">Sonos</string>
+    
+    
     <!-- Translators: Supporting text beneath the google cast option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for romanize as main in the lyrics. -->
     <!-- Translators: Heading for syllable in the lyrics romanization settings. -->
-    <string name="lyrics_romanization_syllable_title">Syllable romanization under words</string>
+    
     <!-- Translators: Supporting text beneath the syllable option in the lyrics romanization settings. -->
-    <string name="lyrics_romanization_syllable_description">Show romanization below each word in word-synced lyrics (Apple Music style)</string>
+    
     <!-- Translators: Option or section label for username in the Listen Together and integration settings. -->
-    <string name="username">Username</string>
+    
     <!-- Translators: Option or section label for password in the integration settings. -->
-    <string name="password">Password</string>
+    
 
     <!-- Translators: Supporting text beneath the download option in the downloads. -->
-    <string name="download_desc">Make available for offline playback</string>
+    
     <!-- Translators: Supporting text beneath the refetch option in the multiple app screens. -->
-    <string name="refetch_desc">Fetch the latest metadata from YouTube Music</string>
+    
     <!-- Translators: Heading for size warning in the download and cache management. -->
-    <string name="cache_size_warning_title">Reduce cache limit?</string>
+    
     <!-- Translators: Confirmation prompt for size warning in the download and cache management. %1$s is the current cache use; %2$s is the cached media type. -->
-    <string name="cache_size_warning_message">The new cache limit is smaller than the current usage (%1$s). The app may remove some files from %2$s to meet the new limit. Continue?</string>
+    
 
     <!-- Lyrics Animation Styles -->
     <!-- Translators: Label for animation style in the lyrics. -->
-    <string name="lyrics_animation_style">Word-by-word animation style</string>
+    
     <!-- Translators: Option or section label for none in the settings. -->
-    <string name="none">None</string>
+    
     <!-- Translators: Label for style in the Apple Music playlist import. -->
-    <string name="apple_music_style" translatable="false">Apple Music</string>
+    
     <!-- Translators: Option label for the Braccato lyrics animation style in settings. -->
-    <string name="braccato_style" translatable="false">Braccato</string>
+    
     <!-- Translators: Option or section label for expressive style in the settings. -->
-    <string name="expressive_style">Expressive</string>
+    
     <!-- Translators: Option or section label for simple style in the settings. -->
-    <string name="simple_style">Simple</string>
+    
     <!-- Translators: Label for text size in the lyrics. -->
-    <string name="lyrics_text_color">Lyrics text color</string>
-    <string name="lyrics_color_follow_theme">Follow theme</string>
-    <string name="lyrics_text_size">Lyrics text size</string>
+    
+    
+    
     <!-- Translators: Label for line spacing in the lyrics. -->
-    <string name="lyrics_line_spacing">Lyrics line spacing</string>
+    
     <!-- Translators: Option or section label for subtitle text size in the settings. -->
-    <string name="subtitle_text_size">Video subtitle text size</string>
+    
     <!-- Translators: Toggle to keep background vocals visible on inactive lines. -->
-    <string name="lyrics_always_show_background_lines">Always show background vocals</string>
+    
     <!-- Translators: Supporting text beneath the always show background lines option. -->
-    <string name="lyrics_always_show_background_lines_description">Keep background vocals visible when their main line is inactive</string>
+    
 
     <!-- Translators: Generic error-dialog title used outside playback errors. -->
-    <string name="error_title">Error</string>
+    
     <!-- Translators: Label for guest; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about playback; retained for translation compatibility but not currently referenced by app code. -->
 
     <!-- Widget strings -->
     <!-- Translators: Label for album art in the multiple app screens. -->
-    <string name="album_art">Album art</string>
+    
     <!-- Translators: Imperative action label for previous in the multiple app screens. -->
-    <string name="previous">Previous</string>
+    
     <!-- Translators: Label for play pause in the multiple app screens. -->
-    <string name="play_pause">Play/pause</string>
+    
     <!-- Translators: Imperative action label for next in the multiple app screens. -->
-    <string name="next">Next</string>
+    
     <!-- Translators: Label for not playing in the multiple app screens. -->
-    <string name="not_playing">No song playing</string>
+    
     <!-- Translators: Label for tap to play in the Android home-screen widget. -->
-    <string name="tap_to_play">Tap to open Metrolist</string>
+    
     <!-- Translators: Supporting text beneath the widget option in the Android home-screen widget. -->
-    <string name="widget_description">Music player widget with playback controls</string>
+    
     <!-- Translators: Supporting text beneath the turntable widget option in the Android home-screen widget. -->
-    <string name="turntable_widget_description">Circular artwork widget with playback controls</string>
+    
     <!-- Translators: Label for music player in the Android home-screen widget. -->
-    <string name="widget_music_player">Music player</string>
+    
     <!-- Translators: Label for the expressive pill-and-controls widget in the Android home-screen widget picker. -->
-    <string name="widget_expressive_player">Expressive player</string>
+    
     <!-- Translators: Supporting text beneath the expressive pill-and-controls widget in the Android home-screen widget picker. -->
-    <string name="widget_expressive_description">Pill artwork with scalloped playback controls</string>
+    
     <!-- Translators: Track duration with hours in a home-screen widget. Arguments are hours, two-digit minutes, and two-digit seconds. -->
-    <string name="widget_duration_hours">%1$s:%2$s:%3$s</string>
+    
     <!-- Translators: Track duration without hours in a home-screen widget. Arguments are minutes and two-digit seconds. -->
-    <string name="widget_duration_minutes">%1$s:%2$s</string>
+    
     <!-- Translators: Elapsed time and total duration in a home-screen widget. Both arguments are formatted times. -->
-    <string name="widget_time_pair">%1$s / %2$s</string>
+    
     <!-- Translators: Song title and artist announced for widget artwork. -->
-    <string name="widget_track_description">%1$s, %2$s</string>
+    
     <!-- Translators: Accessibility label for a playlist widget's play button. -->
-    <string name="widget_play_item">Play %1$s</string>
+    
     <!-- Translators: Label for turntable in the Android home-screen widget. -->
-    <string name="widget_turntable">Turntable</string>
+    
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->
-    <string name="widget_recognizer_name">Music recognizer</string>
+    
     <!-- Translators: Supporting text beneath the music recognizer option in the Android home-screen widget picker. -->
-    <string name="widget_recognizer_description">Identify songs playing around you from your home screen</string>
+    
     <!-- Translators: Idle prompt shown in the music recognizer home-screen widget. -->
-    <string name="widget_recognizer_tap_to_search">Tap to identify a song</string>
+    
     <!-- Translators: Status shown in the music recognizer home-screen widget while the recorded sample is being matched. -->
-    <string name="widget_recognizer_processing">Identifying…</string>
+    
     <!-- Translators: Status shown in the music recognizer home-screen widget when no song matched. -->
-    <string name="widget_recognizer_no_match">No match found. Try again</string>
+    
     <!-- Translators: Accessibility label for the microphone button in the music recognizer home-screen widget. -->
-    <string name="widget_recognizer_mic_desc">Identify a song</string>
+    
     <!-- Translators: Name of the notification channel used while the home-screen widget identifies a song. -->
-    <string name="widget_recognizer_channel_name">Music recognition</string>
+    
     <!-- Translators: Description of the notification channel used while the home-screen widget identifies a song. -->
-    <string name="widget_recognizer_channel_desc">Shows a notification while identifying a song from the widget</string>
+    
     <!-- Translators: Notification text shown while the home-screen widget records audio to identify a song. -->
-    <string name="widget_recognizer_notification_text">Recording audio to identify the song…</string>
+    
 
     <!-- Listen Together -->
     <!-- Translators: Label for listen together in the multiple app screens. -->
-    <string name="listen_together">Listen Together</string>
+    
     <!-- Translators: Label for server URL in the Listen Together. -->
-    <string name="listen_together_server_url">Server URL</string>
-    <string name="listen_together_invalid_server_url">Enter a wss:// address, or a ws:// address on your local network</string>
-    <string name="listen_together_insecure_server_title">Use an unencrypted connection?</string>
-    <string name="listen_together_insecure_server_message">People who can monitor or change traffic on this network can join your room as you and change playback. Use this server only on a network you trust.</string>
-    <string name="listen_together_server_name">Server name</string>
-    <string name="listen_together_server_maintainer">Maintainer</string>
-    <string name="listen_together_location_poland">Poland</string>
-    <string name="listen_together_location_custom">Custom</string>
-    <string name="listen_together_custom_server_name">Custom server</string>
-    <string name="listen_together_custom_server_maintainer">User</string>
-    <string name="listen_together_edit_server">Edit server details</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <!-- Translators: Label for custom server; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Listen Together room connection status. -->
-    <string name="listen_together_connected">Connected</string>
+    
     <!-- Translators: Progress or status message for reconnecting in the Listen Together. -->
-    <string name="listen_together_reconnecting">Reconnecting…</string>
+    
     <!-- Translators: Label for disconnected in the Listen Together. -->
-    <string name="listen_together_disconnected">Disconnected</string>
+    
     <!-- Translators: Error message about listen together in the Listen Together. -->
-    <string name="listen_together_error">Connection error</string>
+    
     <!-- Translators: Label for room code in the Listen Together. -->
-    <string name="listen_together_room_code">Room code</string>
+    
     <!-- Translators: Label for mute; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="mute">Mute</string>
+    
     <!-- Translators: Imperative action label for unmute; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="unmute">Unmute</string>
+    
     <!-- Translators: Label for logs in the Listen Together. -->
-    <string name="listen_together_logs">Connection logs</string>
+    
     <!-- Translators: Label for no logs in the Listen Together. -->
-    <string name="listen_together_no_logs">No logs yet</string>
+    
     <!-- Translators: Label for auto approval joins in the Listen Together. -->
-    <string name="listen_together_auto_approval_joins">Auto-approve join requests</string>
+    
     <!-- Translators: Label for auto approval suggestions in the Listen Together. -->
-    <string name="listen_together_auto_approval_suggestions">Auto-approve song suggestions</string>
+    
     <!-- Translators: Supporting text beneath the auto approval suggestions option in the Listen Together. -->
-    <string name="listen_together_auto_approval_suggestions_desc">Automatically approve and queue song suggestions from guests</string>
+    
     <!-- Translators: Label for sync volume in the Listen Together. -->
-    <string name="listen_together_sync_volume">Sync host volume</string>
+    
     <!-- Translators: Supporting text beneath the sync volume option in the Listen Together. -->
-    <string name="listen_together_sync_volume_desc">Guests follow the host volume level</string>
+    
     <!-- Translators: Message explaining not configured in the Listen Together. -->
-    <string name="listen_together_not_configured">Listen Together is not configured. Set the server URL in Settings, under Integrations, then Listen Together.</string>
+    
     <!-- Translators: Label for room created in the Listen Together. %1$s is the room code. -->
-    <string name="listen_together_room_created">Room created: %1$s</string>
+    
     <!-- Translators: Label for invalid room code in the Listen Together. -->
-    <string name="invalid_room_code">Invalid room code</string>
+    
     <!-- Translators: Imperative action label for leave room; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action that connects to a Listen Together server or room. -->
-    <string name="connect">Connect</string>
+    
     <!-- Translators: Label for approve in the Listen Together. -->
-    <string name="approve">Approve</string>
+    
     <!-- Translators: Label for reject in the Listen Together. -->
-    <string name="reject">Reject</string>
+    
     <!-- Translators: Imperative action label for clear in the multiple app screens. -->
-    <string name="clear">Clear</string>
+    
     <!-- Translators: Imperative action label for copy in the integration settings and player menu. -->
-    <string name="copy">Copy</string>
+    
     <!-- Translators: Label for not set in the Listen Together. -->
-    <string name="not_set">Not set</string>
+    
     <!-- Translators: Imperative action label for suggest to host in the multiple app screens. -->
-    <string name="suggest_to_host">Suggest to host</string>
+    
     <!-- Translators: Imperative action label for kick user in the Listen Together. -->
-    <string name="kick_user">Kick</string>
+    
     <!-- Translators: Imperative action label for enter username; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for enter room code; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for resync; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for blocked users in the Listen Together. -->
-    <string name="listen_together_blocked_users">Blocked users</string>
+    
     <!-- Translators: Pluralized count or status for blocked users count in the Listen Together. %1$d is the user count. -->
-    <plurals name="listen_together_blocked_users_count">
-        <item quantity="one">%1$d user blocked</item>
-        <item quantity="other">%1$d users blocked</item>
-    </plurals>
+    
 </resources>
