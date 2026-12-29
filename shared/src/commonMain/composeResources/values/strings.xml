@@ -6031,4 +6031,5 @@
     <string name="brand_simpmusic" translatable="false">SimpMusic</string>
         <string name="mixing_transition_chip_description">Edit transition: %1$s to %2$s</string>
     <string name="mixing_transition_auto">Auto</string>
+    <string name="mixing_transition_custom">Custom</string>
 </resources>
