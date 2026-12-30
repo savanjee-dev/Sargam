@@ -2,3 +2,5 @@ Trigger Stable 1.0.14 after cumulative baseline verification and release preflig
 Retry trigger: use legacy KEYSTORE and SIGNING_PASSWORD secret mappings.
 
 Retry trigger: capture detailed unit-test failure report and Gradle stack trace.
+
+Retry trigger: correct legacy recovery test to detect unreadable legacy DB before onboarding assertion.
