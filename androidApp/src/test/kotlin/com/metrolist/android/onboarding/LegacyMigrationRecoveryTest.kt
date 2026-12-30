@@ -94,6 +94,7 @@ class LegacyMigrationRecoveryTest {
     fun unreadableLibraryCanBePreservedWhileSetupContinuesWithAnEmptyDatabase() =
         runBlocking {
             val context = RuntimeEnvironment.getApplication()
+            context.deleteSharedPreferences("metrolist_onboarding")
             Settings.replaceSharedForTest(Settings(MapSettings()))
             val original = context.getDatabasePath("song.db")
             val recoveryRoot = File(context.filesDir, "legacy-library-recovery")
@@ -103,9 +104,10 @@ class LegacyMigrationRecoveryTest {
                 original.writeBytes(bytes)
                 checkAndroidDatabaseVersion(context)
                 assertArrayEquals(bytes, original.readBytes())
-                assertFalse(OnboardingManager(context, hasLegacyInstallation = false).isComplete)
                 val migration = LegacyInstallMigration(context)
-                assertTrue(migration.hasLegacyInstallation())
+                val hasLegacyInstallation = migration.hasLegacyInstallation()
+                assertTrue(hasLegacyInstallation)
+                assertFalse(OnboardingManager(context, hasLegacyInstallation).isComplete)
                 assertTrue(migration.migrate().isFailure)
                 migration.startFresh().getOrThrow()
                 assertFalse(migration.hasLegacyInstallation())
@@ -121,6 +123,7 @@ class LegacyMigrationRecoveryTest {
             } finally {
                 context.deleteDatabase("song.db")
                 recoveryRoot.deleteRecursively()
+                context.deleteSharedPreferences("metrolist_onboarding")
                 Settings.replaceSharedForTest(null)
             }
         }
