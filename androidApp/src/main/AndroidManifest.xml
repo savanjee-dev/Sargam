@@ -62,10 +62,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Required by the user-initiated updater in direct-distribution builds. -->
     <uses-permission
-        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="replace"
         tools:ignore="RequestInstallPackagesPolicy" />
     <!-- Lets updates install without a prompt once Metrolist is its own installer (Android 12+). -->
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" tools:node="replace" />
 
     <queries>
         <provider android:authorities="androidx.car.app.connection" />
