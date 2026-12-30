@@ -6,3 +6,5 @@ Retry trigger: capture detailed unit-test failure report and Gradle stack trace.
 Retry trigger: correct legacy recovery test to detect unreadable legacy DB before onboarding assertion.
 
 Retry trigger: apply ktlint formatting fixes for icon selector and update changelog UI.
+
+Retry trigger: normalize import ordering using strict lexicographic sort.
