@@ -237,6 +237,10 @@ jobs:
         if: inputs.run-verification && inputs.variant == 'debug'
         run: python3 scripts/test_generate_android_strings.py
 
+      - name: Test Android string generation for release builds
+        if: inputs.run-verification && inputs.variant == 'release'
+        run: python3 scripts/test_generate_android_strings.py
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
@@ -270,6 +274,7 @@ jobs:
         env:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
+          RUN_VERIFICATION: ${{ inputs.run-verification }}
           VERIFICATION_ONLY: ${{ inputs.variant == 'debug' && !inputs.upload-artifact && inputs.staging-release-tag == '' }}
           # Gradle signs FOSS directly. The standard APK is recompressed before signing.
           KEYSTORE_PATH: ${{ inputs.variant != 'debug' && steps.signing.outputs.keystore_path || '' }}
@@ -303,6 +308,15 @@ jobs:
           fi
           if [[ "$BUILD_VARIANT" != "debug" ]]; then
             tasks=(":androidApp:assemble$gradle_variant_task")
+            if [[ "$BUILD_VARIANT" == "release" && "$RUN_VERIFICATION" == "true" ]]; then
+              # Verify the standard debug source/test graph before assembling the signed release APK.
+              tasks+=(
+                ":androidApp:lintStandardDebug"
+                ":androidApp:testStandardDebugUnitTest"
+                ":shared:testAndroidHostTest"
+                ":androidApp:ktlintCheck"
+              )
+            fi
             # Matches persist-configuration-cache above: keep credentials out of the entry.
             extra_args=(--no-configuration-cache)
             # Keep lint tasks registered for verification; skip release analysis after debug lint passes.
