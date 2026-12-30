@@ -4,6 +4,9 @@ on:
   # Main is verified once a day, which also refreshes the Gradle caches PRs read. Releases dispatch CI on main.
   schedule:
     - cron: '0 2 * * *'
+  # Temporary identity-validation branch: run the same Android checks on each commit.
+  push:
+    branches: [fix/sursargam-apk-identity-metadata]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
