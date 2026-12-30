@@ -1,3 +1,25 @@
+---v1.0.14
+# SurSargam 1.0.14
+
+**🛡️ Installation & updater reliability**
+- Restored the Android permission required for SurSargam to appear in supported **Install unknown apps / Installation sources** settings.
+- Retained the Android permission used for user-initiated in-app package updates where the Android version and installer eligibility allow it.
+- Added a release-pipeline check against the **final packaged APK**, so these permissions cannot silently disappear during manifest merging.
+
+**🔄 Update compatibility**
+- Preserves the existing in-app updater and Android Package Installer confirmation flow.
+- Keeps the existing package identity and signing configuration so Stable 1.0.13 can be updated in place.
+
+**🎵 App stability**
+- Preserves the existing playback, library, settings, and SurSargam customizations.
+
+**🪲 Bug fixes**
+- Prevents release builds from passing verification if either required installation/updater permission is absent from the final APK.
+
+**📦 Release details**
+- Stable release · Android
+- Version: 1.0.14 · Build: {{BUILD_NUMBER}}
+
 ---v1.0.12
 # SurSargam 1.0.12
 
