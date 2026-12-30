@@ -1,11 +1,6 @@
 name: SurSargam Stable Release
 
 on:
-  push:
-    branches:
-      - fix/sursargam-stable-baseline-permissions
-    paths:
-      - .github/release-trigger/sursargam-1.0.14*
   workflow_dispatch:
 
 permissions:
@@ -20,8 +15,9 @@ jobs:
       assemble: true
       variant: release
       upload-artifact: true
-      artifact-name: SurSargam-Stable-1.0.14
+      artifact-name: SurSargam-Stable-1.0.17
       publish-release: true
+      build-number: '299'
       require-signing: true
       cache-read-only: false
     secrets:
