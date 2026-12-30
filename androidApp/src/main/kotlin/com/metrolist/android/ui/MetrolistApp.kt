@@ -2288,7 +2288,7 @@ private fun UpdateAvailableLogoRing() {
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = LinearEasing),
+            animation = tween(durationMillis = 1800, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "sursargam-update-ring-wave",
@@ -2298,16 +2298,22 @@ private fun UpdateAvailableLogoRing() {
         modifier = Modifier.size(30.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    rotationZ = wavePhase * (180f / PI.toFloat())
+                },
+        ) {
             val center = Offset(size.width / 2f, size.height / 2f)
-            val radius = size.minDimension / 2f - 2.6.dp.toPx()
-            val amplitude = 1.15.dp.toPx()
+            val radius = size.minDimension / 2f - 3.dp.toPx()
+            val amplitude = 1.65.dp.toPx()
             val path = Path()
-            val samples = 180
+            val samples = 240
 
             for (index in 0..samples) {
                 val angle = (index.toFloat() / samples) * (2f * PI.toFloat())
-                val animatedRadius = radius + sin(angle * 8f + wavePhase) * amplitude
+                val animatedRadius = radius + sin(angle * 6f + wavePhase * 2f) * amplitude
                 val point = Offset(
                     x = center.x + cos(angle) * animatedRadius,
                     y = center.y + sin(angle) * animatedRadius,
@@ -2320,14 +2326,22 @@ private fun UpdateAvailableLogoRing() {
                 brush = Brush.sweepGradient(
                     listOf(colors.primary, colors.tertiary, colors.secondary, colors.primary),
                 ),
-                style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round),
+                style = Stroke(width = 2.3.dp.toPx(), cap = StrokeCap.Round),
             )
         }
-        Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = stringResource(Res.string.update_pending),
-            modifier = Modifier.size(17.dp),
-        )
+        Box(
+            modifier = Modifier
+                .size(19.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF171A1E)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = stringResource(Res.string.update_pending),
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 
