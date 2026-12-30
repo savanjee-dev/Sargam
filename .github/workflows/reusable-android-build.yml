@@ -100,6 +100,12 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+          # Stable release builds must inspect the complete tag/commit history.
+          fetch-depth: 0
+
+      - name: Verify cumulative Stable release lineage
+        if: inputs.publish-release
+        run: python3 scripts/verify_stable_release_lineage.py
 
       - name: Validate Compose resources and APK collection
         if: inputs.run-verification
