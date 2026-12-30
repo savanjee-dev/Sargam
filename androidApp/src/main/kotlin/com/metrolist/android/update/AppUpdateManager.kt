@@ -519,7 +519,7 @@ object AppUpdateManager {
         return access
     }
 
-    /** True when an update can install with no prompt: through root or Shizuku, or on Android 12+ when SurSargam may install apps and owns its updates. */
+    /** True when the selected privileged installer is available for background update preparation. System installs always require Android confirmation. */
     fun canInstallWithoutPrompt(context: Context): Boolean =
         when (installMethod()) {
             UpdateInstallMethod.ROOT -> {
@@ -631,7 +631,7 @@ object AppUpdateManager {
                         setAppPackageName(context.packageName)
                         setSize(downloaded.file.length())
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
                         }
                     }
                 sessionId = installer.createSession(params)
