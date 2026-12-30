@@ -19,7 +19,7 @@ jobs:
     with:
       run-verification: true
       assemble: true
-      variant: foss
+      variant: release
       upload-artifact: true
       artifact-name: SurSargam-Stable-1.0.14
       publish-release: true
@@ -31,3 +31,7 @@ jobs:
       KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
