@@ -2297,7 +2297,7 @@ private fun UpdateAvailableLogoRing() {
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2f, size.height / 2f)
-            val radius = size.minDimension / 2f - 1.8.dp.toPx()
+            val radius = size.minDimension / 2f - 2.6.dp.toPx()
             val amplitude = 1.15.dp.toPx()
             val path = Path()
             val samples = 180
