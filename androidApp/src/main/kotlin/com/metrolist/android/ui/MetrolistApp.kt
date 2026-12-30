@@ -636,7 +636,6 @@ fun MetrolistApp(
             if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
             // Migrate any previous automatic-install preference to the safe, user-confirmed update flow.
             Settings.shared.autoInstallUpdates = false
-            Settings.shared.updateInstallMethod = UpdateInstallMethod.SYSTEM.name
             val previousVersion = Settings.shared.lastRunAppVersion
             val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
             val available =
