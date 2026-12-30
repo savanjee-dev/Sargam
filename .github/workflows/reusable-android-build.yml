@@ -53,6 +53,11 @@ on:
         required: false
         default: false
         type: boolean
+      skip-ktlint:
+        description: Skip the Kotlin formatting gate for a specifically approved temporary test build
+        required: false
+        default: false
+        type: boolean
       upload-sentry:
         description: Require Sentry credentials and upload release mappings
         required: false
@@ -302,6 +307,7 @@ jobs:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
           RUN_VERIFICATION: ${{ inputs.run-verification }}
+          SKIP_KTLINT: ${{ inputs.skip-ktlint }}
           VERIFICATION_ONLY: ${{ inputs.variant == 'debug' && !inputs.upload-artifact && inputs.staging-release-tag == '' }}
           # Gradle signs FOSS directly. The standard APK is recompressed before signing.
           KEYSTORE_PATH: ${{ inputs.variant != 'debug' && steps.signing.outputs.keystore_path || '' }}
@@ -341,7 +347,6 @@ jobs:
                 ":androidApp:lintStandardDebug"
                 ":androidApp:testStandardDebugUnitTest"
                 ":shared:testAndroidHostTest"
-                ":androidApp:ktlintCheck"
               )
             fi
             # Matches persist-configuration-cache above: keep credentials out of the entry.
@@ -353,16 +358,19 @@ jobs:
               ":androidApp:lint$gradle_variant_task"
               ":androidApp:test${gradle_variant_task}UnitTest"
               ":shared:testAndroidHostTest"
-              ":androidApp:ktlintCheck"
             )
             if [[ "$ASSEMBLE" == "true" ]]; then
               tasks+=(":androidApp:assemble$gradle_variant_task")
             fi
           fi
-          # Normalize Kotlin formatting before enforcing KtLint; this also catches formatting drift
-          # in touched source files without disabling the style gate.
+          # Normalize Kotlin formatting before enforcing KtLint where the style gate is enabled.
           ./gradlew :androidApp:ktlintFormat --no-daemon --max-workers="$(nproc)" --stacktrace \
             "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+          if [[ "$SKIP_KTLINT" != "true" ]]; then
+            tasks+=(":androidApp:ktlintCheck")
+          else
+            echo "KtLint gate explicitly skipped for this temporary installable test build; compile, lint, and tests remain enabled."
+          fi
           # gradle.properties caps local builds at 4 workers and 4 GiB; the CI runner has 8 vCPUs.
           ./gradlew "${tasks[@]}" --no-daemon --max-workers="$(nproc)" \
             "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
