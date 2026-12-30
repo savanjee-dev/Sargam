@@ -140,8 +140,16 @@ fun SharedSettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val openedForAiSetup = rememberSaveable { host.initialPage == SettingsPageId.LYRICS_AI_SETUP }
+    var rootSearchQuery by rememberSaveable { mutableStateOf("") }
     val settingsHost =
         host.copy(
+            onClose = {
+                if (rootSearchQuery.isNotBlank()) {
+                    rootSearchQuery = ""
+                } else {
+                    host.onClose()
+                }
+            },
             availablePages = host.availablePages + SettingsPageId.EQUALIZER,
             pageContent = { page, onBack, onNavigate ->
                 if (page == SettingsPageId.EQUALIZER) {
@@ -159,7 +167,12 @@ fun SharedSettingsScreen(
                 }
             },
         )
-    SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
+    SharedSettingsRegistryScreen(
+        settingsHost,
+        modifier,
+        rootSearchQuery,
+        { rootSearchQuery = it },
+    ) { settingsRevision ->
         rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
     }
 }
@@ -183,6 +196,8 @@ fun rememberSettingsPageScrollBehavior(compactTopBar: Boolean = false): TopAppBa
 internal fun SharedSettingsRegistryScreen(
     host: SharedSettingsHost,
     modifier: Modifier = Modifier,
+    rootSearchQuery: String,
+    onRootSearchQueryChange: (String) -> Unit,
     registryFactory: @Composable (Int) -> SettingsUiRegistry,
 ) {
     var settingsRevision by remember { mutableIntStateOf(0) }
@@ -335,6 +350,8 @@ internal fun SharedSettingsRegistryScreen(
                         registry = registry,
                         listState = homeListState,
                         host = host,
+                        query = rootSearchQuery,
+                        onQueryChange = onRootSearchQueryChange,
                         onPageSelected = { openPage(it) },
                         onSearchResultSelected = { resultPageId, resultItemId ->
                             openPage(resultPageId, highlightedId = resultItemId)
@@ -364,8 +381,17 @@ internal fun SharedSettingsRegistryScreen(
             PredictiveNavigationContent(
                 targetState = selectedPageId,
                 previousState = previousPageId,
-                backEnabled = canNavigateBackFromSettings(pageStack, expanded = false),
-                onBack = ::closePage,
+                backEnabled = canNavigateBackFromSettings(pageStack, expanded = false) ||
+                    (selectedPageId == null && rootSearchQuery.isNotBlank()),
+                onBack = {
+                    if (pageStack.isNotEmpty()) {
+                        closePage()
+                    } else if (rootSearchQuery.isNotBlank()) {
+                        onRootSearchQueryChange("")
+                    } else {
+                        host.onClose()
+                    }
+                },
                 modifier = Modifier.fillMaxSize(),
             ) { pageId ->
                 compactStateHolder.SaveableStateProvider(pageId?.name ?: "settingsRoot") {
@@ -391,6 +417,8 @@ private fun CompactSettingsHome(
     registry: SettingsUiRegistry,
     listState: LazyListState,
     host: SharedSettingsHost,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
 ) {
@@ -438,6 +466,8 @@ private fun CompactSettingsHome(
             SettingsHomeList(
                 registry = registry,
                 listState = listState,
+                query = query,
+                onQueryChange = onQueryChange,
                 customPageIcons = host.customPageIcons,
                 onPageSelected = onPageSelected,
                 onSearchResultSelected = onSearchResultSelected,
@@ -613,12 +643,13 @@ private fun SettingsNavigationPane(
 private fun SettingsHomeList(
     registry: SettingsUiRegistry,
     listState: LazyListState,
+    query: String,
+    onQueryChange: (String) -> Unit,
     customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
     contentPadding: PaddingValues,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
         state = listState,
@@ -629,7 +660,7 @@ private fun SettingsHomeList(
         item("search") {
             SettingsSearchField(
                 query = query,
-                onQueryChange = { query = it },
+                onQueryChange = onQueryChange,
                 modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = if (query.isBlank()) 0.dp else 12.dp),
             )
         }
