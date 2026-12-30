@@ -2318,7 +2318,12 @@ private data class UpdateChangelogSection(
 )
 
 private fun GitHubRelease.changelogSections(): List<UpdateChangelogSection> {
-    val allLines = body.orEmpty().lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
+    val allLines =
+        body.orEmpty()
+            .lineSequence()
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .toList()
     val versionMarker = allLines.indexOfFirst { line ->
         line.startsWith("---v", ignoreCase = true) &&
             line.substringAfter("---v").trim().equals(version.removePrefix("v"), ignoreCase = true)
