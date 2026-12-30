@@ -93,7 +93,11 @@ internal fun getAvailableAppIcons(context: Context): List<AppIcon> {
             AppLocale.systemLocale(context).country,
         )
 
-    return AppIcon.available(regionRestricted = restricted, selected = AppIcon.fromPreference(Settings.shared.appIcon))
+    return AppIcon
+        .available(
+            regionRestricted = restricted,
+            selected = AppIcon.fromPreference(Settings.shared.appIcon),
+        )
         .filter { IconUtils.hasIcon(context, it) }
         .ifEmpty { listOf(AppIcon.ORIGINAL) }
 }
