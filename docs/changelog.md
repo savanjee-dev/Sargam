@@ -1,6 +1,30 @@
 ---v1.0.17
 # SurSargam 1.0.17
 
+**🔒 Update installation safety**
+- Removed background update installation and automatic update downloads.
+- Update checks only report availability; downloading an update requires an explicit user action.
+- Every in-app update is handed to Android Package Installer with user confirmation required.
+- Existing automatic-install preferences are reset to the safe, confirmation-first behaviour.
+
+**⚙️ Settings navigation**
+- Preserve the active search when returning from an internal Settings page.
+- Clear the search and saved results when leaving Settings completely.
+
+**🛡️ Compatibility**
+- Preserve the SurSargam package identity, signing compatibility, playback, and required Android installer permissions.
+
+**🪲 Bug fixes**
+- Prevented updates from installing silently or downloading in the background without the user's action.
+- Fixed Settings search state persisting after exiting Settings.
+
+**📦 Release details**
+- Stable release · Android
+- Version: 1.0.17 · Build: 299
+
+---v1.0.17
+# SurSargam 1.0.17
+
 **🛡️ Update safety**
 - Removed background update downloads and automatic installation from startup and periodic update checks.
 - Every Stable update now goes through Android Package Installer with explicit user confirmation.
