@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/release/sursargam-1.0.17-update-safety'
     name: Build and publish SurSargam Stable
     uses: ./.github/workflows/reusable-android-build.yml
     with:
