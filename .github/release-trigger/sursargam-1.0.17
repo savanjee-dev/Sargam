@@ -1,3 +1,1 @@
-Trigger the verified SurSargam 1.0.17 Stable build from release/sursargam-1.0.17-update-safety.
-
-Retry after fixing the KtLint KDoc formatting issue detected before APK assembly.
+Trigger the verified SurSargam 1.0.17 Stable build after removing the obsolete UpdateInstallMethod reference from startup migration.
