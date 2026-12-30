@@ -407,6 +407,24 @@ jobs:
             exit 1
           fi
           echo "Verified SurSargam APK: $actual_package (versionCode $actual_version_code)"
+
+      - name: Verify updater and installation permissions in final APK
+        if: inputs.assemble
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="dist/SurSargam.apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n1)"
+          permissions="$("$aapt" dump permissions "$apk")"
+          for permission in \
+            android.permission.REQUEST_INSTALL_PACKAGES \
+            android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION; do
+            if ! grep -Fq "$permission" <<< "$permissions"; then
+              echo "Final APK is missing required permission: $permission" >&2
+              exit 1
+            fi
+          done
+          echo "Verified both updater/install permissions in the final APK."
           
       - name: Publish separate APK and source ZIP downloads
         if: inputs.publish-release && inputs.assemble
