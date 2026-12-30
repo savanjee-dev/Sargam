@@ -1,6 +1,11 @@
 name: SurSargam Stable Release
 
 on:
+  push:
+    branches:
+      - release/sursargam-1.0.17-update-safety
+    paths:
+      - .github/release-trigger/sursargam-1.0.17
   workflow_dispatch:
 
 permissions:
