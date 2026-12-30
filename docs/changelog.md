@@ -1,3 +1,18 @@
+---v1.0.16
+# SurSargam 1.0.16
+
+**⚙️ Settings navigation**
+- Returning from an internal Settings page restores the previous search screen, including the text in the search field and its matching results.
+- A second Back action returns to the default Settings page.
+- Settings values refresh when changed without clearing the active search.
+
+**🪲 Bug fixes**
+- Fixed Settings search state being lost when navigating back from an internal settings page.
+
+**📦 Release details**
+- Stable release · Android
+- Version: 1.0.16 · Build: 298
+
 ---v1.0.15
 # SurSargam 1.0.15
 
