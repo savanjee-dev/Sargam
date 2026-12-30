@@ -503,7 +503,6 @@ object AppUpdateManager {
         return access
     }
 
-    /** Automatic and no-prompt installation is intentionally disabled for SurSargam Stable. */
     /**
      * Some installed builds may not expose REQUEST_INSTALL_PACKAGES in their final merged manifest.
      * Verify the declaration and guard the framework call so an installer capability check can
