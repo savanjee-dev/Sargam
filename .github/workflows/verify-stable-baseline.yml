@@ -1,0 +1,29 @@
+name: SurSargam Stable Baseline Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Signed internal verification build
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      run-verification: true
+      variant: foss
+      upload-artifact: true
+      artifact-name: SurSargam-APK
+      publish-release: false
+      require-signing: true
+      app-version: 1.0.14-test-1
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
