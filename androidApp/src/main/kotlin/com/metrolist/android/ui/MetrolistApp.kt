@@ -2277,6 +2277,8 @@ private fun TopBarProfileAvatar(
 
 @Composable
 private fun UpdateAvailableLogoRing() {
+    val startupPresentation = LocalStartupPresentation.current
+    SideEffect { startupPresentation?.avatarReady = true }
     val colors = MaterialTheme.colorScheme
     val transition = rememberInfiniteTransition(label = "sursargam-update-ring")
     val wavePhase by transition.animateFloat(
