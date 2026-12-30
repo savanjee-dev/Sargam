@@ -89,19 +89,19 @@ jobs:
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
   android-test-package:
-    name: Android installable test build (SurSargam 1.0.16)
+    name: Android installable test build (SurSargam 1.0.16 Test-1)
     needs: changes
-    if: needs.changes.outputs.android == 'true' && github.event_name == 'workflow_dispatch'
+    if: needs.changes.outputs.android == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/fix/sursargam-apk-identity-metadata'))
     uses: ./.github/workflows/reusable-android-build.yml
     with:
       run-verification: true
       assemble: true
       variant: foss
       upload-artifact: true
-      artifact-name: SurSargam-1.0.16-Logo-Fix
+      artifact-name: SurSargam-1.0.16-Test-1
       publish-release: false
       app-version: 1.0.16
-      build-number: '296'
+      build-number: '297'
       require-signing: true
       cache-read-only: false
     secrets:
