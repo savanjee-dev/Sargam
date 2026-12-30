@@ -62,9 +62,7 @@ import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
-import com.metrolist.android.update.PrivilegedAccess
 import com.metrolist.android.update.UpdateFailure
-import com.metrolist.android.update.UpdateInstallMethod
 import com.metrolist.android.update.formatReleaseAge
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.generated.resources.Res
@@ -184,12 +182,8 @@ fun UpdatesScreen(
     var expandedRelease by remember { mutableStateOf<GitHubRelease?>(null) }
 
     var notificationsAllowed by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
-    var installMethod by remember { mutableStateOf(AppUpdateManager.installMethod()) }
-    var autoInstall by remember { mutableStateOf(AppSettings.shared.autoInstallUpdates) }
-    var canAutoInstall by remember { mutableStateOf(AppUpdateManager.canInstallWithoutPrompt(context)) }
     LifecycleResumeEffect(context) {
         notificationsAllowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
-        canAutoInstall = AppUpdateManager.canInstallWithoutPrompt(context)
         onPauseOrDispose { }
     }
     val rootDenied = stringResource(Res.string.updates_root_unavailable)
@@ -224,51 +218,6 @@ fun UpdatesScreen(
                         wrapTitle = true,
                         checked = AppSettings.shared.checkForUpdates,
                         onCheckedChange = { AppSettings.shared.checkForUpdates = it },
-                    ),
-                    listChooserSettingsItem(
-                        title = stringResource(Res.string.updates_install_method),
-                        description = stringResource(Res.string.updates_install_method_desc),
-                        options = UpdateInstallMethod.entries,
-                        selectedOption = installMethod,
-                        optionToString = { method ->
-                            stringResource(
-                                when (method) {
-                                    UpdateInstallMethod.SYSTEM -> Res.string.updates_install_method_system
-                                    UpdateInstallMethod.ROOT -> Res.string.updates_install_method_root
-                                    UpdateInstallMethod.SHIZUKU -> Res.string.updates_install_method_shizuku
-                                },
-                            )
-                        },
-                        onOptionSelected = { method ->
-                            scope.launch {
-                                when (AppUpdateManager.selectInstallMethod(context, method)) {
-                                    PrivilegedAccess.GRANTED -> {
-                                        installMethod = method
-                                    }
-
-                                    PrivilegedAccess.UNAVAILABLE -> {
-                                        Toast.makeText(context, shizukuMissing, Toast.LENGTH_SHORT).show()
-                                    }
-
-                                    PrivilegedAccess.DENIED -> {
-                                        val message = if (method == UpdateInstallMethod.ROOT) rootDenied else shizukuDenied
-                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                                canAutoInstall = AppUpdateManager.canInstallWithoutPrompt(context)
-                            }
-                        },
-                    ),
-                    switchSettingsItem(
-                        title = stringResource(Res.string.updates_auto_install),
-                        description = stringResource(Res.string.updates_auto_install_desc),
-                        wrapTitle = true,
-                        checked = autoInstall && canAutoInstall,
-                        enabled = canAutoInstall,
-                        onCheckedChange = { enabled ->
-                            AppSettings.shared.autoInstallUpdates = enabled
-                            autoInstall = enabled
-                        },
                     ),
                     switchSettingsItem(
                         title = stringResource(Res.string.updates_notifications),
