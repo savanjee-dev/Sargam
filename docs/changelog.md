@@ -2,8 +2,8 @@
 # SurSargam 1.0.14
 
 **🛡️ Installation & updater reliability**
-- Restored the Android permission required for SurSargam to appear in supported **Install unknown apps / Installation sources** settings.
-- Retained the Android permission used for user-initiated in-app package updates where the Android version and installer eligibility allow it.
+- Hardened both Android installation/updater permission declarations against manifest-merger overrides, including the permission used by **Install unknown apps / Installation sources** settings.
+- Preserved the permission used for user-initiated in-app package updates where the Android version and installer eligibility allow it.
 - Added a release-pipeline check against the **final packaged APK**, so these permissions cannot silently disappear during manifest merging.
 
 **🔄 Update compatibility**
