@@ -63,6 +63,11 @@ on:
         required: false
         default: ''
         type: string
+      build-number:
+        description: Explicit SurSargam build number for Stable release metadata
+        required: false
+        default: ''
+        type: string
     secrets:
       GRADLE_ENCRYPTION_KEY:
         required: false
@@ -330,8 +335,8 @@ jobs:
           fi
           if [[ "$BUILD_VARIANT" != "debug" ]]; then
             tasks=(":androidApp:assemble$gradle_variant_task")
-            if [[ "$BUILD_VARIANT" == "release" && "$RUN_VERIFICATION" == "true" ]]; then
-              # Verify the standard debug source/test graph before assembling the signed release APK.
+            if [[ "$RUN_VERIFICATION" == "true" ]]; then
+              # Verify the standard debug source/test graph before assembling a signed release APK.
               tasks+=(
                 ":androidApp:lintStandardDebug"
                 ":androidApp:testStandardDebugUnitTest"
@@ -478,13 +483,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           APP_VERSION: ${{ steps.config.outputs.version }}
+          RELEASE_BUILD_NUMBER: ${{ inputs.build-number }}
         run: |
           set -euo pipefail
-          tag="sursargam-${APP_VERSION}-build-${GITHUB_RUN_NUMBER}"
+          build_number="${RELEASE_BUILD_NUMBER:-$GITHUB_RUN_NUMBER}"
+          [[ "$build_number" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid SurSargam build number: $build_number" >&2; exit 1; }
+          tag="sursargam-${APP_VERSION}-build-${build_number}"
           bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/sursargam-release-notes.md"
-          sed -i "s/{{BUILD_NUMBER}}/${GITHUB_RUN_NUMBER}/g" "$RUNNER_TEMP/sursargam-release-notes.md"
+          sed -i "s/{{BUILD_NUMBER}}/${build_number}/g" "$RUNNER_TEMP/sursargam-release-notes.md"
           gh release create "$tag" dist/SurSargam.apk dist/SurSargam-Source.zip \
-            --title "SurSargam ${APP_VERSION} (Build ${GITHUB_RUN_NUMBER})" \
+            --title "SurSargam ${APP_VERSION} (Build ${build_number})" \
             --notes-file "$RUNNER_TEMP/sursargam-release-notes.md" \
             --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
 

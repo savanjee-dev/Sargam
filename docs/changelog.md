@@ -1,3 +1,21 @@
+---v1.0.15
+# SurSargam 1.0.15
+
+**✨ Home screen update indicator**
+- Replaced the static update-available marker with a continuously animated wavy ring around the SurSargam logo.
+- Kept the ring transparent inside, using the existing SurSargam accent colours and preserving the existing update action.
+
+**⚙️ Settings search**
+- Automatically clears the previous Settings search when returning to the Settings root.
+- Restores the default Settings list and an empty search field after Android back gestures and normal in-app navigation.
+
+**🛡️ Compatibility**
+- Preserves existing playback, updater behaviour, package identity, signing compatibility, settings, and Stable functionality.
+
+**📦 Release details**
+- Stable release · Android
+- Version: 1.0.15 · Build: 295
+
 ---v1.0.14
 # SurSargam 1.0.14
 

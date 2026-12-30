@@ -24,6 +24,8 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -117,6 +119,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -129,6 +135,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -158,6 +165,9 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -173,6 +183,7 @@ import androidx.navigationevent.NavigationEventTransitionState
 import coil3.compose.AsyncImage as CoilAsyncImage
 import coil3.request.crossfade
 import coil3.request.ImageRequest
+import com.metrolist.android.R
 import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
@@ -2209,74 +2220,114 @@ private fun TopBarProfileAvatar(
     accountThumbnail: String,
     hasPendingUpdate: Boolean,
 ) {
-    Box(modifier = Modifier.size(30.dp)) {
-        Box(
-            modifier =
-                Modifier
-                    .align(Alignment.Center)
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (accountName.isNotEmpty() && accountThumbnail.isNotEmpty()) {
-                val context = LocalContext.current
-                val startupPresentation = LocalStartupPresentation.current
-                var avatarReady by remember(accountThumbnail) { mutableStateOf(false) }
-                var avatarLoaded by remember(accountThumbnail) { mutableStateOf(false) }
-                SideEffect { startupPresentation?.avatarReady = avatarReady }
-                val request =
-                    remember(context, accountThumbnail) {
-                        ImageRequest
-                            .Builder(context)
-                            .data(accountThumbnail)
-                            .crossfade(false)
-                            .build()
+    if (hasPendingUpdate) {
+        UpdateAvailableLogoRing()
+    } else {
+        Box(modifier = Modifier.size(30.dp)) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (accountName.isNotEmpty() && accountThumbnail.isNotEmpty()) {
+                    val context = LocalContext.current
+                    val startupPresentation = LocalStartupPresentation.current
+                    var avatarReady by remember(accountThumbnail) { mutableStateOf(false) }
+                    var avatarLoaded by remember(accountThumbnail) { mutableStateOf(false) }
+                    SideEffect { startupPresentation?.avatarReady = avatarReady }
+                    val request =
+                        remember(context, accountThumbnail) {
+                            ImageRequest
+                                .Builder(context)
+                                .data(accountThumbnail)
+                                .crossfade(false)
+                                .build()
+                        }
+                    if (!avatarLoaded) {
+                        Icon(
+                            MetrolistIcons.Outlined.AccountCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp),
+                        )
                     }
-                if (!avatarLoaded) {
+                    CoilAsyncImage(
+                        model = request,
+                        contentDescription = stringResource(Res.string.profile),
+                        onSuccess = {
+                            avatarLoaded = true
+                            avatarReady = true
+                        },
+                        onError = { avatarReady = true },
+                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                    )
+                } else {
                     Icon(
                         MetrolistIcons.Outlined.AccountCircle,
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.profile),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                CoilAsyncImage(
-                    model = request,
-                    contentDescription = stringResource(Res.string.profile),
-                    onSuccess = {
-                        avatarLoaded = true
-                        avatarReady = true
-                    },
-                    onError = { avatarReady = true },
-                    modifier = Modifier.fillMaxSize().clip(CircleShape),
-                )
-            } else {
-                Icon(
-                    MetrolistIcons.Outlined.AccountCircle,
-                    contentDescription = stringResource(Res.string.profile),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp),
-                )
             }
         }
-        if (hasPendingUpdate) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(14.dp)
-                        .align(Alignment.TopEnd)
-                        .background(MaterialTheme.colorScheme.error, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "!",
-                    color = MaterialTheme.colorScheme.onError,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+    }
+}
+
+@Composable
+private fun UpdateAvailableLogoRing() {
+    val startupPresentation = LocalStartupPresentation.current
+    SideEffect { startupPresentation?.avatarReady = true }
+    val colors = MaterialTheme.colorScheme
+    val transition = rememberInfiniteTransition(label = "sursargam-update-ring")
+    val wavePhase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "sursargam-update-ring-wave",
+    )
+
+    Box(
+        modifier = Modifier.size(30.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension / 2f - 2.6.dp.toPx()
+            val amplitude = 1.15.dp.toPx()
+            val path = Path()
+            val samples = 180
+
+            for (index in 0..samples) {
+                val angle = (index.toFloat() / samples) * (2f * PI.toFloat())
+                val animatedRadius = radius + sin(angle * 8f + wavePhase) * amplitude
+                val point = Offset(
+                    x = center.x + cos(angle) * animatedRadius,
+                    y = center.y + sin(angle) * animatedRadius,
                 )
+                if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
             }
+            path.close()
+            drawPath(
+                path = path,
+                brush = Brush.sweepGradient(
+                    listOf(colors.primary, colors.tertiary, colors.secondary, colors.primary),
+                ),
+                style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round),
+            )
         }
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = stringResource(Res.string.update_pending),
+            modifier = Modifier.size(17.dp),
+        )
     }
 }
 
