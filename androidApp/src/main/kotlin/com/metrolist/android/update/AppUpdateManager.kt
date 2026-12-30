@@ -47,7 +47,6 @@ import java.io.File
 import java.lang.ref.WeakReference
 import java.security.MessageDigest
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
 
 @Serializable
 data class GitHubRelease(
@@ -147,12 +146,6 @@ object AppUpdateManager {
     private val operationMutex = Mutex()
 
     @Volatile private var activeDownload: Call? = null
-    private val autoInstallRunning = AtomicBoolean(false)
-
-    @Volatile private var autoInstallFailed = false
-
-    @Volatile private var backgroundUpdateKey: String? = null
-
     @Volatile private var foregroundActivityRef: WeakReference<Activity>? = null
 
     @Volatile private var activeSessionId: Int = -1
@@ -178,7 +171,6 @@ object AppUpdateManager {
         attemptToken: String? = null,
     ) {
         val detail = errorMessage.trim().takeIf { it.isNotEmpty() } ?: return
-        if (autoInstallRunning.get()) return
         val current = mutableState.value
         if (current is AppUpdateState.Downloading || current is AppUpdateState.Downloaded) return
         val activeToken = currentAttemptToken
@@ -202,9 +194,6 @@ object AppUpdateManager {
             foregroundActivityRef = null
         }
     }
-
-    /** True for a release an automatic update downloaded. Screens must not install it on their own; only the Install button may. */
-    fun isBackgroundUpdate(release: GitHubRelease): Boolean = autoInstallRunning.get() || release.updateKey == backgroundUpdateKey
 
     val state: StateFlow<AppUpdateState> = mutableState.asStateFlow()
     val releases: StateFlow<List<GitHubRelease>> = mutableReleases.asStateFlow()
@@ -650,7 +639,6 @@ object AppUpdateManager {
         val resolvedMessage = if (success) null else resolveInstallErrorMessage(context, status, message, crashRecovery)
         val current = mutableState.value as? AppUpdateState.Downloaded
         if (current != null) {
-            if (!success) stopAutoInstallAfterFailure(current.release)
             mutableState.value =
                 if (success) {
                     current.copy(installing = false)
@@ -683,7 +671,6 @@ object AppUpdateManager {
             }
         }
         val current = mutableState.value as? AppUpdateState.Downloaded ?: return
-        stopAutoInstallAfterFailure(current.release)
         mutableState.value = current.copy(installing = false)
     }
 
@@ -860,11 +847,6 @@ object AppUpdateManager {
             if (channel == null || channel.importance == NotificationManager.IMPORTANCE_NONE) return false
         }
         return true
-    }
-
-    // The package installer reports its result after install() returns, so a later rejection or a declined prompt lands here.
-    private fun stopAutoInstallAfterFailure(release: GitHubRelease) {
-        if (release.updateKey == backgroundUpdateKey) autoInstallFailed = true
     }
 
     fun pendingReleaseForInstalledVersion(): GitHubRelease? =
