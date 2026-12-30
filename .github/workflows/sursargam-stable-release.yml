@@ -1,0 +1,33 @@
+name: SurSargam Stable Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sursargam-stable-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and publish SurSargam Stable
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: write
+    with:
+      run-verification: true
+      assemble: true
+      variant: foss
+      upload-artifact: true
+      artifact-name: SurSargam-Stable-1.0.14
+      publish-release: true
+      require-signing: true
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
