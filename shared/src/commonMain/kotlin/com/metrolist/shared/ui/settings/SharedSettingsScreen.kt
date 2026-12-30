@@ -202,6 +202,10 @@ internal fun SharedSettingsRegistryScreen(
     SideEffect { host.onPageChanged(selectedPageId) }
     val navigationMotion = rememberNavigationMotion()
     val compactStateHolder = rememberSaveableStateHolder()
+    fun closeSettings() {
+        compactStateHolder.removeState("settingsRoot")
+        host.onClose()
+    }
     val homeListState = rememberLazyListState()
     val pageListStates = registry.pages.associate { page -> key(page.id) { page.id to rememberLazyListState() } }
 
@@ -294,7 +298,7 @@ internal fun SharedSettingsRegistryScreen(
                             if (host.platform == SettingsPlatform.DESKTOP) {
                                 PlaylistImportProgressIndicator()
                             }
-                            IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
+                            IconButton(onClick = ::closeSettings, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                             }
                         }
@@ -334,7 +338,7 @@ internal fun SharedSettingsRegistryScreen(
                     CompactSettingsHome(
                         registry = registry,
                         listState = homeListState,
-                        host = host,
+                        host = host.copy(onClose = ::closeSettings),
                         onPageSelected = { openPage(it) },
                         onSearchResultSelected = { resultPageId, resultItemId ->
                             openPage(resultPageId, highlightedId = resultItemId)
