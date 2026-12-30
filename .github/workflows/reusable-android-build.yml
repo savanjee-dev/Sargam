@@ -460,6 +460,33 @@ jobs:
           fi
           echo "Verified SurSargam APK: $actual_package (versionCode $actual_version_code)"
 
+      - name: Verify SurSargam application identity in final APK
+        if: inputs.assemble
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="dist/SurSargam.apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n1)"
+          badging="$("$aapt" dump badging "$apk")"
+          manifest="$("$aapt" dump xmltree "$apk" AndroidManifest.xml)"
+          grep -Fq "application-label:'SurSargam'" <<< "$badging" || {
+            echo "Final APK application label is not SurSargam" >&2
+            exit 1
+          }
+          grep -Fq 'com.savanjee.sursargam.IDENTITY' <<< "$manifest" || {
+            echo "Final APK is missing the SurSargam identity metadata key" >&2
+            exit 1
+          }
+          grep -Fq 'SurSargam' <<< "$manifest" || {
+            echo "Final APK does not expose the SurSargam product identity" >&2
+            exit 1
+          }
+          grep -Fq 'com.savanjee.sursargam.DEVELOPER' <<< "$manifest" || {
+            echo "Final APK is missing the developer identity metadata" >&2
+            exit 1
+          }
+          echo "Verified SurSargam app label and explicit product identity in final APK."
+
       - name: Verify updater and installation permissions in final APK
         if: inputs.assemble
         shell: bash
