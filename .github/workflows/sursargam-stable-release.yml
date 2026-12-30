@@ -5,7 +5,7 @@ on:
     branches:
       - fix/sursargam-stable-baseline-permissions
     paths:
-      - .github/release-trigger/sursargam-1.0.14
+      - .github/release-trigger/sursargam-1.0.14*
   workflow_dispatch:
 
 permissions:
@@ -19,8 +19,6 @@ jobs:
   build:
     name: Build and publish SurSargam Stable
     uses: ./.github/workflows/reusable-android-build.yml
-    permissions:
-      contents: write
     with:
       run-verification: true
       assemble: true
@@ -30,13 +28,4 @@ jobs:
       publish-release: true
       require-signing: true
       cache-read-only: false
-    secrets:
-      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
-      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
-      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
-      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+    secrets: inherit
