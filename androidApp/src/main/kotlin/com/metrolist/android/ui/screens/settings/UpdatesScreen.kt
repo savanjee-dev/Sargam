@@ -413,7 +413,6 @@ fun UpdateDetailsScreen(
     }
     val state by AppUpdateManager.state.collectAsState()
     var installAfterPermission by remember { mutableStateOf<AppUpdateState.Downloaded?>(null) }
-    var autoInstallHandled by rememberSaveable { mutableStateOf(false) }
     var installerError by remember { mutableStateOf(false) }
 
     val installPermissionLauncher =
@@ -447,11 +446,7 @@ fun UpdateDetailsScreen(
 
     LaunchedEffect(state) {
         val downloaded = state as? AppUpdateState.Downloaded ?: return@LaunchedEffect
-        // A background download installs only once playback stops, so opening this screen must not install it.
-        if (!autoInstallHandled && !downloaded.installing && !AppUpdateManager.isBackgroundUpdate(downloaded.release)) {
-            autoInstallHandled = true
-            install(downloaded)
-        }
+        if (!downloaded.installing) install(downloaded)
     }
 
     val current = state
