@@ -498,12 +498,7 @@ object AppUpdateManager {
             Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
             canRequestPackageInstallsSafely(context)
 
-    fun installMethod(crashRecovery: Boolean = false): UpdateInstallMethod {
-        val method =
-            UpdateInstallMethod.entries.firstOrNull { it.name == Settings.shared.updateInstallMethod } ?: UpdateInstallMethod.SYSTEM
-        // Shizuku hands its binder only to the main process, and crash recovery runs in the :crash process.
-        return if (crashRecovery && method == UpdateInstallMethod.SHIZUKU) UpdateInstallMethod.SYSTEM else method
-    }
+    fun installMethod(crashRecovery: Boolean = false): UpdateInstallMethod = UpdateInstallMethod.SYSTEM
 
     /** Switches the install method after the user grants root or Shizuku access, then claims SurSargam as its own installer. */
     suspend fun selectInstallMethod(
