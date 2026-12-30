@@ -563,7 +563,7 @@ private fun SettingsNavigationPane(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-        var query by rememberSaveable { mutableStateOf("") }
+        var query by remember { mutableStateOf("") }
         SettingsSearchField(query = query, onQueryChange = { query = it })
         Spacer(Modifier.height(16.dp))
         if (query.isBlank()) {
@@ -618,7 +618,7 @@ private fun SettingsHomeList(
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
     contentPadding: PaddingValues,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
         state = listState,
