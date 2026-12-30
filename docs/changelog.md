@@ -1,3 +1,16 @@
+---v1.0.13
+# SurSargam 1.0.13
+
+## Installer and updater permissions
+- Restored the Android `REQUEST_INSTALL_PACKAGES` permission so SurSargam can be listed correctly under installation-source settings where supported.
+- Restored the Android `UPDATE_PACKAGES_WITHOUT_USER_ACTION` permission for updater flows where Android permits user-action-free updates.
+
+## Bug fixes
+- 🪲 Fixed FOSS manifest-merging rules that were removing both installer and updater permissions from the final APK.
+
+## Compatibility
+- Preserved the existing app functionality and other FOSS manifest restrictions.
+
 ---v1.0.9
 # SurSargam 1.0.9
 
