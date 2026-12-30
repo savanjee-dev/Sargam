@@ -197,12 +197,28 @@ jobs:
           if [[ "$UPLOAD_SENTRY" == "true" ]]; then
             test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
           fi
-          # FOSS reads Last.fm constants from lastfm.properties for reproducible builds.
+          # Last.fm client credentials are reproducibly available from lastfm.properties.
+          # CI secrets can override them, but are not required for a standard release build.
           if [[ "$BUILD_VARIANT" == "release" ]]; then
-            test -n "$LASTFM_API_KEY" || { echo "LASTFM_API_KEY is required for release builds" >&2; exit 1; }
-            test -n "$LASTFM_SECRET" || { echo "LASTFM_SECRET is required for release builds" >&2; exit 1; }
-            test -n "$LYPRIO_BASE_URL" || { echo "LYPRIO_BASE_URL is required for release builds" >&2; exit 1; }
-            test -n "$LYPRIO_HMAC_KEY" || { echo "LYPRIO_HMAC_KEY is required for release builds" >&2; exit 1; }
+            python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          properties = {}
+          for raw_line in Path("lastfm.properties").read_text(encoding="utf-8").splitlines():
+              line = raw_line.strip()
+              if not line or line.startswith(("#", "!")) or "=" not in line:
+                  continue
+              key, value = line.split("=", 1)
+              properties[key.strip()] = value.strip()
+
+          for key in ("LASTFM_API_KEY", "LASTFM_SECRET"):
+              if not os.environ.get(key, "").strip() and not properties.get(key, "").strip():
+                  raise SystemExit(f"{key} is missing from both Actions secrets and lastfm.properties")
+
+          print("Verified Last.fm release configuration (CI override or committed fallback).")
+          PY
+            # Lyprio is optional. Gradle validates paired values, HTTPS, and HMAC format when configured.
           fi
 
 
