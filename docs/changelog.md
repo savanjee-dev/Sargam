@@ -13,12 +13,31 @@
 **🎵 App stability**
 - Preserves the existing playback, library, settings, and SurSargam customizations.
 
+**🎨 Restored SurSargam customizations**
+- Carries forward the three launcher choices from 1.0.12: **Sargam Glow**, **Raga Sunset**, and **Monsoon Melody**.
+- Keeps the original SurSargam icon as the default and restores the launcher aliases, adaptive icon assets, and icon-selection behaviour.
+- Retains the custom About page, creator and contributor cards, outlined HandCoins Donate button, and expressive update dialog from earlier Stable releases.
+
 **🪲 Bug fixes**
 - Prevents release builds from passing verification if either required installation/updater permission is absent from the final APK.
 
 **📦 Release details**
 - Stable release · Android
 - Version: 1.0.14 · Build: {{BUILD_NUMBER}}
+
+---v1.0.13
+# SurSargam 1.0.13
+
+**🛡️ Installer and updater permissions**
+- Restored the Android `REQUEST_INSTALL_PACKAGES` permission for installation-source settings where supported.
+- Restored `UPDATE_PACKAGES_WITHOUT_USER_ACTION` for update flows where Android permits them.
+
+**🪲 Bug fixes**
+- Fixed FOSS manifest-merging rules that removed installer and updater permissions from the final APK.
+
+**📦 Release details**
+- Stable release · Android
+- Version: 1.0.13 · Build: 293
 
 ---v1.0.12
 # SurSargam 1.0.12
