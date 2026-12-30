@@ -64,7 +64,7 @@
     <uses-permission
         android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="replace"
         tools:ignore="RequestInstallPackagesPolicy" />
-    <!-- Lets updates install without a prompt once Metrolist is its own installer (Android 12+). -->
+    <!-- Retained for package-update compatibility; SurSargam always requires Android user confirmation. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" tools:node="replace" />
 
     <queries>
