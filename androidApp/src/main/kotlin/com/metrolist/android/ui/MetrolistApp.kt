@@ -634,6 +634,8 @@ fun MetrolistApp(
 
         LaunchedEffect(Unit) {
             if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
+            // Migrate any previous automatic-install preference to the safe, user-confirmed update flow.
+            Settings.shared.autoInstallUpdates = false
             val previousVersion = Settings.shared.lastRunAppVersion
             val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
             val available =
@@ -644,14 +646,6 @@ fun MetrolistApp(
             if (available == null) {
                 Settings.shared.updatePromptVersion = ""
                 Settings.shared.launchesSinceUpdatePrompt = 0
-            } else if (Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context)) {
-                updateScope.launch {
-                    AppUpdateManager.autoInstall(
-                        context,
-                        available,
-                        playbackViewModel.playerConnection.playbackActive(),
-                    )
-                }
             } else if (Settings.shared.updatePromptVersion != available.updateKey) {
                 Settings.shared.updatePromptVersion = available.updateKey
                 Settings.shared.launchesSinceUpdatePrompt = 0
@@ -678,31 +672,11 @@ fun MetrolistApp(
         }
 
         LaunchedEffect(Unit) {
-            // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
-            val pending =
-                when (val state = AppUpdateManager.state.value) {
-                    is AppUpdateState.Downloading -> state.release
-                    is AppUpdateState.Downloaded -> state.release
-                    else -> null
-                }
-            if (pending != null && AppUpdateManager.isBackgroundUpdate(pending)) {
-                updateScope.launch {
-                    AppUpdateManager.autoInstall(context, pending, playbackViewModel.playerConnection.playbackActive())
-                }
-            }
-            // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
+            // Periodically check availability only. Downloads and installs remain user-initiated.
             while (true) {
                 delay(1.hours)
                 if (!Settings.shared.checkForUpdates) continue
-                AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
-                    updateScope.launch {
-                        AppUpdateManager.autoInstall(
-                            context,
-                            release,
-                            playbackViewModel.playerConnection.playbackActive(),
-                        )
-                    }
-                }
+                AppUpdateManager.checkAtStartup(context, networkEnabled = true)
             }
         }
 
