@@ -335,8 +335,8 @@ jobs:
           fi
           if [[ "$BUILD_VARIANT" != "debug" ]]; then
             tasks=(":androidApp:assemble$gradle_variant_task")
-            if [[ "$BUILD_VARIANT" == "release" && "$RUN_VERIFICATION" == "true" ]]; then
-              # Verify the standard debug source/test graph before assembling the signed release APK.
+            if [[ "$RUN_VERIFICATION" == "true" ]]; then
+              # Verify the standard debug source/test graph before assembling a signed release APK.
               tasks+=(
                 ":androidApp:lintStandardDebug"
                 ":androidApp:testStandardDebugUnitTest"
