@@ -519,24 +519,7 @@ object AppUpdateManager {
         return access
     }
 
-    /** True when an update can install with no prompt: through root or Shizuku, or on Android 12+ when SurSargam may install apps and owns its updates. */
-    fun canInstallWithoutPrompt(context: Context): Boolean =
-        when (installMethod()) {
-            UpdateInstallMethod.ROOT -> {
-                true
-            }
-
-            UpdateInstallMethod.SHIZUKU -> {
-                PrivilegedInstaller.shizukuGranted()
-            }
-
-            UpdateInstallMethod.SYSTEM -> {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    canRequestPackageInstallsSafely(context) &&
-                    ownsUpdates(context)
-            }
-        }
-
+    /** Automatic and no-prompt installation is intentionally disabled for SurSargam Stable. */
     /**
      * Some installed builds may not expose REQUEST_INSTALL_PACKAGES in their final merged manifest.
      * Verify the declaration and guard the framework call so an installer capability check can
@@ -553,46 +536,6 @@ object AppUpdateManager {
             Manifest.permission.REQUEST_INSTALL_PACKAGES in requestedPermissions &&
                 context.packageManager.canRequestPackageInstalls()
         }.getOrDefault(false)
-    }
-
-    // Android 12+ skips the prompt when an app updates itself, unless Android 14+ gave update ownership to another store.
-    @RequiresApi(Build.VERSION_CODES.S)
-    private fun ownsUpdates(context: Context): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
-            runCatching {
-                context.packageManager
-                    .getInstallSourceInfo(context.packageName)
-                    .updateOwnerPackageName
-                    .let { it == null || it == context.packageName }
-            }.getOrDefault(false)
-
-    /** Downloads [release] and installs it once the user stops playback. Installing replaces the running app. */
-    suspend fun autoInstall(
-        context: Context,
-        release: GitHubRelease,
-        playbackActive: Flow<Boolean>,
-    ) {
-        // After a failed install (root revoked, Shizuku stopped) wait for the next launch instead of retrying hourly.
-        if (autoInstallFailed || !Settings.shared.autoInstallUpdates || !canInstallWithoutPrompt(context)) return
-        if (!autoInstallRunning.compareAndSet(false, true)) return
-        try {
-            backgroundUpdateKey = release.updateKey
-            try {
-                download(context, release)
-            } finally {
-                // A rebuilt nightly replaces the requested release during download; record it even if this job is cancelled.
-                (mutableState.value as? AppUpdateState.Downloaded)
-                    ?.takeIf { it.release.version == release.version }
-                    ?.let { backgroundUpdateKey = it.release.updateKey }
-            }
-            playbackActive.first { !it }
-            val downloaded = mutableState.value as? AppUpdateState.Downloaded ?: return
-            if (downloaded.installing || playbackActive.first()) return
-            if (!Settings.shared.autoInstallUpdates || !canInstallWithoutPrompt(context)) return
-            if (!install(context, downloaded)) autoInstallFailed = true
-        } finally {
-            autoInstallRunning.set(false)
-        }
     }
 
     suspend fun install(
@@ -631,7 +574,7 @@ object AppUpdateManager {
                         setAppPackageName(context.packageName)
                         setSize(downloaded.file.length())
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
                         }
                     }
                 sessionId = installer.createSession(params)
