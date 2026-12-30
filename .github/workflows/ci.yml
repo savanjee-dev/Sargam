@@ -6,7 +6,9 @@ on:
     - cron: '0 2 * * *'
   # Temporary identity-validation branch: run the same Android checks on each commit.
   push:
-    branches: [fix/sursargam-apk-identity-metadata]
+    branches:
+      - fix/sursargam-apk-identity-metadata
+      - release/sursargam-1.0.16-settings-search-back-navigation
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -104,6 +106,35 @@ jobs:
       build-number: '297'
       require-signing: true
       skip-ktlint: true
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+
+  # The approved 1.0.16 Stable release is built, verified, and published in this single run.
+  android-stable-release:
+    name: Build and publish SurSargam Stable 1.0.16 (Build 298)
+    needs: changes
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/sursargam-1.0.16-settings-search-back-navigation' && needs.changes.outputs.android == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/reusable-android-build.yml
+    with:
+      run-verification: true
+      assemble: true
+      variant: release
+      upload-artifact: true
+      artifact-name: SurSargam-Stable-1.0.16-Build-298
+      publish-release: true
+      build-number: '298'
+      require-signing: true
       cache-read-only: false
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
