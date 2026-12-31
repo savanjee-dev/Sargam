@@ -169,7 +169,7 @@ private fun SeasonalLogo(
         }
         Text(
             text = "SAVAN",
-            modifier = Modifier.offset(y = (-3).dp),
+            modifier = Modifier,
             color = tint,
             fontSize = 5.5.sp,
             fontWeight = FontWeight.SemiBold,
