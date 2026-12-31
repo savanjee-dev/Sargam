@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,7 +22,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,18 +51,16 @@ internal fun StartupSplashOverlay(
     val waveformPhase by motion.animateFloat(
         initialValue = 0f,
         targetValue = (2f * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing)),
         label = "orangeWaveform",
     )
 
-    Box(
-        modifier = modifier.fillMaxSize().onGloballyPositioned {
-            if (!visibilityReported) {
-                visibilityReported = true
-                onVisible()
-            }
-        },
-    ) {
+    Box(modifier = modifier.fillMaxSize().onGloballyPositioned {
+        if (!visibilityReported) {
+            visibilityReported = true
+            onVisible()
+        }
+    }) {
         Image(
             painter = painterResource(R.drawable.splash_music_background),
             contentDescription = null,
@@ -77,17 +75,17 @@ internal fun StartupSplashOverlay(
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(232.dp)) {
                 Image(
-                    painter = painterResource(R.drawable.splash_cassette),
+                    painter = painterResource(R.drawable.sursargam_cassette_foreground),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 )
                 Canvas(Modifier.fillMaxSize()) {
                     val centers = listOf(
-                        Offset(size.width * 0.361f, size.height * 0.574f),
-                        Offset(size.width * 0.639f, size.height * 0.574f),
+                        Offset(size.width * 0.305f, size.height * 0.60f),
+                        Offset(size.width * 0.695f, size.height * 0.60f),
                     )
-                    val radius = size.width * 0.074f
+                    val radius = size.width * 0.052f
                     centers.forEach { center ->
                         repeat(3) { spoke ->
                             val angle = Math.toRadians((reelRotation + spoke * 120f).toDouble())
@@ -102,29 +100,6 @@ internal fun StartupSplashOverlay(
                             drawLine(Color(0xFFFFD9A4), start, end, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
                         }
                     }
-
-                    // Mask the artwork's still frame, then animate that same single waveform in place.
-                    drawRoundRect(
-                        color = Color(0xFF7B351C),
-                        topLeft = Offset(size.width * 0.245f, size.height * 0.306f),
-                        size = Size(size.width * 0.51f, size.height * 0.145f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.018f),
-                    )
-                    val cassetteWave = androidx.compose.ui.graphics.Path()
-                    val waveSamples = 72
-                    repeat(waveSamples + 1) { index ->
-                        val progress = index / waveSamples.toFloat()
-                        val x = size.width * (0.325f + progress * 0.35f)
-                        val y = size.height * (
-                            0.375f + sin(progress * 2f * Math.PI.toFloat() - waveformPhase) * 0.014f
-                        )
-                        if (index == 0) cassetteWave.moveTo(x, y) else cassetteWave.lineTo(x, y)
-                    }
-                    drawPath(
-                        path = cassetteWave,
-                        color = Color(0xFFFFA33D),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.6.dp.toPx(), cap = StrokeCap.Round),
-                    )
                 }
             }
             Spacer(Modifier.height(18.dp))
