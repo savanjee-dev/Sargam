@@ -4,7 +4,6 @@
         <item name="windowSplashScreenBackground">@color/startup_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_cassette</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/startup_background</item>
-        <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.Metrolist</item>
     </style>
     <style name="Theme.Metrolist" parent="android:style/Theme.Material.NoActionBar">

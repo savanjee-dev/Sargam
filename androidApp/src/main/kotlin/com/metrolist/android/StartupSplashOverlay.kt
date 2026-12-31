@@ -51,7 +51,7 @@ internal fun StartupSplashOverlay(
     val waveformPhase by motion.animateFloat(
         initialValue = 0f,
         targetValue = (2f * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing)),
         label = "orangeWaveform",
     )
 
@@ -116,7 +116,7 @@ internal fun StartupSplashOverlay(
                         val progress = index / waveSamples.toFloat()
                         val x = size.width * (0.255f + progress * 0.49f)
                         val y = size.height * (
-                            0.426f + sin(progress * 2f * Math.PI.toFloat() - waveformPhase) * 0.024f
+                            0.426f + sin(progress * 2f * Math.PI.toFloat() - waveformPhase) * 0.018f
                         )
                         if (index == 0) cassetteWave.moveTo(x, y) else cassetteWave.lineTo(x, y)
                     }

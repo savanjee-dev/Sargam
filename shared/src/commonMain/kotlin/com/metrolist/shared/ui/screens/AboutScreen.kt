@@ -95,7 +95,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.developer_photo
-import com.metrolist.shared.generated.resources.logo_foreground
+import com.metrolist.shared.generated.resources.sursargam_cassette_logo
 import com.metrolist.shared.generated.resources.about_creator_name
 import com.metrolist.shared.generated.resources.about_creator_role
 import com.metrolist.shared.generated.resources.about_creator_title
@@ -301,7 +301,7 @@ fun AboutScreen(
                 }
             } else {
                 AppHeaderCard(
-                    logo = painterResource(Res.drawable.logo_foreground),
+                    logo = painterResource(Res.drawable.sursargam_cassette_logo),
                     appName = appName,
                     version = version,
                     architecture = architecture,

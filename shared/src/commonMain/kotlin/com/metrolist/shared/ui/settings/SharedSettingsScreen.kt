@@ -121,6 +121,7 @@ import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
+import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
@@ -247,6 +248,12 @@ internal fun SharedSettingsRegistryScreen(
                 with(LocalDensity.current) { containerWidth.toDp() }.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED ||
                     hingeSplit.splitsPanes
             )
+    // Treat filtered search as a separate Back destination from the default Settings list.
+    // This dedicated handler prevents the Settings host from closing while a query is active.
+    NavigationBackHandler(
+        enabled = !expanded && pageStack.isEmpty() && rootSearchQuery.isNotBlank(),
+        onBack = { rootSearchQuery = "" },
+    )
     Box(
         modifier =
             modifier
@@ -380,8 +387,7 @@ internal fun SharedSettingsRegistryScreen(
             PredictiveNavigationContent(
                 targetState = selectedPageId,
                 previousState = previousPageId,
-                backEnabled = canNavigateBackFromSettings(pageStack, expanded = false) ||
-                    (pageStack.isEmpty() && rootSearchQuery.isNotBlank()),
+                backEnabled = canNavigateBackFromSettings(pageStack, expanded = false),
                 onBack = ::handleCompactBack,
                 modifier = Modifier.fillMaxSize(),
             ) { pageId ->

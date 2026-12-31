@@ -12,13 +12,12 @@ internal class StartupPresentation {
     var avatarReady = true
 
     fun keepSplash(
-        startupReady: Boolean,
         recovering: Boolean,
         restoringBackup: Boolean,
     ): Boolean {
         if (recovering || restoringBackup) return false
-        // The custom splash covers the app while its first screen settles, so the
-        // Android system splash need not wait for avatar or home-cache readiness.
-        return !startupReady || !contentLaidOut
+        // Use Android's normal first-frame handoff; do not hold the native splash
+        // for an additional app-readiness condition before showing the custom splash.
+        return !contentLaidOut
     }
 }

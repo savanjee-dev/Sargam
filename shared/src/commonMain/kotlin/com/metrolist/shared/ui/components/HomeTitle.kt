@@ -42,7 +42,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
-import com.metrolist.shared.generated.resources.logo_foreground
+import com.metrolist.shared.generated.resources.sursargam_cassette_logo
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
@@ -138,7 +138,7 @@ private fun SeasonalLogo(
     season: HolidaySeason?,
     modifier: Modifier,
 ) {
-    val logo = painterResource(Res.drawable.logo_foreground)
+    val logo = painterResource(Res.drawable.sursargam_cassette_logo)
     val colorScheme = MaterialTheme.colorScheme
     val tint = colorScheme.primary
     val onDark = LocalContentColor.current.luminance() > 0.5f

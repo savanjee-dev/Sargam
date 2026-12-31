@@ -159,7 +159,7 @@ class MainActivity : ComponentActivity() {
         try {
             installSplashScreen().setKeepOnScreenCondition {
                 val now = SystemClock.elapsedRealtime()
-                val keep = startupPresentation.keepSplash(app.startup.isReady, recovery.isRecovering, app.restoringBackup)
+                val keep = startupPresentation.keepSplash(recovery.isRecovering, app.restoringBackup)
                 if (!keep && !splashReleased) {
                     splashReleased = true
                     endStartupTrace()
