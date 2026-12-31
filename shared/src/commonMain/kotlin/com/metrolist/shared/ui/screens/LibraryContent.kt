@@ -661,7 +661,12 @@ fun LibraryContent(
                                     isGridView,
                                     { onAutoPlaylistClick(playlist.type) },
                                 ) {
-                                    AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
+                                    AutoPlaylistItem(
+                                        playlist = playlist,
+                                        isGridView = isGridView,
+                                        artworkModifier = sharedArtwork("auto_${playlist.type}"),
+                                        representativeThumbnail = downloadedItems.firstOrNull()?.thumbnail,
+                                    )
                                 }
                             }
                         }
@@ -1017,14 +1022,18 @@ private fun AutoPlaylistItem(
     playlist: LibraryAutoPlaylist,
     isGridView: Boolean,
     artworkModifier: Modifier,
+    representativeThumbnail: String?,
 ) {
+    val dynamicDownloadedCover = representativeThumbnail.takeIf { playlist.type == "downloaded" }
+    val customCover = Settings.shared.collectionCovers[playlist.type]
+    val displayedThumbnail = customCover ?: dynamicDownloadedCover
     if (isGridView) {
         Box(Modifier.fillMaxWidth()) {
             GridCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
+                cover = libraryCover(playlist.type).takeIf { displayedThumbnail == null },
                 title = playlist.title,
                 subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
+                thumbnail = displayedThumbnail,
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
             )
@@ -1033,10 +1042,10 @@ private fun AutoPlaylistItem(
     } else {
         Box(Modifier.fillMaxWidth()) {
             ListCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
+                cover = libraryCover(playlist.type).takeIf { displayedThumbnail == null },
                 title = playlist.title,
                 subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
+                thumbnail = displayedThumbnail,
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
             )
