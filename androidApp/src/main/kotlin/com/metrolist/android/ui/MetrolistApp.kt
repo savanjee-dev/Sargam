@@ -136,6 +136,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import org.jetbrains.compose.resources.painterResource as sharedPainterResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -296,6 +297,7 @@ import com.metrolist.shared.generated.resources.listen_together_guest_choice_mes
 import com.metrolist.shared.generated.resources.listen_together_guest_choice_title
 import com.metrolist.shared.generated.resources.listen_together_guest_queue
 import com.metrolist.shared.generated.resources.listen_together_guest_solo
+import com.metrolist.shared.generated.resources.logo_foreground
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.menu_stop
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
@@ -2311,8 +2313,9 @@ private fun UpdateAvailableLogoRing() {
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                painter = painterResource(R.drawable.sursargam_cassette_foreground),
-                contentDescription = "SurSargam",
+                painter = sharedPainterResource(Res.drawable.logo_foreground),
+                contentDescription = "SurSargam cassette logo",
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primary),
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -2532,8 +2535,9 @@ private fun SurSargamUpdateDialog(
                             )
                         }
                         Image(
-                            painter = painterResource(R.drawable.sursargam_cassette_foreground),
+                            painter = sharedPainterResource(Res.drawable.logo_foreground),
                             contentDescription = "SurSargam cassette logo",
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primary),
                             modifier = Modifier.size(42.dp),
                         )
                     }
