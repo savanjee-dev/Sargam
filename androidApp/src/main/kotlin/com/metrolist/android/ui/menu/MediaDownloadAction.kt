@@ -19,7 +19,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
@@ -71,7 +70,6 @@ internal fun rememberMediaDownloadAction(
     val database: MusicDatabase = koinInject()
     val downloadManager: SongDownloadManager = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
-    val requireDownloadNotifications = rememberDownloadPermissionGate()
     var refreshKey by remember { mutableIntStateOf(0) }
 
     val allDownloaded by remember(item.id, refreshKey) {
@@ -162,40 +160,37 @@ internal fun rememberMediaDownloadAction(
                     }
                 }
             } else {
-                awaitingPermission = true
-                var requestingPermission = true
-                requireDownloadNotifications {
-                    if (item is PlaylistItem) downloadManager.trackPlaylist(item.id)
-                    if (onDownload != null) {
-                        onDownload()
-                    } else {
-                        scope.launch {
-                            try {
-                                val songs =
-                                    if (item is PlaylistItem && !item.isLocal && !item.id.startsWith("auto:")) {
-                                        database.loadPlaylistForDownload(item.id)
-                                    } else {
-                                        loadSongs()
-                                    }
-                                val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
-                                Toast
-                                    .makeText(
-                                        context,
-                                        getPluralString(Res.plurals.queued_downloads, count, count),
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                refreshKey++
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (_: Exception) {
-                                Toast.makeText(context, getString(Res.string.home_load_item_failed, item.title), Toast.LENGTH_SHORT).show()
-                            }
+                if (item is PlaylistItem) downloadManager.trackPlaylist(item.id)
+                if (onDownload != null) {
+                    onDownload()
+                } else {
+                    awaitingPermission = true
+                    scope.launch {
+                        try {
+                            val songs =
+                                if (item is PlaylistItem && !item.isLocal && !item.id.startsWith("auto:")) {
+                                    database.loadPlaylistForDownload(item.id)
+                                } else {
+                                    loadSongs()
+                                }
+                            val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
+                            Toast
+                                .makeText(
+                                    context,
+                                    getPluralString(Res.plurals.queued_downloads, count, count),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            refreshKey++
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (_: Exception) {
+                            Toast.makeText(context, getString(Res.string.home_load_item_failed, item.title), Toast.LENGTH_SHORT).show()
+                        } finally {
+                            awaitingPermission = false
                         }
                     }
-                    awaitingPermission = false
-                    if (!requestingPermission) onDismiss()
                 }
-                requestingPermission = false
+
             }
         },
         isConfirming = { preparingRemoval || awaitingPermission || pendingRemovalIds != null },
