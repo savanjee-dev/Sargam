@@ -1068,7 +1068,8 @@
     <!-- Translators: Option or section label for palette neutral in the Appearance settings. -->
     <string name="theme_palette_neutral">Neutral</string>
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
-    <string name="app_icon_original">Original</string>
+    <string name="app_icon_original">Cassette</string>
+    <string name="app_icon_vinyl">Vinyl</string>
     <string name="app_icon_sargam_glow">Sargam Glow</string>
     <string name="app_icon_raga_sunset">Raga Sunset</string>
     <string name="app_icon_monsoon_melody">Monsoon Melody</string>
