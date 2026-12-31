@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,7 +35,11 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-internal fun StartupSplashOverlay(modifier: Modifier = Modifier) {
+internal fun StartupSplashOverlay(
+    modifier: Modifier = Modifier,
+    onVisible: () -> Unit = {},
+) {
+    var visibilityReported by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val motion = rememberInfiniteTransition(label = "startupSplashMotion")
     val reelRotation by motion.animateFloat(
         initialValue = 0f,
@@ -49,7 +54,14 @@ internal fun StartupSplashOverlay(modifier: Modifier = Modifier) {
         label = "orangeWaveform",
     )
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier.fillMaxSize().onGloballyPositioned {
+            if (!visibilityReported) {
+                visibilityReported = true
+                onVisible()
+            }
+        },
+    ) {
         Image(
             painter = painterResource(R.drawable.splash_music_background),
             contentDescription = null,
@@ -89,6 +101,28 @@ internal fun StartupSplashOverlay(modifier: Modifier = Modifier) {
                             drawLine(Color(0xFFFFD9A4), start, end, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
                         }
                     }
+
+                    // Animate the waveform inside the cassette window; the bitmap alone is static.
+                    val cassetteWave = androidx.compose.ui.graphics.Path()
+                    val waveSamples = 72
+                    repeat(waveSamples + 1) { index ->
+                        val progress = index / waveSamples.toFloat()
+                        val x = size.width * (0.355f + progress * 0.29f)
+                        val y = size.height * (
+                            0.405f + sin(progress * 4f * Math.PI.toFloat() - waveformPhase) * 0.018f
+                        )
+                        if (index == 0) cassetteWave.moveTo(x, y) else cassetteWave.lineTo(x, y)
+                    }
+                    drawPath(
+                        path = cassetteWave,
+                        color = Color(0xFF7B351C),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.8.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                    drawPath(
+                        path = cassetteWave,
+                        color = Color(0xFFFFD9A4),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round),
+                    )
                 }
             }
             Spacer(Modifier.height(18.dp))
