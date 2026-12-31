@@ -77,17 +77,17 @@ internal fun StartupSplashOverlay(
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(232.dp)) {
                 Image(
-                    painter = painterResource(R.drawable.sursargam_cassette_foreground),
+                    painter = painterResource(R.drawable.splash_cassette),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 )
                 Canvas(Modifier.fillMaxSize()) {
                     val centers = listOf(
-                        Offset(size.width * 0.305f, size.height * 0.60f),
-                        Offset(size.width * 0.695f, size.height * 0.60f),
+                        Offset(size.width * 0.361f, size.height * 0.574f),
+                        Offset(size.width * 0.639f, size.height * 0.574f),
                     )
-                    val radius = size.width * 0.052f
+                    val radius = size.width * 0.074f
                     centers.forEach { center ->
                         repeat(3) { spoke ->
                             val angle = Math.toRadians((reelRotation + spoke * 120f).toDouble())
@@ -106,17 +106,17 @@ internal fun StartupSplashOverlay(
                     // Mask the artwork's still frame, then animate that same single waveform in place.
                     drawRoundRect(
                         color = Color(0xFF7B351C),
-                        topLeft = Offset(size.width * 0.162f, size.height * 0.338f),
-                        size = Size(size.width * 0.678f, size.height * 0.16f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.035f),
+                        topLeft = Offset(size.width * 0.245f, size.height * 0.306f),
+                        size = Size(size.width * 0.51f, size.height * 0.145f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.018f),
                     )
                     val cassetteWave = androidx.compose.ui.graphics.Path()
                     val waveSamples = 72
                     repeat(waveSamples + 1) { index ->
                         val progress = index / waveSamples.toFloat()
-                        val x = size.width * (0.255f + progress * 0.49f)
+                        val x = size.width * (0.325f + progress * 0.35f)
                         val y = size.height * (
-                            0.426f + sin(progress * 2f * Math.PI.toFloat() - waveformPhase) * 0.018f
+                            0.375f + sin(progress * 2f * Math.PI.toFloat() - waveformPhase) * 0.014f
                         )
                         if (index == 0) cassetteWave.moveTo(x, y) else cassetteWave.lineTo(x, y)
                     }
