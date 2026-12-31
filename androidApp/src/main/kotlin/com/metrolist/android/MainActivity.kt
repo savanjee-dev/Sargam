@@ -90,6 +90,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import org.koin.android.ext.android.get
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
@@ -338,6 +339,13 @@ class MainActivity : ComponentActivity() {
             ) {
                 val app = application as App
                 var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
+                var showStartupSplash by remember { mutableStateOf(app.onboardingManager.isComplete) }
+                LaunchedEffect(onboardingComplete) {
+                    if (onboardingComplete && showStartupSplash) {
+                        kotlinx.coroutines.delay(1_350)
+                        showStartupSplash = false
+                    }
+                }
                 Box(Modifier.fillMaxSize().onGloballyPositioned { startupPresentation.contentLaidOut = true }) {
                     if (onboardingComplete) {
                         MetrolistApp(
@@ -373,6 +381,9 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                    }
+                    if (showStartupSplash && onboardingComplete) {
+                        StartupSplashOverlay(Modifier.fillMaxSize())
                     }
                 }
             }
