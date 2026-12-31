@@ -2548,7 +2548,7 @@ private fun SurSargamUpdateDialog(
                             )
                             Text(
                                 text = "SAVAN",
-                                modifier = Modifier.offset(y = (-3).dp),
+                                modifier = Modifier,
                                 color = colors.primary,
                                 fontSize = 4.5.sp,
                                 fontWeight = FontWeight.SemiBold,
