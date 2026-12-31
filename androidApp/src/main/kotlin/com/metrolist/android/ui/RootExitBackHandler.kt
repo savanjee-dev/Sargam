@@ -1,5 +1,6 @@
 package com.metrolist.android.ui
 
+import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
@@ -39,7 +40,11 @@ internal fun RootExitBackHandler(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding)
-            setBackgroundResource(com.google.android.material.R.drawable.mtrl_popupmenu_background)
+            setBackground(GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(0xE633241D.toInt())
+                cornerRadius = 28 * density
+            })
             elevation = 8 * density
         }
         val iconView = ImageView(context).apply {
