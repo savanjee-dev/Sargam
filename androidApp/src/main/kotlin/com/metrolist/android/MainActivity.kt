@@ -343,7 +343,7 @@ class MainActivity : ComponentActivity() {
                 var startupSplashVisible by remember { mutableStateOf(false) }
                 LaunchedEffect(onboardingComplete, startupSplashVisible, showStartupSplash) {
                     if (onboardingComplete && showStartupSplash && startupSplashVisible) {
-                        delay(2_500)
+                        delay(4_500)
                         showStartupSplash = false
                     }
                 }
