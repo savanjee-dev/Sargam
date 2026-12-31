@@ -27,14 +27,15 @@ internal fun RootExitBackHandler(
     val context = LocalContext.current
     val resources = LocalResources.current
     val message = stringResource(Res.string.back_again_to_exit)
-    val toast = remember(context, message, confirmation) {
+    val selectedIcon = AppIcon.fromPreference(Settings.shared.appIcon)
+    val toast = remember(context, message, confirmation, selectedIcon) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).apply {
-            val selectedIcon = AppIcon.fromPreference(Settings.shared.appIcon)
             val icon = resources.getDrawable(IconUtils.iconResource(context, selectedIcon), context.theme)
-            icon?.setBounds(0, 0, 48, 48)
+            val iconSize = (24 * resources.displayMetrics.density).toInt()
+            icon?.setBounds(0, 0, iconSize, iconSize)
             val content = SpannableString("  $message")
             if (icon != null) {
-                content.setSpan(ImageSpan(icon, ImageSpan.ALIGN_BOTTOM), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                content.setSpan(ImageSpan(icon, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             setText(content)
         }
