@@ -2311,8 +2311,8 @@ private fun UpdateAvailableLogoRing() {
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = stringResource(Res.string.update_pending),
+                painter = painterResource(R.drawable.sursargam_cassette_foreground),
+                contentDescription = "SurSargam",
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -2456,7 +2456,7 @@ private fun SurSargamUpdateDialog(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = LinearEasing),
+            animation = tween(durationMillis = 1600, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "update-popup-wave-phase",
@@ -2516,7 +2516,7 @@ private fun SurSargamUpdateDialog(
                             val samples = 240
                             repeat(samples + 1) { index ->
                                 val angle = (2f * PI.toFloat() * index / samples)
-                                val ripple = sin(angle * 9f + wavePhase) * 2.2.dp.toPx()
+                                val ripple = sin(angle * 9f + wavePhase) * 3.2.dp.toPx()
                                 val radius = baseRadius + ripple
                                 val point = Offset(
                                     center.x + cos(angle) * radius,

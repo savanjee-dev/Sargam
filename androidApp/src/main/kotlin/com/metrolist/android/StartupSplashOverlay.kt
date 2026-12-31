@@ -109,7 +109,7 @@ internal fun StartupSplashOverlay(
                         val progress = index / waveSamples.toFloat()
                         val x = size.width * (0.355f + progress * 0.29f)
                         val y = size.height * (
-                            0.405f + sin(progress * 4f * Math.PI.toFloat() - waveformPhase) * 0.018f
+                            0.405f + sin(progress * 4f * Math.PI.toFloat() - waveformPhase) * 0.028f
                         )
                         if (index == 0) cassetteWave.moveTo(x, y) else cassetteWave.lineTo(x, y)
                     }
