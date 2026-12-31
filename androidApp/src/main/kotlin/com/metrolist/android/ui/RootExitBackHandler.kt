@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back_again_to_exit
@@ -21,10 +22,11 @@ internal fun RootExitBackHandler(
 ) {
     val confirmation = remember(enabled) { BackExitConfirmation() }
     val context = LocalContext.current
+    val resources = LocalResources.current
     val message = stringResource(Res.string.back_again_to_exit)
     val toast = remember(context, message, confirmation) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).apply {
-            val icon = context.getDrawable(android.R.drawable.ic_dialog_info)
+            val icon = resources.getDrawable(android.R.drawable.ic_dialog_info, context.theme)
             icon?.setBounds(0, 0, 48, 48)
             val content = SpannableString("  $message")
             if (icon != null) {
