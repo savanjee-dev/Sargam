@@ -1079,7 +1079,7 @@ class LibraryViewModel(
                     )
                 }
                 val downloads =
-                    (downloadedSongIds?.first()?.let { dao.getSongsByIds(it.toList()) } ?: dao.storedDownloadSongs())
+                    dao.storedDownloadSongs()
                         .filterNot { it.song.isEpisode }
                 localDownloadedSongs =
                     downloads.map { it.toLibrarySongItem() }.withDownloadsPlayable(downloads.mapTo(mutableSetOf(), Song::id))
