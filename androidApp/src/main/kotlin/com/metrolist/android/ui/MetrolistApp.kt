@@ -2452,14 +2452,14 @@ private fun SurSargamUpdateDialog(
 ) {
     val colors = MaterialTheme.colorScheme
     val transition = rememberInfiniteTransition(label = "update-popup-ring")
-    val ringRotation by transition.animateFloat(
+    val wavePhase by transition.animateFloat(
         initialValue = 0f,
-        targetValue = 360f,
+        targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5200, easing = LinearEasing),
+            animation = tween(durationMillis = 2200, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "update-popup-ring-rotation",
+        label = "update-popup-wave-phase",
     )
     val sections = remember(release.version, release.body) { release.changelogSections() }
 
@@ -2502,13 +2502,35 @@ private fun SurSargamUpdateDialog(
                         )
                     }
                     Box(modifier = Modifier.size(62.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(
-                            progress = 0.76f,
-                            modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = ringRotation },
-                            color = colors.tertiary,
-                            trackColor = colors.tertiaryContainer,
-                            strokeWidth = 4.dp,
-                        )
+                        Canvas(Modifier.fillMaxSize()) {
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            val baseRadius = size.minDimension * 0.405f
+                            val strokeWidth = 3.5.dp.toPx()
+                            drawCircle(
+                                color = colors.tertiaryContainer,
+                                radius = baseRadius,
+                                center = center,
+                                style = Stroke(width = strokeWidth),
+                            )
+                            val wavePath = Path()
+                            val samples = 240
+                            repeat(samples + 1) { index ->
+                                val angle = (2f * PI.toFloat() * index / samples)
+                                val ripple = sin(angle * 9f + wavePhase) * 2.2.dp.toPx()
+                                val radius = baseRadius + ripple
+                                val point = Offset(
+                                    center.x + cos(angle) * radius,
+                                    center.y + sin(angle) * radius,
+                                )
+                                if (index == 0) wavePath.moveTo(point.x, point.y) else wavePath.lineTo(point.x, point.y)
+                            }
+                            wavePath.close()
+                            drawPath(
+                                path = wavePath,
+                                color = colors.tertiary,
+                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                            )
+                        }
                         Image(
                             painter = painterResource(R.drawable.sursargam_cassette_foreground),
                             contentDescription = "SurSargam cassette logo",
