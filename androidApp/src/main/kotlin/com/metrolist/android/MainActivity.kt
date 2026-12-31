@@ -150,7 +150,7 @@ class MainActivity : ComponentActivity() {
         val app = application as App
         val recovery = app.recovery
         val startedAt = SystemClock.elapsedRealtime()
-        startupPresentation = StartupPresentation(startedAt)
+        startupPresentation = StartupPresentation()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             Trace.beginAsyncSection("Metrolist.startup.firstFrame", hashCode())
             startupTraceOpen = true
@@ -159,7 +159,7 @@ class MainActivity : ComponentActivity() {
         try {
             installSplashScreen().setKeepOnScreenCondition {
                 val now = SystemClock.elapsedRealtime()
-                val keep = startupPresentation.keepSplash(now, app.startup.isReady, recovery.isRecovering, app.restoringBackup)
+                val keep = startupPresentation.keepSplash(app.startup.isReady, recovery.isRecovering, app.restoringBackup)
                 if (!keep && !splashReleased) {
                     splashReleased = true
                     endStartupTrace()
@@ -340,9 +340,10 @@ class MainActivity : ComponentActivity() {
                 val app = application as App
                 var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
                 var showStartupSplash by remember { mutableStateOf(app.onboardingManager.isComplete) }
-                LaunchedEffect(onboardingComplete) {
-                    if (onboardingComplete && showStartupSplash) {
-                        delay(4_500)
+                var startupSplashVisible by remember { mutableStateOf(false) }
+                LaunchedEffect(onboardingComplete, startupSplashVisible, showStartupSplash) {
+                    if (onboardingComplete && showStartupSplash && startupSplashVisible) {
+                        delay(3_000)
                         showStartupSplash = false
                     }
                 }
@@ -383,7 +384,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     if (showStartupSplash && onboardingComplete) {
-                        StartupSplashOverlay(Modifier.fillMaxSize())
+                        StartupSplashOverlay(
+                            modifier = Modifier.fillMaxSize(),
+                            onVisible = { startupSplashVisible = true },
+                        )
                     }
                 }
             }
