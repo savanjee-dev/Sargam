@@ -84,8 +84,8 @@ internal fun StartupSplashOverlay(
                 )
                 Canvas(Modifier.fillMaxSize()) {
                     val centers = listOf(
-                        Offset(size.width * 0.324f, size.height * 0.605f),
-                        Offset(size.width * 0.691f, size.height * 0.605f),
+                        Offset(size.width * 0.305f, size.height * 0.60f),
+                        Offset(size.width * 0.695f, size.height * 0.60f),
                     )
                     val radius = size.width * 0.052f
                     centers.forEach { center ->
@@ -106,8 +106,8 @@ internal fun StartupSplashOverlay(
                     // Mask the artwork's still frame, then animate that same single waveform in place.
                     drawRoundRect(
                         color = Color(0xFF7B351C),
-                        topLeft = Offset(size.width * 0.172f, size.height * 0.336f),
-                        size = Size(size.width * 0.668f, size.height * 0.18f),
+                        topLeft = Offset(size.width * 0.162f, size.height * 0.338f),
+                        size = Size(size.width * 0.678f, size.height * 0.16f),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.035f),
                     )
                     val cassetteWave = androidx.compose.ui.graphics.Path()
