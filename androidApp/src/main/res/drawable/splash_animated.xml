@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/splash_soundwaves">
+    android:drawable="@drawable/splash_cassette">
     <target
-        android:name="wave_shadow"
+        android:name="left_reel"
+        android:animation="@animator/splash_reel_rotation" />
+    <target
+        android:name="right_reel"
+        android:animation="@animator/splash_reel_rotation" />
+    <target
+        android:name="waveform"
         android:animation="@animator/splash_wave_slow" />
-    <target
-        android:name="wave_cyan"
-        android:animation="@animator/splash_wave_slow" />
-    <target
-        android:name="wave_purple"
-        android:animation="@animator/splash_wave_pulse" />
 </animated-vector>
