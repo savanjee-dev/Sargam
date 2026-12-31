@@ -2,9 +2,9 @@
 <resources>
     <style name="Theme.Metrolist.Starting" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/startup_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_animated</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/startup_background</item>
-        <item name="windowSplashScreenAnimationDuration">2100</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.Metrolist</item>
     </style>
     <style name="Theme.Metrolist" parent="android:style/Theme.Material.NoActionBar">
