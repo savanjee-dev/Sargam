@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - test/sursargam-1.0.18-test-5
+      - test/sursargam-1.0.18-test-6
 
 concurrency:
   # Dispatched APK builds get their own group so pushes to main cannot cancel them.
@@ -27,7 +27,7 @@ jobs:
       artifact-name: SurSargam-APK
       publish-release: false
       require-signing: true
-      app-version: 1.0.18-test-5
+      app-version: 1.0.18-test-6
       cache-read-only: false
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
