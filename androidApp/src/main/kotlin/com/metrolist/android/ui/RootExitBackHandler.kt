@@ -12,6 +12,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back_again_to_exit
+import com.metrolist.android.utils.IconUtils
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.settings.AppIcon
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import org.jetbrains.compose.resources.stringResource
 
@@ -26,7 +29,8 @@ internal fun RootExitBackHandler(
     val message = stringResource(Res.string.back_again_to_exit)
     val toast = remember(context, message, confirmation) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).apply {
-            val icon = resources.getDrawable(android.R.drawable.ic_dialog_info, context.theme)
+            val selectedIcon = AppIcon.fromPreference(Settings.shared.appIcon)
+            val icon = resources.getDrawable(IconUtils.iconResource(context, selectedIcon), context.theme)
             icon?.setBounds(0, 0, 48, 48)
             val content = SpannableString("  $message")
             if (icon != null) {
