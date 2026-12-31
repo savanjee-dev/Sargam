@@ -44,13 +44,12 @@ internal fun StartupSplashOverlay(
     val motion = rememberInfiniteTransition(label = "startupSplashMotion")
     // Drive all cassette motion from one clock to avoid independent animation
     // invalidations and keep the waveform and reels synchronised.
-    val animationPhase by motion.animateFloat(
+    val animationPhase = motion.animateFloat(
         initialValue = 0f,
         targetValue = (2f * Math.PI).toFloat(),
         animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
         label = "cassetteMotion",
     )
-    val reelRotation = animationPhase * (360f / (2f * Math.PI.toFloat()))
 
     Box(modifier = modifier.fillMaxSize().onGloballyPositioned {
         if (!visibilityReported) {
@@ -78,6 +77,10 @@ internal fun StartupSplashOverlay(
                     modifier = Modifier.fillMaxSize(),
                 )
                 Canvas(Modifier.fillMaxSize()) {
+                    // Read animated state in the draw phase so each frame redraws the
+                    // cassette without recomposing the surrounding splash layout.
+                    val phase = animationPhase.value
+                    val reelRotation = phase * (360f / (2f * Math.PI.toFloat()))
                     val centers = listOf(
                         Offset(size.width * 0.305f, size.height * 0.60f),
                         Offset(size.width * 0.695f, size.height * 0.60f),
@@ -108,8 +111,8 @@ internal fun StartupSplashOverlay(
                     repeat(samples) { index ->
                         val progress = index / (samples - 1f)
                         val x = waveLeft + (waveRight - waveLeft) * progress
-                        val primary = sin(progress * 5.5f * Math.PI.toFloat() - animationPhase * 1.8f)
-                        val detail = sin(progress * 11f * Math.PI.toFloat() - animationPhase * 2.7f) * 0.24f
+                        val primary = sin(progress * 5.5f * Math.PI.toFloat() - phase * 1.8f)
+                        val detail = sin(progress * 11f * Math.PI.toFloat() - phase * 2.7f) * 0.24f
                         val y = waveCenterY - (primary + detail) * waveAmplitude
                         if (index == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
                     }
