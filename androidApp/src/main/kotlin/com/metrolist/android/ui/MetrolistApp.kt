@@ -156,6 +156,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.offset as offsetConstraints
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import androidx.core.net.toUri
@@ -1993,7 +1994,7 @@ fun MetrolistApp(
                                                     }
                                                 }.layout { measurable, constraints ->
                                                     val start = miniPlayerRailPadding().roundToPx()
-                                                    val child = measurable.measure(constraints.offset(horizontal = -start))
+                                                    val child = measurable.measure(constraints.offsetConstraints(horizontal = -start))
                                                     layout(child.width + start, child.height) { child.placeRelative(start, 0) }
                                                 },
                                     )
