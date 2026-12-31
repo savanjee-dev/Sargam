@@ -42,18 +42,15 @@ internal fun StartupSplashOverlay(
 ) {
     var visibilityReported by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val motion = rememberInfiniteTransition(label = "startupSplashMotion")
-    val reelRotation by motion.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing)),
-        label = "cassetteReels",
-    )
-    val waveformPhase by motion.animateFloat(
+    // Drive all cassette motion from one clock to avoid independent animation
+    // invalidations and keep the waveform and reels synchronised.
+    val animationPhase by motion.animateFloat(
         initialValue = 0f,
         targetValue = (2f * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing)),
-        label = "orangeWaveform",
+        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
+        label = "cassetteMotion",
     )
+    val reelRotation = animationPhase * (360f / (2f * Math.PI.toFloat()))
 
     Box(modifier = modifier.fillMaxSize().onGloballyPositioned {
         if (!visibilityReported) {
@@ -100,6 +97,31 @@ internal fun StartupSplashOverlay(
                             drawLine(Color(0xFFFFD9A4), start, end, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
                         }
                     }
+
+                    // Flowing waveform drawn inside the cassette display window.
+                    val waveLeft = size.width * 0.265f
+                    val waveRight = size.width * 0.735f
+                    val waveCenterY = size.height * 0.382f
+                    val waveAmplitude = size.height * 0.045f
+                    val samples = 56
+                    val wavePath = androidx.compose.ui.graphics.Path()
+                    repeat(samples) { index ->
+                        val progress = index / (samples - 1f)
+                        val x = waveLeft + (waveRight - waveLeft) * progress
+                        val primary = sin(progress * 5.5f * Math.PI.toFloat() - animationPhase * 1.8f)
+                        val detail = sin(progress * 11f * Math.PI.toFloat() - animationPhase * 2.7f) * 0.24f
+                        val y = waveCenterY - (primary + detail) * waveAmplitude
+                        if (index == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
+                    }
+                    drawPath(
+                        path = wavePath,
+                        color = Color(0xFFFFA33D),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(
+                            width = 2.4.dp.toPx(),
+                            cap = StrokeCap.Round,
+                            join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                        ),
+                    )
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -118,21 +140,6 @@ internal fun StartupSplashOverlay(
                 letterSpacing = 1.1.sp,
             )
             Spacer(Modifier.height(22.dp))
-            Canvas(Modifier.size(width = 184.dp, height = 34.dp)) {
-                val count = 25
-                val gap = 4.dp.toPx()
-                val barWidth = (size.width - gap * (count - 1)) / count
-                repeat(count) { index ->
-                    val amplitude = abs(sin(waveformPhase + index * 0.48f))
-                    val barHeight = 5.dp.toPx() + amplitude * 25.dp.toPx()
-                    drawRoundRect(
-                        color = Color(0xFFFFA33D),
-                        topLeft = Offset(index * (barWidth + gap), (size.height - barHeight) / 2f),
-                        size = Size(barWidth, barHeight),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth / 2f),
-                    )
-                }
-            }
         }
     }
 }
