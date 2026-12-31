@@ -99,6 +99,13 @@ internal fun StartupSplashOverlay(modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp,
             )
+            Spacer(Modifier.height(5.dp))
+            Text(
+                text = "The cassette era begins.",
+                color = Color(0xFFE8C8A1),
+                fontSize = 13.sp,
+                letterSpacing = 1.1.sp,
+            )
             Spacer(Modifier.height(22.dp))
             Canvas(Modifier.size(width = 184.dp, height = 34.dp)) {
                 val count = 25
