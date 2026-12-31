@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - test/sursargam-1.0.18-test-3
+      - test/sursargam-1.0.18-test-5
 
 concurrency:
   # Dispatched APK builds get their own group so pushes to main cannot cancel them.
@@ -18,16 +18,16 @@ jobs:
     permissions:
       contents: write
     with:
-      # Internal Test-4 build only. Keep verification and signing enabled; never publish a release.
+      # Internal Test-5 build only. Keep verification and signing enabled; never publish a release.
       run-verification: true
-      # Temporary Test-4 validation build: KtLint reports pre-existing formatting violations after ktlintFormat.
+      # Temporary Test-5 validation build: KtLint reports pre-existing formatting violations after ktlintFormat.
       skip-ktlint: true
       variant: foss
       upload-artifact: true
       artifact-name: SurSargam-APK
       publish-release: false
       require-signing: true
-      app-version: 1.0.18-test-4
+      app-version: 1.0.18-test-5
       cache-read-only: false
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),
