@@ -226,6 +226,8 @@ internal fun SharedSettingsRegistryScreen(
 
     fun closePage() {
         highlightedItemId = null
+        // Returning to the settings root starts with its default page/search state instead of restoring stale search results.
+        compactStateHolder.removeState("settingsRoot")
         pageStack = pageStack.dropLast(1)
     }
 
