@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -155,14 +157,25 @@ private fun SeasonalLogo(
         }
     }
     val hat = remember { hatPath() }
-    Canvas(modifier) {
-        when (season) {
-            HolidaySeason.CHRISTMAS -> drawSnow(progress.value, snow)
-            HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks)
-            null -> Unit
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            when (season) {
+                HolidaySeason.CHRISTMAS -> drawSnow(progress.value, snow)
+                HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks)
+                null -> Unit
+            }
+            with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
+            if (season == HolidaySeason.CHRISTMAS) drawHat(hat)
         }
-        with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
-        if (season == HolidaySeason.CHRISTMAS) drawHat(hat)
+        Text(
+            text = "SAVAN",
+            modifier = Modifier.offset(y = (-3).dp),
+            color = tint,
+            fontSize = 5.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.65.sp,
+            maxLines = 1,
+        )
     }
 }
 
