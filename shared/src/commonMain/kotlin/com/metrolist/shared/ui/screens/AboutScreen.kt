@@ -819,12 +819,26 @@ private fun AppHeaderCard(
                 color = tileColors.primaryContainer,
                 modifier = Modifier.size(112.dp),
             ) {
-                Image(
-                    painter = logo,
-                    contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(tileColors.onPrimaryContainer, BlendMode.SrcIn),
-                    modifier = Modifier.padding(12.dp),
-                )
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = logo,
+                        contentDescription = stringResource(Res.string.app_name),
+                        colorFilter = ColorFilter.tint(tileColors.onPrimaryContainer, BlendMode.SrcIn),
+                        modifier = Modifier.padding(12.dp),
+                    )
+                    Text(
+                        text = "SAVAN",
+                        modifier = Modifier.offset(y = (-9).dp),
+                        color = tileColors.onPrimaryContainer,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.1.sp,
+                        maxLines = 1,
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
