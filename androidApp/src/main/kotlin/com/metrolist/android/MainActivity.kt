@@ -342,7 +342,7 @@ class MainActivity : ComponentActivity() {
                 var showStartupSplash by remember { mutableStateOf(app.onboardingManager.isComplete) }
                 LaunchedEffect(onboardingComplete) {
                     if (onboardingComplete && showStartupSplash) {
-                        delay(1_350)
+                        delay(4_500)
                         showStartupSplash = false
                     }
                 }
