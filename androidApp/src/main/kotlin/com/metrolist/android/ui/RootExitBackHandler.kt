@@ -1,6 +1,9 @@
 package com.metrolist.android.ui
 
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ImageSpan
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,7 +22,17 @@ internal fun RootExitBackHandler(
     val confirmation = remember(enabled) { BackExitConfirmation() }
     val context = LocalContext.current
     val message = stringResource(Res.string.back_again_to_exit)
-    val toast = remember(context, message, confirmation) { Toast.makeText(context, message, Toast.LENGTH_SHORT) }
+    val toast = remember(context, message, confirmation) {
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).apply {
+            val icon = context.getDrawable(android.R.drawable.ic_dialog_info)
+            icon?.setBounds(0, 0, 48, 48)
+            val content = SpannableString("  $message")
+            if (icon != null) {
+                content.setSpan(ImageSpan(icon, ImageSpan.ALIGN_BOTTOM), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            setText(content)
+        }
+    }
     LifecycleResumeEffect(confirmation, toast) {
         onPauseOrDispose {
             confirmation.reset()
