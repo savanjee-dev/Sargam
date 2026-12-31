@@ -665,7 +665,7 @@ fun LibraryContent(
                                         playlist = playlist,
                                         isGridView = isGridView,
                                         artworkModifier = sharedArtwork("auto_${playlist.type}"),
-                                        representativeThumbnail = downloadedItems.firstOrNull()?.thumbnail,
+                                        representativeThumbnail = downloadedItems.firstOrNull { !it.thumbnail.isNullOrBlank() }?.thumbnail,
                                     )
                                 }
                             }
