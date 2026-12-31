@@ -2509,7 +2509,11 @@ private fun SurSargamUpdateDialog(
                             trackColor = colors.tertiaryContainer,
                             strokeWidth = 4.dp,
                         )
-                        Text("♫", style = MaterialTheme.typography.headlineMedium, color = colors.primary)
+                        Image(
+                            painter = painterResource(R.drawable.sursargam_cassette_foreground),
+                            contentDescription = "SurSargam cassette logo",
+                            modifier = Modifier.size(42.dp),
+                        )
                     }
                 }
 
@@ -2580,7 +2584,11 @@ private fun SurSargamUpdateDialog(
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) {
                     Text(stringResource(Res.string.updates_action), fontWeight = FontWeight.SemiBold)
-                    Text("  ↓", fontWeight = FontWeight.Bold)
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Download,
+                        contentDescription = null,
+                        modifier = Modifier.padding(start = 6.dp).size(18.dp),
+                    )
                 }
                 TextButton(
                     onClick = onDismiss,
