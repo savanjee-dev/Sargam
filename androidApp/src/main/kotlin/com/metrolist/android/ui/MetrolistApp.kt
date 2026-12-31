@@ -2534,12 +2534,26 @@ private fun SurSargamUpdateDialog(
                                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                             )
                         }
-                        Image(
-                            painter = sharedPainterResource(Res.drawable.sursargam_cassette_logo),
-                            contentDescription = "SurSargam cassette logo",
-                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primary),
+                        Box(
                             modifier = Modifier.size(42.dp),
-                        )
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                painter = sharedPainterResource(Res.drawable.sursargam_cassette_logo),
+                                contentDescription = "SurSargam cassette logo",
+                                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primary),
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Text(
+                                text = "SAVAN",
+                                modifier = Modifier.offset(y = (-3).dp),
+                                color = colors.primary,
+                                fontSize = 4.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.45.sp,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
 
