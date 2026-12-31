@@ -831,7 +831,7 @@ private fun AppHeaderCard(
                     )
                     Text(
                         text = "SAVAN",
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier.align(Alignment.Center).offset(y = (-2).dp),
                         color = tileColors.onPrimaryContainer,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.SemiBold,
