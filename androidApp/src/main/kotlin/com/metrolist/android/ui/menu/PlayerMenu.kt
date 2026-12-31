@@ -63,7 +63,6 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.launchSystemEqualizer
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
-import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
@@ -181,7 +180,6 @@ fun PlayerMenu(
     val deleteUploadAction = currentSong?.toSongItem()?.let { rememberDeleteUploadAction(it, database, onDismiss) }
     val downloadManager: SongDownloadManager = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
-    val requireDownloadNotifications = rememberDownloadPermissionGate()
     val listenTogetherManager = LocalListenTogetherManager.current
     val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
         ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
@@ -513,13 +511,18 @@ fun PlayerMenu(
                                                                     onDismiss()
                                                                 }
                                                             } else {
-                                                                requireDownloadNotifications {
-                                                                    coroutineScope.launch {
-                                                                        val ok = downloadManager.download(song)
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    getString(Res.string.adding_to_downloads),
+                                                                    Toast.LENGTH_SHORT,
+                                                                ).show()
+                                                                coroutineScope.launch {
+                                                                    try {
+                                                                        val accepted = downloadManager.download(song)
                                                                         Toast
                                                                             .makeText(
                                                                                 context,
-                                                                                if (ok) {
+                                                                                if (accepted) {
                                                                                     getString(
                                                                                         Res.string.queued_song,
                                                                                         song.title,
@@ -529,7 +532,16 @@ fun PlayerMenu(
                                                                                 },
                                                                                 Toast.LENGTH_SHORT,
                                                                             ).show()
-                                                                        if (ok) downloadRefreshKey++
+                                                                        if (accepted) downloadRefreshKey++
+                                                                    } catch (error: kotlinx.coroutines.CancellationException) {
+                                                                        throw error
+                                                                    } catch (error: Exception) {
+                                                                        Toast.makeText(
+                                                                            context,
+                                                                            getString(Res.string.could_not_queue_download),
+                                                                            Toast.LENGTH_LONG,
+                                                                        ).show()
+                                                                        android.util.Log.e("SurSargamDownload", "Could not queue player song download", error)
                                                                     }
                                                                 }
                                                                 onDismiss()
