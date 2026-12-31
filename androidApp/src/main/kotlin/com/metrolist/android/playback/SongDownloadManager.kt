@@ -149,11 +149,28 @@ class SongDownloadManager(
 
     suspend fun download(song: SongItem): Boolean =
         withContext(Dispatchers.IO) {
-            if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) return@withContext false
-            val added = enqueue(listOf(song))
+            if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) {
+                return@withContext false
+            }
+
+            // Enqueue is idempotent for an already queued/running song. Even when no new
+            // queue row is added, make sure the worker is running for all runnable requests.
+            enqueue(listOf(song))
             persistence.flush()
-            if (added == 0) return@withContext false
-            !hasRunnableDownloads() || DownloadService.start(context)
+
+            val requestIsPending =
+                synchronized(queueLock) {
+                    readQueue().any {
+                        it.song.id == song.id &&
+                            (it.state == DownloadQueueState.QUEUED || it.state == DownloadQueueState.RUNNING)
+                    }
+                }
+            if (!requestIsPending) return@withContext false
+
+            if (hasRunnableDownloads() && !DownloadService.start(context)) {
+                return@withContext false
+            }
+            true
         }
 
     suspend fun downloadAll(
