@@ -18,14 +18,14 @@ jobs:
     permissions:
       contents: write
     with:
-      # Internal Test-3 build only. Keep verification and signing enabled; never publish a release.
+      # Internal Test-4 build only. Keep verification and signing enabled; never publish a release.
       run-verification: true
       variant: foss
       upload-artifact: true
       artifact-name: SurSargam-APK
       publish-release: false
       require-signing: true
-      app-version: 1.0.18-test-3
+      app-version: 1.0.18-test-4
       cache-read-only: false
     secrets:
       # The existing signing setup stores the JKS as KEYSTORE_PATH (Base64),

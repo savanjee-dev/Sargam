@@ -84,8 +84,8 @@ internal fun StartupSplashOverlay(
                 )
                 Canvas(Modifier.fillMaxSize()) {
                     val centers = listOf(
-                        Offset(size.width * 0.305f, size.height * 0.60f),
-                        Offset(size.width * 0.695f, size.height * 0.60f),
+                        Offset(size.width * 0.324f, size.height * 0.605f),
+                        Offset(size.width * 0.691f, size.height * 0.605f),
                     )
                     val radius = size.width * 0.052f
                     centers.forEach { center ->
@@ -103,26 +103,27 @@ internal fun StartupSplashOverlay(
                         }
                     }
 
-                    // Animate the waveform inside the cassette window; the bitmap alone is static.
+                    // Mask the artwork's still frame, then animate that same single waveform in place.
+                    drawRoundRect(
+                        color = Color(0xFF7B351C),
+                        topLeft = Offset(size.width * 0.172f, size.height * 0.336f),
+                        size = Size(size.width * 0.668f, size.height * 0.18f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.035f),
+                    )
                     val cassetteWave = androidx.compose.ui.graphics.Path()
                     val waveSamples = 72
                     repeat(waveSamples + 1) { index ->
                         val progress = index / waveSamples.toFloat()
-                        val x = size.width * (0.355f + progress * 0.29f)
+                        val x = size.width * (0.255f + progress * 0.49f)
                         val y = size.height * (
-                            0.405f + sin(progress * 4f * Math.PI.toFloat() - waveformPhase) * 0.028f
+                            0.426f + sin(progress * 2f * Math.PI.toFloat() - waveformPhase) * 0.024f
                         )
                         if (index == 0) cassetteWave.moveTo(x, y) else cassetteWave.lineTo(x, y)
                     }
                     drawPath(
                         path = cassetteWave,
-                        color = Color(0xFF7B351C),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.8.dp.toPx(), cap = StrokeCap.Round),
-                    )
-                    drawPath(
-                        path = cassetteWave,
-                        color = Color(0xFFFFD9A4),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round),
+                        color = Color(0xFFFFA33D),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.6.dp.toPx(), cap = StrokeCap.Round),
                     )
                 }
             }

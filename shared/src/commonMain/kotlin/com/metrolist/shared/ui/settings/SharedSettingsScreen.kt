@@ -189,6 +189,8 @@ internal fun SharedSettingsRegistryScreen(
     var pageStack by rememberSaveable {
         mutableStateOf(host.initialPage?.let { listOf(it.name) }.orEmpty())
     }
+    // The root search is a distinct Back step: detail -> filtered search -> default settings -> Home.
+    var rootSearchQuery by rememberSaveable { mutableStateOf("") }
     var highlightedItemId by rememberSaveable { mutableStateOf<String?>(null) }
     val registry = registryFactory(settingsRevision)
     LaunchedEffect(host.initialPage, registry) {
@@ -226,8 +228,15 @@ internal fun SharedSettingsRegistryScreen(
 
     fun closePage() {
         highlightedItemId = null
-        // Keep the root saveable state so Back returns to the exact search query and results.
         pageStack = pageStack.dropLast(1)
+    }
+
+    fun handleCompactBack() {
+        when {
+            pageStack.isNotEmpty() -> closePage()
+            rootSearchQuery.isNotBlank() -> rootSearchQuery = ""
+            else -> closeSettings()
+        }
     }
 
     var containerWidth by remember { mutableIntStateOf(0) }
@@ -339,7 +348,9 @@ internal fun SharedSettingsRegistryScreen(
                     CompactSettingsHome(
                         registry = registry,
                         listState = homeListState,
-                        host = host.copy(onClose = ::closeSettings),
+                        host = host.copy(onClose = ::handleCompactBack),
+                        query = rootSearchQuery,
+                        onQueryChange = { rootSearchQuery = it },
                         onPageSelected = { openPage(it) },
                         onSearchResultSelected = { resultPageId, resultItemId ->
                             openPage(resultPageId, highlightedId = resultItemId)
@@ -369,8 +380,9 @@ internal fun SharedSettingsRegistryScreen(
             PredictiveNavigationContent(
                 targetState = selectedPageId,
                 previousState = previousPageId,
-                backEnabled = canNavigateBackFromSettings(pageStack, expanded = false),
-                onBack = ::closePage,
+                backEnabled = canNavigateBackFromSettings(pageStack, expanded = false) ||
+                    (pageStack.isEmpty() && rootSearchQuery.isNotBlank()),
+                onBack = ::handleCompactBack,
                 modifier = Modifier.fillMaxSize(),
             ) { pageId ->
                 compactStateHolder.SaveableStateProvider(pageId?.name ?: "settingsRoot") {
@@ -396,6 +408,8 @@ private fun CompactSettingsHome(
     registry: SettingsUiRegistry,
     listState: LazyListState,
     host: SharedSettingsHost,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
 ) {
@@ -443,6 +457,8 @@ private fun CompactSettingsHome(
             SettingsHomeList(
                 registry = registry,
                 listState = listState,
+                query = query,
+                onQueryChange = onQueryChange,
                 customPageIcons = host.customPageIcons,
                 onPageSelected = onPageSelected,
                 onSearchResultSelected = onSearchResultSelected,
@@ -618,12 +634,13 @@ private fun SettingsNavigationPane(
 private fun SettingsHomeList(
     registry: SettingsUiRegistry,
     listState: LazyListState,
+    query: String,
+    onQueryChange: (String) -> Unit,
     customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
     contentPadding: PaddingValues,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
         state = listState,
@@ -634,7 +651,7 @@ private fun SettingsHomeList(
         item("search") {
             SettingsSearchField(
                 query = query,
-                onQueryChange = { query = it },
+                onQueryChange = onQueryChange,
                 modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = if (query.isBlank()) 0.dp else 12.dp),
             )
         }
