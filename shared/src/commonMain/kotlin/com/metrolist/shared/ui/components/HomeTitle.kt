@@ -144,6 +144,7 @@ fun SeasonalCassetteLogo(
     tint: Color = MaterialTheme.colorScheme.primary,
     wordmarkFontSize: TextUnit = 2.6.sp,
     wordmarkOffsetY: Dp = (-1.7).dp,
+    showWordmark: Boolean = true,
 ) {
     val logo = painterResource(Res.drawable.sursargam_cassette_logo)
     val colorScheme = MaterialTheme.colorScheme
@@ -171,16 +172,18 @@ fun SeasonalCassetteLogo(
             with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
             if (season == CassetteArtworkSeason.CHRISTMAS) drawHat(hat)
         }
-        Text(
-            text = "SAVAN",
-            // Match the About logo's vertical alignment and scale its wordmark to the 32 dp Home mark.
-            modifier = Modifier.offset(y = wordmarkOffsetY),
-            color = tint,
-            fontSize = wordmarkFontSize,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.32.sp,
-            maxLines = 1,
-        )
+        if (showWordmark) {
+            Text(
+                text = "SAVAN",
+                // Match the About logo's vertical alignment and scale its wordmark to the 32 dp Home mark.
+                modifier = Modifier.offset(y = wordmarkOffsetY),
+                color = tint,
+                fontSize = wordmarkFontSize,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.32.sp,
+                maxLines = 1,
+            )
+        }
     }
 }
 
