@@ -1,6 +1,5 @@
 package com.metrolist.android.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -15,11 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage as CoilAsyncImage
+import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -48,6 +47,9 @@ internal object DownloadQueuedNotifications {
 
 @Composable
 internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisuals) {
+    val artworkShape = RoundedCornerShape(10.dp)
+    val fallbackPainter = rememberVectorPainter(MetrolistIcons.Outlined.Download)
+
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.inverseSurface,
@@ -58,28 +60,29 @@ internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisu
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!notification.thumbnail.isNullOrBlank()) {
-                CoilAsyncImage(
-                    model = notification.thumbnail,
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)),
-                )
-            } else {
+            if (notification.thumbnail.isNullOrBlank()) {
                 Surface(
                     modifier = Modifier.size(36.dp),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = artworkShape,
                     color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.12f),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Download,
+                        painter = fallbackPainter,
                         contentDescription = null,
                         modifier = Modifier.padding(8.dp),
                     )
                 }
+            } else {
+                AsyncImage(
+                    url = notification.thumbnail,
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp),
+                    shape = artworkShape,
+                    error = fallbackPainter,
+                    showPlaceholderBackground = false,
+                )
             }
-            Column(
-                modifier = Modifier.padding(start = 10.dp),
-            ) {
+            Column(modifier = Modifier.padding(start = 10.dp)) {
                 Text(
                     text = notification.title,
                     style = MaterialTheme.typography.labelLarge,
