@@ -83,6 +83,7 @@ import com.metrolist.android.ui.menu.MediaMenuBottomSheet
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.menu.showSurSargamToast
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.LibraryViewModel
@@ -333,7 +334,7 @@ fun LibraryScreen(
                 saveCover = { playlist, image, uploadToYouTube ->
                     viewModel
                         .saveCover(File(context.filesDir, "playlist_covers"), playlist, image, uploadToYouTube)
-                        .onSuccess { Toast.makeText(context, coverUpdatedText, Toast.LENGTH_SHORT).show() }
+                        .onSuccess { showSurSargamToast(context, coverUpdatedText) }
                 },
             )
         }
