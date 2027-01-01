@@ -5,6 +5,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -98,14 +99,18 @@ fun HomeTitle(
 
 /** Reusable seasonal SAVAN cassette mark without the Home title text. */
 @Composable
-fun SurSargamSeasonalLogo(modifier: Modifier = Modifier) {
-    SeasonalLogo(rememberHolidaySeason(), modifier)
+fun SurSargamSeasonalLogo(
+    modifier: Modifier = Modifier,
+    fitDecorations: Boolean = false,
+) {
+    SeasonalLogo(rememberHolidaySeason(), modifier, fitDecorations)
 }
 
 @Composable
 private fun SeasonalLogo(
     season: HolidaySeason?,
     modifier: Modifier,
+    fitDecorations: Boolean = false,
 ) {
     val logo = painterResource(Res.drawable.sursargam_cassette_logo)
     val colorScheme = MaterialTheme.colorScheme
@@ -124,11 +129,12 @@ private fun SeasonalLogo(
         }
     }
     val hat = remember { hatPath() }
-    Box(modifier, contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val markSize = minOf(maxWidth, maxHeight)
         Canvas(Modifier.matchParentSize()) {
             when (season) {
                 HolidaySeason.CHRISTMAS -> drawSnow(progress.value, snow)
-                HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks)
+                HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks, fitDecorations)
                 null -> Unit
             }
             with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
@@ -136,12 +142,11 @@ private fun SeasonalLogo(
         }
         Text(
             text = "SAVAN",
-            // Match the About logo's vertical alignment and scale its wordmark to the 32 dp Home mark.
-            modifier = Modifier.offset(y = (-1.7).dp),
+            modifier = Modifier.offset(y = -(markSize * 0.055f)),
             color = tint,
-            fontSize = 2.6.sp,
+            fontSize = maxOf(2.6f, markSize.value * 0.081f).sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.32.sp,
+            letterSpacing = maxOf(0.32f, markSize.value * 0.01f).sp,
             maxLines = 1,
         )
     }
@@ -245,6 +250,17 @@ private class Firework(
     val rests: Boolean = false,
 )
 
+private val FittedFireworks =
+    listOf(
+        Firework(Offset(0.13f, 0.18f), 0.13f, 9, 2, 0f, 0.28f),
+        Firework(Offset(0.87f, 0.20f), 0.12f, 8, 1, 0.14f, 0.42f),
+        Firework(Offset(0.86f, 0.80f), 0.12f, 8, 0, 0.30f, 0.58f),
+        Firework(Offset(0.16f, 0.78f), 0.12f, 9, 2, 0.46f, 0.74f),
+        Firework(Offset(0.80f, 0.16f), 0.12f, 9, 2, 0.62f, 0.90f, rests = true),
+        Firework(Offset(0.18f, 0.82f), 0.11f, 8, 1, 0.70f, 0.96f, rests = true),
+        Firework(Offset(0.82f, 0.78f), 0.10f, 7, 0, 0.76f, 1f, rests = true),
+    )
+
 private val Fireworks =
     listOf(
         Firework(Offset(1.02f, 0.14f), 0.34f, 9, 2, 0f, 0.28f),
@@ -262,8 +278,9 @@ private const val RESTING_BURST = 0.55f
 private fun DrawScope.drawFireworks(
     progress: Float,
     colors: List<Color>,
+    fitToBounds: Boolean = false,
 ) {
-    Fireworks.forEach { firework ->
+    (if (fitToBounds) FittedFireworks else Fireworks).forEach { firework ->
         val elapsed = ((progress - firework.start) / (firework.end - firework.start)).coerceIn(0f, 1f)
         val burst = if (firework.rests) elapsed * RESTING_BURST else elapsed
         if (burst <= 0f || burst >= 1f) return@forEach
