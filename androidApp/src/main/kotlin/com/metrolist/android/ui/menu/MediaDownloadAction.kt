@@ -175,12 +175,17 @@ internal fun rememberMediaDownloadAction(
                                     loadSongs()
                                 }
                             val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
+                            val notificationThumbnail = when (item) {
+                                is PlaylistItem -> item.customThumbnail
+                                    ?.takeIf(String::isNotBlank)
+                                    ?: item.thumbnail?.takeIf(String::isNotBlank)
+                                    ?: item.artworkThumbnails.firstOrNull { it.isNotBlank() }
+                                    ?: songs.firstNotNullOfOrNull { it.thumbnail?.takeIf(String::isNotBlank) }
+                                else -> item.thumbnail?.takeIf(String::isNotBlank)
+                            }
                             DownloadQueuedNotifications.show(
                                 title = item.title,
-                                thumbnail = when (item) {
-                                    is PlaylistItem -> item.customThumbnail ?: item.thumbnail ?: item.artworkThumbnails.firstOrNull()
-                                    else -> item.thumbnail
-                                },
+                                thumbnail = notificationThumbnail,
                                 message = getPluralString(Res.plurals.queued_downloads, count, count),
                             )
                             refreshKey++
