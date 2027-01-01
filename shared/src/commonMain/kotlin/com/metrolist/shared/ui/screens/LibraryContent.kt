@@ -1076,7 +1076,9 @@ private fun AutoPlaylistItem(
 ) {
     val dynamicDownloadedCover = representativeThumbnail.takeIf { playlist.type == "downloaded" }
     val customCover = Settings.shared.collectionCovers[playlist.type]
-    val displayedThumbnail = customCover ?: dynamicDownloadedCover
+    // The Downloaded tile must always mirror the live, sort-aware folder artwork.
+    // A saved custom collection cover must not mask the current first downloaded song.
+    val displayedThumbnail = dynamicDownloadedCover ?: customCover
     if (isGridView) {
         Box(Modifier.fillMaxWidth()) {
             GridCard(
