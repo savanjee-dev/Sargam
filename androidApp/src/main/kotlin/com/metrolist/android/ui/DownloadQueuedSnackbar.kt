@@ -1,5 +1,6 @@
 package com.metrolist.android.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -12,13 +13,21 @@ import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.ui.components.images.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.size.Size
+import androidx.compose.runtime.collectAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -41,14 +50,22 @@ internal object DownloadQueuedNotifications {
     )
 
     fun show(title: String, thumbnail: String?, message: String) {
-        events.tryEmit(DownloadQueuedSnackbarVisuals(title, thumbnail, message))
+        events.tryEmit(DownloadQueuedSnackbarVisuals(title, thumbnail?.trim()?.takeIf(String::isNotEmpty), message))
     }
 }
 
 @Composable
 internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisuals) {
+    val context = LocalContext.current
     val artworkShape = RoundedCornerShape(10.dp)
     val fallbackPainter = rememberVectorPainter(MetrolistIcons.Outlined.Download)
+    val artworkRequest = ImageRequest.Builder(context)
+        .data(notification.thumbnail)
+        .size(Size.ORIGINAL)
+        .crossfade(false)
+        .build()
+    val artworkPainter = rememberAsyncImagePainter(model = artworkRequest)
+    val artworkState by artworkPainter.state.collectAsState()
 
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -60,7 +77,7 @@ internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisu
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (notification.thumbnail.isNullOrBlank()) {
+            if (notification.thumbnail.isNullOrBlank() || artworkState is AsyncImagePainter.State.Error) {
                 Surface(
                     modifier = Modifier.size(36.dp),
                     shape = artworkShape,
@@ -73,13 +90,11 @@ internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisu
                     )
                 }
             } else {
-                AsyncImage(
-                    url = notification.thumbnail,
+                Image(
+                    painter = artworkPainter,
                     contentDescription = null,
-                    modifier = Modifier.size(36.dp),
-                    shape = artworkShape,
-                    error = fallbackPainter,
-                    showPlaceholderBackground = false,
+                    modifier = Modifier.size(36.dp).clip(artworkShape),
+                    contentScale = ContentScale.Crop,
                 )
             }
             Column(modifier = Modifier.padding(start = 10.dp)) {
