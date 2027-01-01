@@ -96,6 +96,8 @@ import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
+import com.metrolist.shared.model.CollectionMeta
+import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PlaylistSongSort
@@ -104,6 +106,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.displayThumbnailUrl
+import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.filterForLibrarySearch
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isSystemPlaylist
@@ -111,6 +114,7 @@ import com.metrolist.shared.model.librarySearchKey
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
+import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemKey
@@ -285,6 +289,8 @@ fun LibraryContent(
     downloadedItems: List<SongItem> = emptyList(),
     downloadedAlbums: List<AlbumItem> = emptyList(),
     downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
+    downloadedCollectionEntries: List<CachedAudioEntity> = emptyList(),
+    downloadedCollectionPlayCounts: Map<String, Int> = emptyMap(),
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -474,15 +480,50 @@ fun LibraryContent(
                 visibleAutoPlaylists.filter { it.title.containsNormalized(term) }
             }
         }
-    // The Library's downloaded-song source is not guaranteed to be in the same order as
-    // the Downloaded collection screen. Use the newest downloaded track for the default
-    // collection order so the tile artwork represents the first visible track.
-    val downloadedCollectionCover = remember(downloadedItems) {
-        downloadedItems
-            .maxByOrNull { it.downloadedAt ?: Long.MIN_VALUE }
-            ?.thumbnail
-            ?.takeIf(String::isNotBlank)
+    // Keep the Library tile artwork in lockstep with the Downloaded collection's
+    // active sort order (including size, play count, last used, and direction).
+    val downloadedSorting =
+        Settings.shared.playlistCollectionSorting(
+            "special:downloaded",
+            Settings.shared.downloadedCollectionSort,
+            Settings.shared.downloadedCollectionSortDirection,
+        )
+    val downloadedSort = downloadedSorting.sort.takeUnless { it == CollectionSort.MANUAL } ?: CollectionSort.NEWEST
+    val downloadedMetadata = remember(downloadedCollectionEntries) {
+        downloadedCollectionEntries.associate { entry ->
+            entry.songId to CollectionMeta(
+                timestamp = entry.cachedAt,
+                fileSize = entry.fileSize,
+                lastAccessed = entry.lastAccessedAt,
+            )
+        }
     }
+    val downloadedCollectionCover =
+        remember(
+            downloadedItems,
+            downloadedMetadata,
+            downloadedCollectionPlayCounts,
+            downloadedSort,
+            downloadedSorting.direction,
+        ) {
+            downloadedItems
+                .presentCollection(
+                    query = "",
+                    sort = downloadedSort,
+                    direction = downloadedSorting.direction,
+                    artistAliases = ArtistNameAliases.aliases,
+                ) { song ->
+                    downloadedMetadata[song.id]?.let { metadata ->
+                        if (downloadedSort == CollectionSort.MOST_PLAYED) {
+                            metadata.copy(playCount = downloadedCollectionPlayCounts[song.id] ?: 0)
+                        } else {
+                            metadata
+                        }
+                    }
+                }.firstOrNull()
+                ?.thumbnail
+                ?.takeIf(String::isNotBlank)
+        }
 
     val toggleSearch = {
         if (isSearchOpen) onSearchQueryChange?.invoke("")
