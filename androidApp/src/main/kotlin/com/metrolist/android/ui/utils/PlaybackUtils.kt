@@ -1,9 +1,9 @@
 package com.metrolist.android.ui.utils
 
 import android.content.Context
-import android.widget.Toast
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
+import com.metrolist.android.ui.menu.showSurSargamToast
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.model.AlbumItem
@@ -64,10 +64,8 @@ suspend fun SongDownloadManager.downloadAllWithToast(
 ) {
     val completed = downloadAll(songs, playlistId)
     val total = songs.distinctBy { it.id }.size
-    Toast
-        .makeText(
-            context,
-            getPluralString(Res.plurals.queued_songs, total, completed, total),
-            Toast.LENGTH_SHORT,
-        ).show()
+    showSurSargamToast(
+        context,
+        getPluralString(Res.plurals.queued_songs, total, completed, total),
+    )
 }
