@@ -96,6 +96,12 @@ fun HomeTitle(
     }
 }
 
+/** Reusable seasonal SAVAN cassette mark without the Home title text. */
+@Composable
+fun SurSargamSeasonalLogo(modifier: Modifier = Modifier) {
+    SeasonalLogo(rememberHolidaySeason(), modifier)
+}
+
 @Composable
 private fun SeasonalLogo(
     season: HolidaySeason?,
