@@ -175,6 +175,7 @@ fun PlayerMenu(
     val dislikedText = stringResource(Res.string.disliked_song)
     val removedDislikeText = stringResource(Res.string.removed_dislike)
     val context = LocalContext.current
+    val addingToDownloadsText = stringResource(Res.string.adding_to_downloads)
     val coroutineScope = rememberCoroutineScope()
     val database: MusicDatabase = koinInject()
     val deleteUploadAction = currentSong?.toSongItem()?.let { rememberDeleteUploadAction(it, database, onDismiss) }
@@ -513,7 +514,7 @@ fun PlayerMenu(
                                                             } else {
                                                                 Toast.makeText(
                                                                     context,
-                                                                    getString(Res.string.adding_to_downloads),
+                                                                    addingToDownloadsText,
                                                                     Toast.LENGTH_SHORT,
                                                                 ).show()
                                                                 coroutineScope.launch {
