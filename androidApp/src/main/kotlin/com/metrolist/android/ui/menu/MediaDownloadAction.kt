@@ -17,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.metrolist.android.ui.DownloadQueuedNotifications
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.shared.db.MusicDatabase
@@ -175,19 +174,11 @@ internal fun rememberMediaDownloadAction(
                                     loadSongs()
                                 }
                             val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
-                            val notificationThumbnail = when (item) {
-                                is PlaylistItem -> item.customThumbnail
-                                    ?.takeIf(String::isNotBlank)
-                                    ?: item.thumbnail?.takeIf(String::isNotBlank)
-                                    ?: item.artworkThumbnails.firstOrNull { it.isNotBlank() }
-                                    ?: songs.firstNotNullOfOrNull { it.thumbnail?.takeIf(String::isNotBlank) }
-                                else -> item.thumbnail?.takeIf(String::isNotBlank)
-                            }
-                            DownloadQueuedNotifications.show(
-                                title = item.title,
-                                thumbnail = notificationThumbnail,
-                                message = getPluralString(Res.plurals.queued_downloads, count, count),
-                            )
+                            Toast.makeText(
+                                context,
+                                getPluralString(Res.plurals.queued_downloads, count, count),
+                                Toast.LENGTH_SHORT,
+                            ).show()
                             refreshKey++
                         } catch (error: CancellationException) {
                             throw error
