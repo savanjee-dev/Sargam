@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private fun showQueuedDownloadsToast(context: android.content.Context, message: String) {
+private fun showSurSargamToast(context: android.content.Context, message: String) {
     val density = context.resources.displayMetrics.density
     val horizontalPadding = (18 * density).toInt()
     val verticalPadding = (12 * density).toInt()
@@ -161,11 +161,12 @@ internal fun rememberMediaDownloadAction(
                     if (item is SongItem) downloadManager.removeDownload(item) else audioCacheManager.removeDownload(id)
                 }
             Toast
-                .makeText(
-                    context,
-                    getPluralString(Res.plurals.removed_downloads, removed, removed),
-                    Toast.LENGTH_SHORT,
-                ).show()
+                .apply {
+                    showSurSargamToast(
+                        context,
+                        getPluralString(Res.plurals.removed_downloads, removed, removed),
+                    )
+                }
             refreshKey++
         }
     }
@@ -223,7 +224,7 @@ internal fun rememberMediaDownloadAction(
                                     loadSongs()
                                 }
                             val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
-                            showQueuedDownloadsToast(
+                            showSurSargamToast(
                                 context,
                                 getPluralString(Res.plurals.queued_downloads, count, count),
                             )
