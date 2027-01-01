@@ -124,8 +124,6 @@ import com.metrolist.shared.generated.resources.build_type_release
 import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.SeasonalCassetteLogo
-import com.metrolist.shared.ui.components.rememberCassetteArtworkSeason
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -825,12 +823,20 @@ private fun AppHeaderCard(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    SeasonalCassetteLogo(
-                        season = rememberCassetteArtworkSeason(),
+                    Image(
+                        painter = logo,
+                        contentDescription = stringResource(Res.string.app_name),
+                        colorFilter = ColorFilter.tint(tileColors.onPrimaryContainer, BlendMode.SrcIn),
                         modifier = Modifier.padding(12.dp),
-                        tint = tileColors.onPrimaryContainer,
-                        wordmarkFontSize = 9.sp,
-                        wordmarkOffsetY = (-6).dp,
+                    )
+                    Text(
+                        text = "SAVAN",
+                        modifier = Modifier.align(Alignment.Center).offset(y = (-6).dp),
+                        color = tileColors.onPrimaryContainer,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.1.sp,
+                        maxLines = 1,
                     )
                 }
             }
