@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
@@ -32,6 +33,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -127,7 +129,7 @@ internal fun StartupSplashOverlay(
                     drawPath(
                         path = path,
                         color = Color(0xFFFF9A24),
-                        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
+                        style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round),
                     )
                 }
             }
@@ -146,7 +148,23 @@ internal fun StartupSplashOverlay(
                 fontSize = 13.sp,
                 letterSpacing = 1.1.sp,
             )
-
+            Spacer(Modifier.height(22.dp))
+            // Restore the original continuously animated equalizer below the cassette.
+            Canvas(Modifier.size(width = 184.dp, height = 34.dp)) {
+                val count = 25
+                val gap = 4.dp.toPx()
+                val barWidth = (size.width - gap * (count - 1)) / count
+                repeat(count) { index ->
+                    val amplitude = abs(sin(waveformPhase + index * 0.48f))
+                    val barHeight = 5.dp.toPx() + amplitude * 25.dp.toPx()
+                    drawRoundRect(
+                        color = Color(0xFFFFA33D),
+                        topLeft = Offset(index * (barWidth + gap), (size.height - barHeight) / 2f),
+                        size = Size(barWidth, barHeight),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth / 2f),
+                    )
+                }
+            }
         }
     }
 }
