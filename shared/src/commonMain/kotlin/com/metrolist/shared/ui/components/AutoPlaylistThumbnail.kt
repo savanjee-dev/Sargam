@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.sursargam_cassette_logo
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.painterResource
 
@@ -133,7 +135,7 @@ private fun SurSargamStaticLogo(modifier: Modifier = Modifier) {
         val markSize = minOf(maxWidth, maxHeight)
         val tint = MaterialTheme.colorScheme.primary
         Image(
-            painter = painterResource(com.metrolist.shared.generated.resources.Res.drawable.sursargam_cassette_logo),
+            painter = painterResource(Res.drawable.sursargam_cassette_logo),
             contentDescription = null,
             modifier = Modifier.matchParentSize(),
             contentScale = ContentScale.Fit,
