@@ -69,7 +69,7 @@ private enum class HolidaySeason {
 private fun holidaySeason(date: LocalDate): HolidaySeason? {
     val month = date.month.number
     return when {
-        (month == 12 && date.day == 31) || (month == 1 && date.day == 1) -> HolidaySeason.NEW_YEAR
+        (month == 12 && date.day == 31) || (month == 1 && date.day in 1..7) -> HolidaySeason.NEW_YEAR
         month == 12 -> HolidaySeason.CHRISTMAS
         else -> null
     }
