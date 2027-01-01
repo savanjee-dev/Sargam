@@ -83,7 +83,11 @@ fun PlaylistHeader(
         artwork = { artworkModifier, cornerRadius ->
             PlaylistHeaderArtwork(
                 playlist = playlist,
-                cover = cover ?: playlist?.let(::libraryCover),
+                cover =
+                    cover
+                        ?: playlist
+                            ?.takeUnless { it.id in setOf("downloaded", "LP_DOWNLOADED") }
+                            ?.let(::libraryCover),
                 previewThumbnail = previewThumbnail,
                 fallbackIcon = fallbackIcon,
                 modifier = artworkModifier.clip(RoundedCornerShape(cornerRadius)),
