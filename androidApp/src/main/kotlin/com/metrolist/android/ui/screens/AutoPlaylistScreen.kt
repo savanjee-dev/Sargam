@@ -462,6 +462,30 @@ fun AutoPlaylistScreen(
             preparedSongs
         }
 
+    // Folder artwork follows the selected sort, but remains stable while the user searches.
+    val downloadedCoverSong =
+        remember(currentType, songs, collectionSort, collectionDirection, collectionEntries, playCounts, downloadFilterState) {
+            if (currentType != "downloaded" || downloadFilterState.loading || downloadFilterState.failed) {
+                null
+            } else {
+                val entriesBySong = collectionEntries.associateBy { it.songId }
+                downloadFilterState.apply(songs).presentCollection(
+                    query = "",
+                    sort = collectionSort.takeUnless { it == CollectionSort.MANUAL } ?: CollectionSort.NEWEST,
+                    direction = collectionDirection,
+                ) { song ->
+                    entriesBySong[song.id]?.let { entry ->
+                        com.metrolist.shared.model.CollectionMeta(
+                            timestamp = entry.cachedAt,
+                            fileSize = entry.fileSize,
+                            lastAccessed = entry.lastAccessedAt,
+                            playCount = playCounts[song.id] ?: 0,
+                        )
+                    }
+                }.firstOrNull()
+            }
+        }
+
     fun withPlaybackSongs(
         input: AutoPlaylistPresentationInput,
         action: (List<SongItem>) -> Unit,
@@ -894,7 +918,7 @@ fun AutoPlaylistScreen(
                             id = currentType,
                             title = autoPlaylistTitle(currentType),
                             thumbnail = collectionCovers[currentType]
-                                ?: displayedSongs.firstOrNull()?.thumbnail,
+                                ?: downloadedCoverSong?.thumbnail,
                             customThumbnail = collectionCovers[currentType],
                         ),
                     emptyContent =
@@ -1026,7 +1050,7 @@ fun AutoPlaylistScreen(
                         },
                     previewThumbnail =
                         if (currentType == "downloaded") {
-                            displayedSongs.firstOrNull()?.thumbnail
+                            downloadedCoverSong?.thumbnail
                         } else {
                             null
                         },
