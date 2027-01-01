@@ -17,13 +17,15 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Stroke
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.LinearEasing
@@ -31,7 +33,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -101,6 +102,31 @@ internal fun StartupSplashOverlay(
                         }
                     }
                 }
+                // Draw the moving signal inside the cassette's display window.
+                // No backing panel is added, so the original cassette artwork stays visible.
+                Canvas(
+                    Modifier
+                        .align(Alignment.Center)
+                        .offset(y = 23.dp)
+                        .size(width = 72.dp, height = 20.dp),
+                ) {
+                    val path = Path()
+                    val midY = size.height / 2f
+                    val amplitude = size.height * 0.34f
+                    val cycles = 1.8f
+                    val steps = 72
+                    for (step in 0..steps) {
+                        val x = size.width * step / steps
+                        val phase = (x / size.width) * (2f * Math.PI.toFloat() * cycles) - waveformPhase
+                        val y = midY + sin(phase) * amplitude
+                        if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    drawPath(
+                        path = path,
+                        color = Color(0xFFFFD9A4),
+                        style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                }
             }
             Spacer(Modifier.height(18.dp))
             Text(
@@ -117,22 +143,7 @@ internal fun StartupSplashOverlay(
                 fontSize = 13.sp,
                 letterSpacing = 1.1.sp,
             )
-            Spacer(Modifier.height(22.dp))
-            Canvas(Modifier.size(width = 184.dp, height = 34.dp)) {
-                val count = 25
-                val gap = 4.dp.toPx()
-                val barWidth = (size.width - gap * (count - 1)) / count
-                repeat(count) { index ->
-                    val amplitude = abs(sin(waveformPhase + index * 0.48f))
-                    val barHeight = 5.dp.toPx() + amplitude * 25.dp.toPx()
-                    drawRoundRect(
-                        color = Color(0xFFFFA33D),
-                        topLeft = Offset(index * (barWidth + gap), (size.height - barHeight) / 2f),
-                        size = Size(barWidth, barHeight),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth / 2f),
-                    )
-                }
-            }
+
         }
     }
 }
