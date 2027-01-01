@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -102,29 +101,33 @@ internal fun StartupSplashOverlay(
                         }
                     }
                 }
-                // Draw the moving signal inside the cassette's display window.
-                // No backing panel is added, so the original cassette artwork stays visible.
-                Canvas(
-                    Modifier
-                        .align(Alignment.Center)
-                        .offset(y = 23.dp)
-                        .size(width = 72.dp, height = 20.dp),
-                ) {
+                // Replace only the printed orange line in the cassette's upper display window,
+                // then redraw that same single-wave motif with a continuously moving phase.
+                // Coordinates are proportional to the original 512 x 512 cassette artwork.
+                Canvas(Modifier.fillMaxSize()) {
+                    val left = size.width * 0.235f
+                    val right = size.width * 0.765f
+                    val top = size.height * 0.382f
+                    val bottom = size.height * 0.462f
+                    drawRect(
+                        color = Color(0xFF7A280B),
+                        topLeft = Offset(left, top),
+                        size = androidx.compose.ui.geometry.Size(right - left, bottom - top),
+                    )
                     val path = Path()
-                    val midY = size.height / 2f
-                    val amplitude = size.height * 0.34f
-                    val cycles = 1.8f
-                    val steps = 72
+                    val midY = size.height * 0.422f
+                    val amplitude = size.height * 0.031f
+                    val steps = 96
                     for (step in 0..steps) {
-                        val x = size.width * step / steps
-                        val phase = (x / size.width) * (2f * Math.PI.toFloat() * cycles) - waveformPhase
-                        val y = midY + sin(phase) * amplitude
+                        val x = left + (right - left) * step / steps
+                        val progress = step.toFloat() / steps
+                        val y = midY + sin(progress * (2f * Math.PI.toFloat()) - waveformPhase) * amplitude
                         if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
                     }
                     drawPath(
                         path = path,
-                        color = Color(0xFFFFD9A4),
-                        style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round),
+                        color = Color(0xFFFF9A24),
+                        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
                     )
                 }
             }
