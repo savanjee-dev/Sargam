@@ -824,7 +824,7 @@ private fun AppHeaderCard(
                     modifier = Modifier.fillMaxSize().padding(7.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    SurSargamSeasonalLogo(Modifier.fillMaxSize())
+                    SurSargamSeasonalLogo(Modifier.fillMaxSize(), fitDecorations = true)
                 }
             }
 
