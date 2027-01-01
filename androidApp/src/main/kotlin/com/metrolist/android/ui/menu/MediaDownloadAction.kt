@@ -229,7 +229,7 @@ internal fun rememberMediaDownloadAction(
                         } catch (error: CancellationException) {
                             throw error
                         } catch (_: Exception) {
-                            Toast.makeText(context, getString(Res.string.home_load_item_failed, item.title), Toast.LENGTH_SHORT).show()
+                            showSurSargamToast(context, getString(Res.string.home_load_item_failed, item.title))
                         } finally {
                             awaitingPermission = false
                         }
