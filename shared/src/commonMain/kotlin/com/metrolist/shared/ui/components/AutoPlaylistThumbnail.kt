@@ -2,10 +2,12 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +17,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.painterResource
 
@@ -33,6 +37,10 @@ fun AutoPlaylistThumbnail(
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
 ) {
+    if (iconIdentifier == AUTO_PLAYLIST_ICON_DOWNLOADED) {
+        SurSargamStaticLogo(modifier.clip(shape))
+        return
+    }
     libraryCover(iconIdentifier)?.let { cover ->
         Image(painterResource(cover), null, modifier.clip(shape), contentScale = ContentScale.Crop)
         return
@@ -114,5 +122,31 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
                 colorScheme.surfaceVariant,
             )
         }
+    }
+}
+
+
+/** Static Downloaded-library mark, with the SAVAN wordmark sized for compact tiles. */
+@Composable
+private fun SurSargamStaticLogo(modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val markSize = minOf(maxWidth, maxHeight)
+        val tint = MaterialTheme.colorScheme.primary
+        Image(
+            painter = painterResource(com.metrolist.shared.generated.resources.Res.drawable.sursargam_cassette_logo),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.Fit,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint),
+        )
+        Text(
+            text = "SAVAN",
+            modifier = Modifier.offset(y = -(markSize * 0.055f)),
+            color = tint,
+            fontSize = (markSize.value * 0.052f).sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (markSize.value * 0.004f).sp,
+            maxLines = 1,
+        )
     }
 }
