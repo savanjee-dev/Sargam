@@ -129,7 +129,7 @@ private fun PlaylistHeaderArtwork(
         }
 
         playlist?.id in setOf("downloaded", "LP_DOWNLOADED") -> {
-            SurSargamSeasonalLogo(modifier)
+            SurSargamSeasonalLogo(modifier, fitDecorations = true)
         }
 
         playlist?.isLocal == true -> {
