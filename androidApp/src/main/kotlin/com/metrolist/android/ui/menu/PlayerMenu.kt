@@ -497,52 +497,41 @@ fun PlayerMenu(
                                                             if (isDownloaded) {
                                                                 coroutineScope.launch {
                                                                     val removed = downloadManager.removeDownload(song)
-                                                                    Toast
-                                                                        .makeText(
-                                                                            context,
-                                                                            getString(
-                                                                                if (removed) {
-                                                                                    Res.string.removed_download
-                                                                                } else {
-                                                                                    Res.string.download_not_found
-                                                                                },
-                                                                            ),
-                                                                            Toast.LENGTH_SHORT,
-                                                                        ).show()
+                                                                    showSurSargamToast(
+                                                                        context,
+                                                                        getString(
+                                                                            if (removed) {
+                                                                                Res.string.removed_download
+                                                                            } else {
+                                                                                Res.string.download_not_found
+                                                                            },
+                                                                        ),
+                                                                    )
                                                                     downloadRefreshKey++
                                                                     onDismiss()
                                                                 }
                                                             } else {
-                                                                Toast.makeText(
-                                                                    context,
-                                                                    addingToDownloadsText,
-                                                                    Toast.LENGTH_SHORT,
-                                                                ).show()
+                                                                showSurSargamToast(context, addingToDownloadsText)
                                                                 coroutineScope.launch {
                                                                     try {
                                                                         val accepted = downloadManager.download(song)
-                                                                        Toast
-                                                                            .makeText(
-                                                                                context,
-                                                                                if (accepted) {
-                                                                                    getString(
-                                                                                        Res.string.queued_song,
-                                                                                        song.title,
-                                                                                    )
-                                                                                } else {
-                                                                                    getString(Res.string.could_not_queue_download)
-                                                                                },
-                                                                                Toast.LENGTH_SHORT,
-                                                                            ).show()
+                                                                        showSurSargamToast(
+                                                                            context,
+                                                                            if (accepted) {
+                                                                                getString(Res.string.queued_song, song.title)
+                                                                            } else {
+                                                                                getString(Res.string.could_not_queue_download)
+                                                                            },
+                                                                        )
                                                                         if (accepted) downloadRefreshKey++
                                                                     } catch (error: kotlinx.coroutines.CancellationException) {
                                                                         throw error
                                                                     } catch (error: Exception) {
-                                                                        Toast.makeText(
+                                                                        showSurSargamToast(
                                                                             context,
                                                                             getString(Res.string.could_not_queue_download),
                                                                             Toast.LENGTH_LONG,
-                                                                        ).show()
+                                                                        )
                                                                         android.util.Log.e("SurSargamDownload", "Could not queue player song download", error)
                                                                     }
                                                                 }
