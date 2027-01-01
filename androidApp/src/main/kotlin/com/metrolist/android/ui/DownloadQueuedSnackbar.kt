@@ -62,7 +62,6 @@ internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisu
     val artworkRequest = ImageRequest.Builder(context)
         .data(notification.thumbnail)
         .size(Size.ORIGINAL)
-        .crossfade(false)
         .build()
     val artworkPainter = rememberAsyncImagePainter(model = artworkRequest)
     val artworkState by artworkPainter.state.collectAsState()
