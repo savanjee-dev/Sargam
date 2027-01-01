@@ -343,8 +343,6 @@ import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
-import com.metrolist.android.ui.DownloadQueuedSnackbarPill
-import com.metrolist.android.ui.DownloadQueuedNotifications
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeTitle
@@ -736,11 +734,6 @@ fun MetrolistApp(
                 }
             }.collectAsStateWithLifecycle(initialValue = emptySet())
         val snackbarHostState = remember { SnackbarHostState() }
-        LaunchedEffect(snackbarHostState) {
-            DownloadQueuedNotifications.events.collectLatest { notification ->
-                snackbarHostState.showSnackbar(notification)
-            }
-        }
         HiddenHomeItemsSnackbar(snackbarHostState)
         UnavailableSongSnackbar(snackbarHostState)
         YouTubeSyncSnackbar(snackbarHostState)
@@ -2086,11 +2079,7 @@ fun MetrolistApp(
                                     },
                                 ).zIndex(100f),
                     ) { snackbarData ->
-                        if (snackbarData.visuals is DownloadQueuedSnackbarVisuals) {
-                            DownloadQueuedSnackbarPill(snackbarData.visuals as DownloadQueuedSnackbarVisuals)
-                        } else {
-                            DynamicNotificationPill(snackbarData)
-                        }
+                        DynamicNotificationPill(snackbarData)
                     }
 
                     PopupVisibility(visible = showContinuePlaybackPrompt) {
