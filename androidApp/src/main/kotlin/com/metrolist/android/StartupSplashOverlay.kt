@@ -54,12 +54,6 @@ internal fun StartupSplashOverlay(
         animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing)),
         label = "orangeWaveform",
     )
-    val cassetteWavePhase by motion.animateFloat(
-        initialValue = 0f,
-        targetValue = (2f * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
-        label = "cassetteWaveform",
-    )
 
     Box(modifier = modifier.fillMaxSize().onGloballyPositioned {
         if (!visibilityReported) {
@@ -86,39 +80,6 @@ internal fun StartupSplashOverlay(
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 )
-                Canvas(Modifier.fillMaxSize()) {
-                    // Replace the artwork's static display line with a live animated waveform.
-                    val windowLeft = size.width * 0.105f
-                    val windowTop = size.height * 0.205f
-                    val windowWidth = size.width * 0.79f
-                    val windowHeight = size.height * 0.285f
-                    drawRoundRect(
-                        color = Color(0xFF8D2F0D),
-                        topLeft = Offset(windowLeft, windowTop),
-                        size = Size(windowWidth, windowHeight),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.035f),
-                    )
-                    val wavePath = androidx.compose.ui.graphics.Path()
-                    val centerY = windowTop + windowHeight / 2f
-                    val amplitude = windowHeight * 0.19f
-                    val steps = 64
-                    for (step in 0..steps) {
-                        val progress = step / steps.toFloat()
-                        val x = windowLeft + windowWidth * (0.10f + progress * 0.80f)
-                        val envelope = 0.55f + 0.45f * sin(progress * Math.PI).toFloat()
-                        val y = centerY + sin(progress * 2.8f * Math.PI + cassetteWavePhase).toFloat() * amplitude * envelope
-                        if (step == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
-                    }
-                    drawPath(
-                        path = wavePath,
-                        color = Color(0xFFFF9B27),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(
-                            width = 3.4.dp.toPx(),
-                            cap = StrokeCap.Round,
-                            join = androidx.compose.ui.graphics.StrokeJoin.Round,
-                        ),
-                    )
-                }
                 Canvas(Modifier.fillMaxSize()) {
                     val centers = listOf(
                         Offset(size.width * 0.305f, size.height * 0.60f),
