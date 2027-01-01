@@ -169,11 +169,12 @@ private fun SeasonalLogo(
         }
         Text(
             text = "SAVAN",
-            modifier = Modifier,
+            // Match the About logo's vertical alignment and scale its wordmark to the 32 dp Home mark.
+            modifier = Modifier.offset(y = (-1.7).dp),
             color = tint,
-            fontSize = 5.5.sp,
+            fontSize = 2.6.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.65.sp,
+            letterSpacing = 0.32.sp,
             maxLines = 1,
         )
     }
