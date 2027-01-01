@@ -838,7 +838,14 @@ fun PlaylistScreen(
                     hasMoreSongs = page?.hasMore == true,
                     hiddenSongCount = (playlistTrackCount - songs.size).coerceAtLeast(0),
                     onEdit = null,
-                    previewThumbnail = thumbnailHint ?: preview?.thumbnail,
+                    previewThumbnail =
+                        if (playlistId in setOf("downloaded", "LP_DOWNLOADED")) {
+                            songs.firstOrNull()?.thumbnail?.takeIf { it.isNotBlank() }
+                                ?: thumbnailHint
+                                ?: preview?.thumbnail
+                        } else {
+                            thumbnailHint ?: preview?.thumbnail
+                        },
                     paginationContent =
                         if (page?.hasMore == true || (page == null && errorMessage != null)) {
                             {
