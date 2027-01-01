@@ -16,10 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -39,63 +36,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.sursargam_cassette_logo
 import com.metrolist.shared.ui.theme.rememberReducedMotion
-import kotlinx.coroutines.delay
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.number
-import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.time.Clock
 
 private enum class HolidaySeason {
     CHRISTMAS,
     NEW_YEAR,
 }
 
-private fun holidaySeason(date: LocalDate): HolidaySeason? {
-    val month = date.month.number
-    return when {
-        (month == 12 && date.day == 31) || (month == 1 && date.day in 1..7) -> HolidaySeason.NEW_YEAR
-        month == 12 -> HolidaySeason.CHRISTMAS
-        else -> null
-    }
-}
-
-private fun today(): LocalDate =
-    Clock.System
-        .now()
-        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-        .date
+// Keep the selected seasonal artwork active across calendar changes.
+// Update this single value only when a new seasonal treatment is intentionally introduced.
+private val ACTIVE_HOLIDAY_SEASON = HolidaySeason.NEW_YEAR
 
 @Composable
-private fun rememberHolidaySeason(): HolidaySeason? {
-    var date by remember { mutableStateOf(today()) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                date = today()
-                val midnight = date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(TimeZoneContext.System.currentTimeZone())
-                delay(midnight - Clock.System.now())
-            }
-        }
-    }
-    return holidaySeason(date)
-}
+private fun rememberHolidaySeason(): HolidaySeason = remember { ACTIVE_HOLIDAY_SEASON }
 
 /**
  * The logo followed by the app name. The logo wears a hat in December and gets fireworks around New Year.
