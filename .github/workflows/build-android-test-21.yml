@@ -32,3 +32,5 @@ jobs:
       KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+# Re-run after the persistent seasonal artwork and verified branded toast corrections.
