@@ -160,13 +160,10 @@ internal fun rememberMediaDownloadAction(
                 removeMediaDownloads(ids) { id ->
                     if (item is SongItem) downloadManager.removeDownload(item) else audioCacheManager.removeDownload(id)
                 }
-            Toast
-                .apply {
-                    showSurSargamToast(
-                        context,
-                        getPluralString(Res.plurals.removed_downloads, removed, removed),
-                    )
-                }
+            showSurSargamToast(
+                context,
+                getPluralString(Res.plurals.removed_downloads, removed, removed),
+            )
             refreshKey++
         }
     }
