@@ -215,13 +215,12 @@ fun LibraryScreen(
     val downloadedCollectionIds = remember(downloadedCollectionEntries) {
         downloadedCollectionEntries.map { it.songId }
     }
-    val downloadedCollectionSorting = remember {
+    val downloadedCollectionSorting =
         Settings.shared.playlistCollectionSorting(
             "special:downloaded",
             Settings.shared.downloadedCollectionSort,
             Settings.shared.downloadedCollectionSortDirection,
         )
-    }
     val downloadedCollectionPlayCounts by remember(database, downloadedCollectionIds, downloadedCollectionSorting.sort) {
         if (downloadedCollectionSorting.sort == com.metrolist.shared.model.CollectionSort.MOST_PLAYED) {
             database.collectionPlayCounts(downloadedCollectionIds)
