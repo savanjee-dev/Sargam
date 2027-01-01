@@ -89,6 +89,8 @@ import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.loadOrderedCachedSongs
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.collectionPlayCounts
+import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.refreshUploadedSongs
@@ -167,6 +169,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
@@ -206,6 +209,26 @@ fun LibraryScreen(
     val navigationScope = key(rootActive) { rememberCoroutineScope() }
     val context = LocalContext.current
     val database: MusicDatabase = koinInject()
+    val downloadedCollectionEntries by remember(database) {
+        database.dao().cachedAudioByKind(KIND_DOWNLOAD)
+    }.collectAsStateWithLifecycle(emptyList())
+    val downloadedCollectionIds = remember(downloadedCollectionEntries) {
+        downloadedCollectionEntries.map { it.songId }
+    }
+    val downloadedCollectionSorting = remember {
+        Settings.shared.playlistCollectionSorting(
+            "special:downloaded",
+            Settings.shared.downloadedCollectionSort,
+            Settings.shared.downloadedCollectionSortDirection,
+        )
+    }
+    val downloadedCollectionPlayCounts by remember(database, downloadedCollectionIds, downloadedCollectionSorting.sort) {
+        if (downloadedCollectionSorting.sort == com.metrolist.shared.model.CollectionSort.MOST_PLAYED) {
+            database.collectionPlayCounts(downloadedCollectionIds)
+        } else {
+            flowOf(emptyMap())
+        }
+    }.collectAsStateWithLifecycle(emptyMap())
     val scope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf("") }
     val libraryGridState = rememberLazyGridState()
@@ -525,6 +548,8 @@ fun LibraryScreen(
                     downloadedItems = uiState.downloadedSongs,
                     downloadedAlbums = uiState.downloadedAlbums,
                     downloadedCollectionSongIds = uiState.downloadedCollectionSongIds,
+                    downloadedCollectionEntries = downloadedCollectionEntries,
+                    downloadedCollectionPlayCounts = downloadedCollectionPlayCounts,
                     autoPlaylists = autoPlaylists,
                     hiddenItemKeys = hiddenItemKeys,
                     isLoading = uiState.isLoading,
