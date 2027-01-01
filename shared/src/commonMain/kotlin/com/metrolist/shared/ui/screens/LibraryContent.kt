@@ -474,6 +474,15 @@ fun LibraryContent(
                 visibleAutoPlaylists.filter { it.title.containsNormalized(term) }
             }
         }
+    // The Library's downloaded-song source is not guaranteed to be in the same order as
+    // the Downloaded collection screen. Use the newest downloaded track for the default
+    // collection order so the tile artwork represents the first visible track.
+    val downloadedCollectionCover = remember(downloadedItems) {
+        downloadedItems
+            .maxByOrNull { it.downloadedAt ?: Long.MIN_VALUE }
+            ?.thumbnail
+            ?.takeIf(String::isNotBlank)
+    }
 
     val toggleSearch = {
         if (isSearchOpen) onSearchQueryChange?.invoke("")
@@ -665,7 +674,7 @@ fun LibraryContent(
                                         playlist = playlist,
                                         isGridView = isGridView,
                                         artworkModifier = sharedArtwork("auto_${playlist.type}"),
-                                        representativeThumbnail = downloadedItems.firstOrNull { !it.thumbnail.isNullOrBlank() }?.thumbnail,
+                                        representativeThumbnail = downloadedCollectionCover,
                                     )
                                 }
                             }
