@@ -69,6 +69,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.menu.showSurSargamToast
 import com.metrolist.android.utils.displayName
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
@@ -554,7 +555,7 @@ fun AutoPlaylistScreen(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            Toast.makeText(context, getString(Res.string.upload_failed), Toast.LENGTH_LONG).show()
+            showSurSargamToast(context, getString(Res.string.upload_failed))
         }
     }
 
@@ -576,7 +577,7 @@ fun AutoPlaylistScreen(
                                 }
                             }
                         if (result.success) {
-                            Toast.makeText(context, getString(Res.string.uploaded_song_to_youtube_music), Toast.LENGTH_SHORT).show()
+                            showSurSargamToast(context, getString(Res.string.uploaded_song_to_youtube_music))
                             if (currentType == "uploaded") {
                                 val knownIds = songs.mapTo(mutableSetOf()) { it.id }
                                 scope.launch {
@@ -588,17 +589,12 @@ fun AutoPlaylistScreen(
                                 }
                             }
                         } else {
-                            Toast
-                                .makeText(
-                                    context,
-                                    result.localizedErrorMessage(),
-                                    Toast.LENGTH_LONG,
-                                ).show()
+                            showSurSargamToast(context, result.localizedErrorMessage())
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Toast.makeText(context, getString(Res.string.upload_failed), Toast.LENGTH_LONG).show()
+                        showSurSargamToast(context, getString(Res.string.upload_failed))
                     } finally {
                         pendingUploads--
                     }
