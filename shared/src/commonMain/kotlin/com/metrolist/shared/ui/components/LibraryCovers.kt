@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.components
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.library_cover_cached
 import com.metrolist.shared.generated.resources.library_cover_downloaded
+import com.metrolist.shared.generated.resources.sursargam_cassette_logo
 import com.metrolist.shared.generated.resources.library_cover_episodes_for_later
 import com.metrolist.shared.generated.resources.library_cover_liked
 import com.metrolist.shared.generated.resources.library_cover_podcasts
@@ -16,7 +17,7 @@ import org.jetbrains.compose.resources.DrawableResource
 fun libraryCover(identifier: String?): DrawableResource? =
     when (identifier?.let { BuiltinPlaylist.fromId(it.removePrefix("local:"))?.icon } ?: identifier) {
         AUTO_PLAYLIST_ICON_LIKED -> Res.drawable.library_cover_liked
-        AUTO_PLAYLIST_ICON_DOWNLOADED -> Res.drawable.library_cover_downloaded
+        AUTO_PLAYLIST_ICON_DOWNLOADED -> Res.drawable.sursargam_cassette_logo
         AUTO_PLAYLIST_ICON_TOP100 -> Res.drawable.library_cover_top100
         AUTO_PLAYLIST_ICON_CACHED -> Res.drawable.library_cover_cached
         AUTO_PLAYLIST_ICON_UPLOADED -> Res.drawable.library_cover_uploaded
