@@ -98,7 +98,7 @@ internal fun showSurSargamToast(
     container.addView(iconView)
     container.addView(messageView)
     Toast(context).apply {
-        duration = Toast.LENGTH_SHORT
+        this.duration = duration
         view = container
         setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, (64 * density).toInt())
     }.show()
