@@ -893,7 +893,8 @@ fun AutoPlaylistScreen(
                         PlaylistItem(
                             id = currentType,
                             title = autoPlaylistTitle(currentType),
-                            thumbnail = collectionCovers[currentType],
+                            thumbnail = collectionCovers[currentType]
+                                ?: displayedSongs.firstOrNull()?.thumbnail,
                             customThumbnail = collectionCovers[currentType],
                         ),
                     emptyContent =
@@ -1019,7 +1020,16 @@ fun AutoPlaylistScreen(
                             content = content,
                         )
                     },
-                    cover = libraryCover(currentType).takeIf { collectionCovers[currentType] == null },
+                    cover =
+                        libraryCover(currentType).takeIf {
+                            collectionCovers[currentType] == null && currentType != "downloaded"
+                        },
+                    previewThumbnail =
+                        if (currentType == "downloaded") {
+                            displayedSongs.firstOrNull()?.thumbnail
+                        } else {
+                            null
+                        },
                     aboveOrderControls =
                         if (currentType == "downloaded") {
                             {
