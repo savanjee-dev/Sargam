@@ -166,12 +166,15 @@ import com.metrolist.shared.ui.tv.TvTextField
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -211,6 +214,16 @@ fun LibraryScreen(
     val database: MusicDatabase = koinInject()
     val downloadedCollectionEntries by remember(database) {
         database.dao().cachedAudioByKind(KIND_DOWNLOAD)
+    }.collectAsStateWithLifecycle(emptyList())
+    // Resolve the Library tile's songs from the same live database flow used by the
+    // Downloaded folder, rather than relying on the independently refreshed Library UI state.
+    val downloadedCollectionItems by remember(database) {
+        database.dao().cachedAudioByKind(KIND_DOWNLOAD).mapLatest { entries ->
+            val storedSongs = withContext(Dispatchers.IO) {
+                database.dao().getSongsByIds(entries.map { it.songId }).associateBy { it.id }
+            }
+            entries.mapNotNull { entry -> entry.toSongItem(storedSongs[entry.songId]) }
+        }
     }.collectAsStateWithLifecycle(emptyList())
     val downloadedCollectionIds = remember(downloadedCollectionEntries) {
         downloadedCollectionEntries.map { it.songId }
@@ -545,6 +558,7 @@ fun LibraryScreen(
                     items = uiState.items,
                     albumItems = uiState.albums,
                     downloadedItems = uiState.downloadedSongs,
+                    downloadedCollectionItems = downloadedCollectionItems,
                     downloadedAlbums = uiState.downloadedAlbums,
                     downloadedCollectionSongIds = uiState.downloadedCollectionSongIds,
                     downloadedCollectionEntries = downloadedCollectionEntries,
