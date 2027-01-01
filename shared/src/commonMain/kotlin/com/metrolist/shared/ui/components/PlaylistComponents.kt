@@ -120,6 +120,10 @@ private fun PlaylistHeaderArtwork(
             PlaylistCoverImage(url = playlist.customThumbnail, modifier = modifier)
         }
 
+        playlist?.id in setOf("downloaded", "LP_DOWNLOADED") && !previewThumbnail.isNullOrBlank() -> {
+            PlaylistCoverImage(url = previewThumbnail, modifier = modifier)
+        }
+
         playlist?.isLocal == true -> {
             LocalPlaylistArtwork(playlist.artworkThumbnails, modifier, fallbackUrl = playlist.thumbnail)
         }
