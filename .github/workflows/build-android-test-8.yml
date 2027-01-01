@@ -1,5 +1,5 @@
 name: Build SurSargam Test-8 APK and Source
-# Re-trigger after the PlayerMenu resource lookup correction.
+# Re-trigger after the missing generated resource import correction.
 
 on:
   workflow_dispatch:
