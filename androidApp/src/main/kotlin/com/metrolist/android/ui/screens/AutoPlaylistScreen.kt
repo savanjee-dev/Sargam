@@ -13,7 +13,6 @@ package com.metrolist.android.ui.screens
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -70,6 +69,7 @@ import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.utils.displayName
+import com.metrolist.android.utils.showSurSargamToast
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
 import com.metrolist.android.viewmodels.prepareAutoPlaylistSongs
@@ -554,7 +554,7 @@ fun AutoPlaylistScreen(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            Toast.makeText(context, getString(Res.string.upload_failed), Toast.LENGTH_LONG).show()
+            showSurSargamToast(context, getString(Res.string.upload_failed), Toast.LENGTH_LONG)
         }
     }
 
