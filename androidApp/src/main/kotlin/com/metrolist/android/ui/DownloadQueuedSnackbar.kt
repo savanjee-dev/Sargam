@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,8 +26,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.rememberConstraintsSizeResolver
 import coil3.request.ImageRequest
-import coil3.size.Size
 import androidx.compose.runtime.collectAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.channels.BufferOverflow
@@ -59,12 +60,16 @@ internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisu
     val context = LocalContext.current
     val artworkShape = RoundedCornerShape(10.dp)
     val fallbackPainter = rememberVectorPainter(MetrolistIcons.Outlined.Download)
-    val artworkRequest = ImageRequest.Builder(context)
-        .data(notification.thumbnail)
-        .size(Size.ORIGINAL)
-        .build()
+    val sizeResolver = rememberConstraintsSizeResolver()
+    val artworkRequest = remember(context, notification.thumbnail, sizeResolver) {
+        ImageRequest.Builder(context)
+            .data(notification.thumbnail)
+            .size(sizeResolver)
+            .build()
+    }
     val artworkPainter = rememberAsyncImagePainter(model = artworkRequest)
     val artworkState by artworkPainter.state.collectAsState()
+    val showArtwork = artworkState is AsyncImagePainter.State.Success
 
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -91,8 +96,8 @@ internal fun DownloadQueuedSnackbarPill(notification: DownloadQueuedSnackbarVisu
             } else {
                 Image(
                     painter = artworkPainter,
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp).clip(artworkShape),
+                    contentDescription = if (showArtwork) "Download artwork" else null,
+                    modifier = Modifier.size(36.dp).then(sizeResolver).clip(artworkShape),
                     contentScale = ContentScale.Crop,
                 )
             }
