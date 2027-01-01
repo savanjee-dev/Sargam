@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -61,16 +63,16 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.Clock
 
-private enum class HolidaySeason {
+enum class CassetteArtworkSeason {
     CHRISTMAS,
     NEW_YEAR,
 }
 
-private fun holidaySeason(date: LocalDate): HolidaySeason? {
+private fun holidaySeason(date: LocalDate): CassetteArtworkSeason? {
     val month = date.month.number
     return when {
-        (month == 12 && date.day == 31) || (month == 1 && date.day == 1) -> HolidaySeason.NEW_YEAR
-        month == 12 -> HolidaySeason.CHRISTMAS
+        (month == 12 && date.day == 31) || (month == 1 && date.day == 1) -> CassetteArtworkSeason.NEW_YEAR
+        month == 12 -> CassetteArtworkSeason.CHRISTMAS
         else -> null
     }
 }
@@ -82,7 +84,7 @@ private fun today(): LocalDate =
         .date
 
 @Composable
-private fun rememberHolidaySeason(): HolidaySeason? {
+fun rememberCassetteArtworkSeason(): CassetteArtworkSeason? {
     var date by remember { mutableStateOf(today()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
@@ -107,11 +109,11 @@ fun HomeTitle(
     modifier: Modifier = Modifier,
     showName: Boolean = true,
 ) {
-    val season = rememberHolidaySeason()
+    val season = rememberCassetteArtworkSeason()
     val appName = stringResource(Res.string.app_name)
     val style = MaterialTheme.typography.titleLargeEmphasized
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        SeasonalLogo(
+        SeasonalCassetteLogo(
             season,
             Modifier
                 // The snow and fireworks reach past the logo.
@@ -136,13 +138,15 @@ fun HomeTitle(
 }
 
 @Composable
-private fun SeasonalLogo(
-    season: HolidaySeason?,
+fun SeasonalCassetteLogo(
+    season: CassetteArtworkSeason?,
     modifier: Modifier,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    wordmarkFontSize: TextUnit = 2.6.sp,
+    wordmarkOffsetY: Dp = (-1.7).dp,
 ) {
     val logo = painterResource(Res.drawable.sursargam_cassette_logo)
     val colorScheme = MaterialTheme.colorScheme
-    val tint = colorScheme.primary
     val onDark = LocalContentColor.current.luminance() > 0.5f
     val snow = if (onDark) LightIce else DarkIce
     val sparks = listOf(colorScheme.primary, colorScheme.tertiary, if (onDark) LightGold else DarkGold)
@@ -160,19 +164,19 @@ private fun SeasonalLogo(
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             when (season) {
-                HolidaySeason.CHRISTMAS -> drawSnow(progress.value, snow)
-                HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks)
+                CassetteArtworkSeason.CHRISTMAS -> drawSnow(progress.value, snow)
+                CassetteArtworkSeason.NEW_YEAR -> drawFireworks(progress.value, sparks)
                 null -> Unit
             }
             with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
-            if (season == HolidaySeason.CHRISTMAS) drawHat(hat)
+            if (season == CassetteArtworkSeason.CHRISTMAS) drawHat(hat)
         }
         Text(
             text = "SAVAN",
             // Match the About logo's vertical alignment and scale its wordmark to the 32 dp Home mark.
-            modifier = Modifier.offset(y = (-1.7).dp),
+            modifier = Modifier.offset(y = wordmarkOffsetY),
             color = tint,
-            fontSize = 2.6.sp,
+            fontSize = wordmarkFontSize,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.32.sp,
             maxLines = 1,
