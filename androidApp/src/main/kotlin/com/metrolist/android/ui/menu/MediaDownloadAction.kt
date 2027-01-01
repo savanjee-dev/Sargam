@@ -60,7 +60,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-internal fun showSurSargamToast(context: android.content.Context, message: String) {
+internal fun showSurSargamToast(
+    context: android.content.Context,
+    message: String,
+    duration: Int = Toast.LENGTH_SHORT,
+) {
     val density = context.resources.displayMetrics.density
     val horizontalPadding = (18 * density).toInt()
     val verticalPadding = (12 * density).toInt()
