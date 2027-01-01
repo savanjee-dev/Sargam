@@ -287,6 +287,7 @@ fun LibraryContent(
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
     downloadedItems: List<SongItem> = emptyList(),
+    downloadedCollectionItems: List<SongItem> = downloadedItems,
     downloadedAlbums: List<AlbumItem> = emptyList(),
     downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
     downloadedCollectionEntries: List<CachedAudioEntity> = emptyList(),
@@ -500,13 +501,13 @@ fun LibraryContent(
     }
     val downloadedCollectionCover =
         remember(
-            downloadedItems,
+            downloadedCollectionItems,
             downloadedMetadata,
             downloadedCollectionPlayCounts,
             downloadedSort,
             downloadedSorting.direction,
         ) {
-            downloadedItems
+            downloadedCollectionItems
                 .presentCollection(
                     query = "",
                     sort = downloadedSort,
