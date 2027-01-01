@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private fun showSurSargamToast(context: android.content.Context, message: String) {
+internal fun showSurSargamToast(context: android.content.Context, message: String) {
     val density = context.resources.displayMetrics.density
     val horizontalPadding = (18 * density).toInt()
     val verticalPadding = (12 * density).toInt()
@@ -200,7 +200,7 @@ internal fun rememberMediaDownloadAction(
                         } catch (error: CancellationException) {
                             throw error
                         } catch (_: Exception) {
-                            Toast.makeText(context, getString(Res.string.home_load_item_failed, item.title), Toast.LENGTH_SHORT).show()
+                            showSurSargamToast(context, getString(Res.string.home_load_item_failed, item.title))
                         } finally {
                             preparingRemoval = false
                         }
