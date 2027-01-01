@@ -300,6 +300,7 @@ import com.metrolist.shared.generated.resources.listen_together_guest_choice_tit
 import com.metrolist.shared.generated.resources.listen_together_guest_queue
 import com.metrolist.shared.generated.resources.listen_together_guest_solo
 import com.metrolist.shared.generated.resources.sursargam_cassette_logo
+import com.metrolist.shared.ui.components.SurSargamSeasonalLogo
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.menu_stop
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
@@ -2537,26 +2538,10 @@ private fun SurSargamUpdateDialog(
                                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                             )
                         }
-                        Box(
+                        SurSargamSeasonalLogo(
                             modifier = Modifier.size(42.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Image(
-                                painter = sharedPainterResource(Res.drawable.sursargam_cassette_logo),
-                                contentDescription = "SurSargam cassette logo",
-                                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primary),
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            Text(
-                                text = "SAVAN",
-                                modifier = Modifier,
-                                color = colors.primary,
-                                fontSize = 4.5.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.45.sp,
-                                maxLines = 1,
-                            )
-                        }
+                            fitDecorations = true,
+                        )
                     }
                 }
 
