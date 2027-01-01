@@ -125,6 +125,7 @@ import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.components.SurSargamSeasonalLogo
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -820,24 +821,10 @@ private fun AppHeaderCard(
                 modifier = Modifier.size(112.dp),
             ) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(7.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(
-                        painter = logo,
-                        contentDescription = stringResource(Res.string.app_name),
-                        colorFilter = ColorFilter.tint(tileColors.onPrimaryContainer, BlendMode.SrcIn),
-                        modifier = Modifier.padding(12.dp),
-                    )
-                    Text(
-                        text = "SAVAN",
-                        modifier = Modifier.align(Alignment.Center).offset(y = (-6).dp),
-                        color = tileColors.onPrimaryContainer,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.1.sp,
-                        maxLines = 1,
-                    )
+                    SurSargamSeasonalLogo(Modifier.fillMaxSize())
                 }
             }
 
