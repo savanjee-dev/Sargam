@@ -692,9 +692,20 @@ private fun CreatorCard(
     colorScheme: ColorScheme,
     onClick: () -> Unit,
 ) {
+    val shapeTransition = rememberInfiniteTransition(label = "creatorAvatarShape")
+    val avatarRotation by shapeTransition.animateFloat(
+        initialValue = -5f,
+        targetValue = 5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4200),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "creatorAvatarRotation",
+    )
+    val avatarShape = MaterialShapes.Cookie9Sided.toPolygonShape()
     Card(
-        modifier = Modifier.fillMaxWidth().aboutGlowClickable(shape = MaterialTheme.shapes.large, onClick = onClick),
-        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().aboutGlowClickable(shape = RoundedCornerShape(26.dp), onClick = onClick),
+        shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
     ) {
         Row(
@@ -707,8 +718,9 @@ private fun CreatorCard(
                 contentDescription = "Savan Jee",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(68.dp)
-                    .clip(CircleShape),
+                    .size(70.dp)
+                    .graphicsLayer { rotationZ = avatarRotation }
+                    .clip(avatarShape),
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
@@ -874,11 +886,29 @@ private fun SocialLinksRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        SocialLinkButton("Website", MetrolistIcons.Outlined.Language, Modifier.weight(1f), onWebsite)
-        SocialLinkButton("Telegram", MetrolistIconsBrand.Telegram, Modifier.weight(1f), onTelegram)
-        SocialLinkButton("GitHub", MetrolistIconsBrand.Github, Modifier.weight(1f), onGitHub)
+        SocialLinkButton(
+            "Website",
+            MetrolistIcons.Outlined.Language,
+            RoundedCornerShape(topStart = 30.dp, bottomStart = 30.dp, topEnd = 12.dp, bottomEnd = 12.dp),
+            Modifier.weight(1f),
+            onWebsite,
+        )
+        SocialLinkButton(
+            "Telegram",
+            MetrolistIconsBrand.Telegram,
+            RoundedCornerShape(12.dp),
+            Modifier.weight(1f),
+            onTelegram,
+        )
+        SocialLinkButton(
+            "GitHub",
+            MetrolistIconsBrand.Github,
+            RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp, topEnd = 30.dp, bottomEnd = 30.dp),
+            Modifier.weight(1f),
+            onGitHub,
+        )
     }
 }
 
@@ -886,21 +916,22 @@ private fun SocialLinksRow(
 private fun SocialLinkButton(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    shape: Shape,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = modifier.height(62.dp).aboutGlowClickable(RoundedCornerShape(18.dp), onClick),
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.height(78.dp).aboutGlowClickable(shape, onClick),
+        shape = shape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(21.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -914,9 +945,9 @@ private fun ProfileActionButton(
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().height(68.dp)
-            .aboutGlowClickable(CircleShape, onClick),
-        shape = CircleShape,
+        modifier = Modifier.fillMaxWidth().height(52.dp)
+            .aboutGlowClickable(RoundedCornerShape(28.dp), onClick),
+        shape = RoundedCornerShape(28.dp),
         color = containerColor,
         contentColor = contentColor,
     ) {
@@ -924,9 +955,9 @@ private fun ProfileActionButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(25.dp))
-            Spacer(Modifier.size(12.dp))
-            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Icon(icon, contentDescription = null, modifier = Modifier.size(21.dp))
+            Spacer(Modifier.size(8.dp))
+            Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -935,31 +966,31 @@ private fun ProfileActionButton(
 private fun LicenseTile(onClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth()
-            .aboutGlowClickable(MaterialTheme.shapes.large, onClick),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+            .aboutGlowClickable(RoundedCornerShape(26.dp), onClick),
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Icon(
                 MetrolistIcons.Outlined.Info,
                 contentDescription = null,
-                modifier = Modifier.size(25.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(26.dp),
+                tint = MaterialTheme.colorScheme.primary,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     stringResource(Res.string.about_licenses_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     stringResource(Res.string.about_licenses_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
