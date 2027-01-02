@@ -317,6 +317,36 @@ fun AboutScreen(
                     onGitHub = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") } },
                 )
 
+                ProfileActionButton(
+                    text = "Sponsor Developer",
+                    icon = MetrolistIcons.Outlined.HandCoins,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    onClick = {
+                        runCatching {
+                            uriHandler.openUri("upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam")
+                        }
+                    },
+                )
+
+                ProfileActionButton(
+                    text = "Open GitHub Profile",
+                    icon = MetrolistIcons.AutoMirrored.Filled.OpenInNew,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
+                )
+
+                AboutSectionHeading("Creator")
+
+                CreatorCard(
+                    colorScheme = colorScheme,
+                    onClick = { showCreatorProfile = true },
+                )
+
+                AboutSectionHeading(stringResource(Res.string.about_contributors_title))
+                ContributorsCard(showHeading = false)
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -331,33 +361,6 @@ fun AboutScreen(
                         textAlign = TextAlign.Start,
                     )
                 }
-
-                CreatorCard(
-                    colorScheme = colorScheme,
-                    onClick = { showCreatorProfile = true },
-                )
-
-                ProfileActionButton(
-                    text = "Open GitHub Profile",
-                    icon = MetrolistIcons.AutoMirrored.Filled.OpenInNew,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
-                )
-
-                ProfileActionButton(
-                    text = "Sponsor Developer",
-                    icon = MetrolistIcons.Outlined.HandCoins,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onClick = {
-                        runCatching {
-                            uriHandler.openUri("upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam")
-                        }
-                    },
-                )
-
-                ContributorsCard()
 
                 LicenseTile(onClick = { showLicenses = true })
 
@@ -465,17 +468,31 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
     }
 
 @Composable
-private fun ContributorsCard() {
+private fun AboutSectionHeading(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+    )
+}
+
+@Composable
+private fun ContributorsCard(showHeading: Boolean = true) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            stringResource(Res.string.about_contributors_title),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        if (showHeading) {
+            Text(
+                stringResource(Res.string.about_contributors_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+    
+        }
         Text(
             stringResource(Res.string.about_contributors_message),
             style = MaterialTheme.typography.bodySmall,
@@ -490,7 +507,7 @@ private fun ContributorsCard() {
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Text(
@@ -529,7 +546,7 @@ private fun ContributorCard(
             Surface(
                 shape = avatarShape,
                 color = avatarColor,
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(64.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
