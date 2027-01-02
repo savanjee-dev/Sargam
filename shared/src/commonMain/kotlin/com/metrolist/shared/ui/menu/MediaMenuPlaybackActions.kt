@@ -35,8 +35,8 @@ class MediaMenuPlaybackActions(
     // Podcast episodes load newest first.
     fun playOldestFirst() = withSongs { songs ->
         playableSongs(songs).asReversed().takeIf { it.isNotEmpty() }?.let {
+            // This is also a play action, so keep it silent.
             play(it, shuffle = false)
-            PlaybackSnackbarEvents.emit("Playing oldest episodes first")
         }
     }
 
