@@ -205,12 +205,19 @@ internal fun SharedSettingsRegistryScreen(
     SideEffect { host.onPageChanged(selectedPageId) }
     val navigationMotion = rememberNavigationMotion()
     val compactStateHolder = rememberSaveableStateHolder()
-    fun closeSettings() {
-        compactStateHolder.removeState("settingsRoot")
-        host.onClose()
-    }
     val homeListState = rememberLazyListState()
     val pageListStates = registry.pages.associate { page -> key(page.id) { page.id to rememberLazyListState() } }
+    fun closeSettings() {
+        compactStateHolder.removeState("settingsRoot")
+        registry.pages.forEach { page ->
+            compactStateHolder.removeState(page.id.name)
+            pageListStates[page.id]?.let { state ->
+                // Reset list-backed pages as well as custom saveable page content.
+                kotlinx.coroutines.MainScope().launch { state.scrollToItem(0) }
+            }
+        }
+        host.onClose()
+    }
     var previousSelectedPageName by remember { mutableStateOf(selectedPageName) }
     LaunchedEffect(selectedPageName) {
         val previousPageName = previousSelectedPageName
