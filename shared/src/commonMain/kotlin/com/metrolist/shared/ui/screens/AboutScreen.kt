@@ -587,7 +587,10 @@ fun AboutScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                            Box(
+                                modifier = Modifier.fillMaxWidth().height(1.dp)
+                                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+                            )
                             Text(
                                 text = "Proudly made in India 🇮🇳",
                                 style = MaterialTheme.typography.labelSmall,
