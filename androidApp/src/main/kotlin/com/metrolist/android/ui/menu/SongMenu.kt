@@ -31,6 +31,7 @@ import com.metrolist.shared.generated.resources.song_updated
 import com.metrolist.shared.generated.resources.suggested_to_host
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.model.editSongMetadata
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.resetSongMetadata
@@ -140,7 +141,15 @@ fun SongMenu(
                 val isDisliked = SongLikeState.isDisliked(song.id)
                 showSurSargamToast(context, if (isDisliked) dislikedText else removedDislikeText)
             },
-            onStartRadio = onStartRadio?.takeUnless { song.isPodcast || song.isLocal || song.id.startsWith("local_") },
+            onStartRadio =
+                onStartRadio
+                    ?.takeUnless { song.isPodcast || song.isLocal || song.id.startsWith("local_") }
+                    ?.let { startRadio ->
+                        {
+                            startRadio()
+                            PlaybackSnackbarEvents.emit(Res.string.radio_started_confirmation)
+                        }
+                    },
             onAddToPlaylist = {
                 if (onAddToPlaylist != null) {
                     onAddToPlaylist()
