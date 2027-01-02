@@ -134,6 +134,12 @@
     <string name="play_next">Play next</string>
     <!-- Translators: Imperative action label for add to queue in the multiple app screens. -->
     <string name="add_to_queue">Add to queue</string>
+    <!-- Translators: Confirmation shown after adding a track or collection to play next. -->
+    <string name="queued_next_confirmation">Added to play next</string>
+    <!-- Translators: Confirmation shown after adding a track or collection to the playback queue. -->
+    <string name="queued_confirmation">Added to queue</string>
+    <!-- Translators: Confirmation shown after starting a song radio. -->
+    <string name="radio_started_confirmation">Radio started</string>
     <!-- Translators: Imperative action label for remove from library in the multiple app screens. -->
     <!-- Translators: Song menu action that saves the song to the library. -->
     <string name="add_to_library">Add to library</string>
