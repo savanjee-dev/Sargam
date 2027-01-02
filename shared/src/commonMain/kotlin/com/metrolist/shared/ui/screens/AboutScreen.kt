@@ -866,8 +866,8 @@ private fun SocialLinksRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         SocialLinkButton("Website", MetrolistIcons.Outlined.OpenInNew, Modifier.weight(1f), onWebsite)
-        SocialLinkButton("Telegram", MetrolistIcons.Outlined.Send, Modifier.weight(1f), onTelegram)
-        SocialLinkButton("GitHub", MetrolistIcons.Outlined.Code, Modifier.weight(1f), onGitHub)
+        SocialLinkButton("Telegram", MetrolistIcons.Outlined.Info, Modifier.weight(1f), onTelegram)
+        SocialLinkButton("GitHub", MetrolistIcons.Outlined.OpenInNew, Modifier.weight(1f), onGitHub)
     }
 }
 
