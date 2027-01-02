@@ -33,4 +33,4 @@ jobs:
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-# Test-24 contains only the agreed seasonal logo presentation and player download toast fixes.
+# Test-24 validates the About page refinements, Downloaded cassette wordmark, and agreed fixes. Stable publishing is disabled.
