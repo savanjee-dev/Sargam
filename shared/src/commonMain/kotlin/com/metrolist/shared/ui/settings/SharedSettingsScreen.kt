@@ -211,6 +211,19 @@ internal fun SharedSettingsRegistryScreen(
     }
     val homeListState = rememberLazyListState()
     val pageListStates = registry.pages.associate { page -> key(page.id) { page.id to rememberLazyListState() } }
+    var previousSelectedPageName by remember { mutableStateOf(selectedPageName) }
+    LaunchedEffect(selectedPageName) {
+        val previousPageName = previousSelectedPageName
+        if (previousPageName != null && previousPageName != selectedPageName) {
+            // A settings detail page is a fresh visit each time it is opened.
+            // Drop its saveable subtree and reset its list scroll before it can be revisited.
+            compactStateHolder.removeState(previousPageName)
+            runCatching { SettingsPageId.valueOf(previousPageName) }.getOrNull()?.let { pageId ->
+                pageListStates[pageId]?.scrollToItem(0)
+            }
+        }
+        previousSelectedPageName = selectedPageName
+    }
 
     fun openPage(
         pageId: SettingsPageId,
