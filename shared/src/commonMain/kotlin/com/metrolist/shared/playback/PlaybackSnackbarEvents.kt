@@ -1,21 +1,27 @@
 package com.metrolist.shared.playback
 
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.StringResource
 
+/**
+ * Buffered one-shot notifications for playback actions.
+ *
+ * A channel keeps a confirmation queued if the app's snackbar collector is briefly
+ * between compositions, rather than silently dropping it as a no-replay SharedFlow can.
+ */
 object PlaybackSnackbarEvents {
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
-    val messages = _messages.asSharedFlow()
+    private val messageQueue = Channel<String>(Channel.BUFFERED)
+    val messages = messageQueue.receiveAsFlow()
 
-    private val _resourceMessages = MutableSharedFlow<StringResource>(extraBufferCapacity = 8)
-    val resourceMessages = _resourceMessages.asSharedFlow()
+    private val resourceMessageQueue = Channel<StringResource>(Channel.BUFFERED)
+    val resourceMessages = resourceMessageQueue.receiveAsFlow()
 
     fun emit(message: String) {
-        _messages.tryEmit(message)
+        messageQueue.trySend(message)
     }
 
     fun emit(resource: StringResource) {
-        _resourceMessages.tryEmit(resource)
+        resourceMessageQueue.trySend(resource)
     }
 }
