@@ -406,8 +406,6 @@ fun MobileApp(
             )
         }
     val snackbarHostState = remember { SnackbarHostState() }
-    // The expanded player sheet covers the scaffold, so its own host takes over snackbars while it is open.
-    var playerSheetCoversSnackbars by remember { mutableStateOf(false) }
     val onSwipeFeedback: (String) -> Unit = { message ->
         snackbarHostState.currentSnackbarData?.dismiss()
         scope.launch { snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short) }
@@ -2200,7 +2198,6 @@ fun MobileApp(
                     DisposableEffect(Unit) {
                         onDispose {
                             playerSheetSettled = false
-                            playerSheetCoversSnackbars = false
                         }
                     }
                     val playerPlatform =
@@ -2230,7 +2227,6 @@ fun MobileApp(
                     val expandedPlayerVisible by remember(sheetState) {
                         derivedStateOf { sheetState.progress > 0f && !sheetState.isCollapsed }
                     }
-                    SideEffect { playerSheetCoversSnackbars = expandedPlayerVisible }
                     IosPlayerVisibilityEffect(
                         expandedPlayerVisible = expandedPlayerVisible,
                         lyricsVisible = playerUiState.isLyricsVisible,
