@@ -607,7 +607,7 @@ private fun ContributorsCard(showHeading: Boolean = true) {
         ContributorCard(stringResource(Res.string.about_contributor_akshat_jha), MaterialShapes.Cookie4Sided.toPolygonShape(), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
         ContributorCard(stringResource(Res.string.about_contributor_jayshiv_chaudhary), MaterialShapes.Cookie6Sided.toPolygonShape(), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
         ContributorCard(stringResource(Res.string.about_contributor_akash), MaterialShapes.Cookie9Sided.toPolygonShape(), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
-
+    }
 }
 
 @Composable
