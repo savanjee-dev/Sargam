@@ -1,5 +1,0 @@
-SurSargam 1.0.9
-- Redesigned the About creator profile with a larger portrait, animated expansion, introduction, and personal note.
-- Removed GitHub navigation from the About page and creator profile.
-- Added separate contributor cards for Akshat Jha, Jayshiv Chaudhary, and Akash, plus a separate gratitude acknowledgement.
-- Preserved the existing updater, playback, library, settings, and app identity.

@@ -1,7 +1,0 @@
-SurSargam 1.0.8
-
-• Stable updater now lists only published SurSargam releases; stale and Nightly update data is cleared.
-• Refined the About tile and made it adapt immediately to light and dark themes.
-• Added contributor credits and the “With gratitude” acknowledgement.
-• Added the “About SurSargam” header, which stays visible while scrolling.
-• Existing playback, library and settings functionality is preserved.

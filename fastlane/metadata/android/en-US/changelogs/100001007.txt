@@ -1,3 +1,0 @@
-SurSargam 1.0.7
-
-Playback stability improvements and refinements to the app experience.

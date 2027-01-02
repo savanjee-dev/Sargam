@@ -49,6 +49,7 @@ import com.metrolist.shared.playlist.DuplicateChoice
 import com.metrolist.shared.playlist.PlaylistSaves
 import com.metrolist.shared.ui.utils.setText
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -217,6 +218,8 @@ fun PlaylistSaveFeedback(host: SnackbarHostState) {
     val notices by PlaylistSaves.notices.collectAsState()
     val notice = notices.firstOrNull { it.error == null && it.progress == null } ?: return
     LaunchedEffect(host, notice) {
+        // The playlist chooser closes as the save is submitted; let its sheet exit before showing feedback.
+        delay(450)
         when {
             notice.pending -> {
                 host.showSnackbar(getString(Res.string.playlist_save_pending, notice.name))
