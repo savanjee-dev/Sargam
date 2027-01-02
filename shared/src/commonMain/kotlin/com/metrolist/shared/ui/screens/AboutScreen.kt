@@ -10,6 +10,7 @@ package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.RepeatMode
@@ -839,11 +840,11 @@ private fun CreatorCard(
     val haptic = LocalHapticFeedback.current
     val shapeTransition = rememberInfiniteTransition(label = "creatorAvatarShape")
     val avatarRotation by shapeTransition.animateFloat(
-        initialValue = -5f,
-        targetValue = 5f,
+        initialValue = 0f,
+        targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4200),
-            repeatMode = RepeatMode.Reverse,
+            animation = tween(durationMillis = 6000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
         ),
         label = "creatorAvatarRotation",
     )
@@ -866,15 +867,27 @@ private fun CreatorCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Image(
-                painter = painterResource(Res.drawable.developer_photo),
-                contentDescription = "Savan Jee",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(70.dp)
-                    .graphicsLayer { rotationZ = avatarRotation }
-                    .clip(avatarShape),
-            )
+            Box(
+                modifier = Modifier.size(70.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                // Only the decorative outer shape rotates; the portrait remains completely static.
+                Surface(
+                    modifier = Modifier
+                        .size(70.dp)
+                        .graphicsLayer { rotationZ = avatarRotation },
+                    shape = avatarShape,
+                    color = colorScheme.primaryContainer,
+                ) {}
+                Image(
+                    painter = painterResource(Res.drawable.developer_photo),
+                    contentDescription = "Savan Jee",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(62.dp)
+                        .clip(avatarShape),
+                )
+            }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     "CREATOR & LEAD DEVELOPER",
