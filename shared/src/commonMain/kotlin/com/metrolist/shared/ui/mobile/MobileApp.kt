@@ -408,11 +408,15 @@ fun MobileApp(
     val snackbarHostState = remember { SnackbarHostState() }
     // The expanded player sheet covers the scaffold, so its own host takes over snackbars while it is open.
     var playerSheetCoversSnackbars by remember { mutableStateOf(false) }
+    val onSwipeFeedback: (String) -> Unit = { message ->
+        snackbarHostState.currentSnackbarData?.dismiss()
+        scope.launch { snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short) }
+    }
     HiddenHomeItemsSnackbar(snackbarHostState)
     UnavailableSongSnackbar(snackbarHostState)
-    ListenTogetherGlobalEvents(listenTogetherManager) { snackbarHostState.showSnackbar(it) }
+    ListenTogetherGlobalEvents(listenTogetherManager) { onSwipeFeedback(it) }
     LaunchedEffect(snackbarHostState) {
-        PlaybackSnackbarEvents.messages.collect { snackbarHostState.showSnackbar(it) }
+        PlaybackSnackbarEvents.messages.collect { onSwipeFeedback(it) }
     }
     val resourceSnackbars = remember { mutableStateListOf<Pair<Long, StringResource>>() }
     LaunchedEffect(snackbarHostState) {
@@ -427,10 +431,6 @@ fun MobileApp(
             snackbarHostState.showSnackbar(message)
             resourceSnackbars.removeAll { it.first == sequence }
         }
-    }
-    val onSwipeFeedback: (String) -> Unit = { message ->
-        snackbarHostState.currentSnackbarData?.dismiss()
-        scope.launch { snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short) }
     }
     val reportDownloads: (PluralStringResource, suspend () -> Int) -> Unit = { message, action ->
         scope.launch {
