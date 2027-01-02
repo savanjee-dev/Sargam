@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_anyway
 import com.metrolist.shared.generated.resources.added_songs_to_playlist
+import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy_error
@@ -222,15 +223,15 @@ fun PlaylistSaveFeedback(host: SnackbarHostState) {
         delay(450)
         when {
             notice.pending -> {
-                host.showSnackbar(getString(Res.string.playlist_save_pending, notice.name))
+                PlaybackSnackbarEvents.emit(getString(Res.string.playlist_save_pending, notice.name))
             }
 
             notice.added == 0 -> {
-                host.showSnackbar(getString(Res.string.playlist_save_skipped, notice.name))
+                PlaybackSnackbarEvents.emit(getString(Res.string.playlist_save_skipped, notice.name))
             }
 
             else -> {
-                host.showSnackbar(getPluralString(Res.plurals.added_songs_to_playlist, notice.added, notice.added, notice.name))
+                PlaybackSnackbarEvents.emit(getPluralString(Res.plurals.added_songs_to_playlist, notice.added, notice.added, notice.name))
             }
         }
         PlaylistSaves.notices.update { it - notice }
