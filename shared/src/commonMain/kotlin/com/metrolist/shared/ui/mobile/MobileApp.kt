@@ -414,7 +414,12 @@ fun MobileApp(
     UnavailableSongSnackbar(snackbarHostState)
     ListenTogetherGlobalEvents(listenTogetherManager) { onSwipeFeedback(it) }
     LaunchedEffect(snackbarHostState) {
-        PlaybackSnackbarEvents.messages.collect { onSwipeFeedback(it) }
+        PlaybackSnackbarEvents.messages.collect { message ->
+            // Menu actions emit before the modal sheet's exit animation finishes.
+            // Wait for the sheet to clear so the confirmation is actually visible.
+            delay(450)
+            onSwipeFeedback(message)
+        }
     }
     val resourceSnackbars = remember { mutableStateListOf<Pair<Long, StringResource>>() }
     LaunchedEffect(snackbarHostState) {

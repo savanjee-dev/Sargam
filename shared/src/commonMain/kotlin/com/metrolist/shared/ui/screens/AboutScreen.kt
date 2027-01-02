@@ -80,6 +80,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -430,26 +431,6 @@ fun AboutScreen(
                     onGitHub = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") } },
                 )
 
-                ProfileActionButton(
-                    text = "Sponsor Developer",
-                    icon = MetrolistIconsBrand.BuyMeACoffee,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onClick = {
-                        runCatching {
-                            uriHandler.openUri("upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam")
-                        }
-                    },
-                )
-
-                ProfileActionButton(
-                    text = "Open GitHub Profile",
-                    icon = MetrolistIconsBrand.Github,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
-                )
-
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -471,6 +452,26 @@ fun AboutScreen(
                     colorScheme = colorScheme,
                     onClick = { showCreatorProfile = true },
                     onLongPress = { showFavouriteSongDialog = true },
+                )
+
+                ProfileActionButton(
+                    text = "Sponsor Developer",
+                    icon = MetrolistIconsBrand.BuyMeACoffee,
+                    containerColor = colorScheme.primaryContainer,
+                    contentColor = colorScheme.onPrimaryContainer,
+                    onClick = {
+                        runCatching {
+                            uriHandler.openUri("upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam")
+                        }
+                    },
+                )
+
+                ProfileActionButton(
+                    text = "Open GitHub Profile",
+                    icon = MetrolistIconsBrand.Github,
+                    containerColor = colorScheme.secondaryContainer,
+                    contentColor = colorScheme.onSecondaryContainer,
+                    onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
                 )
 
                 AboutSectionHeading(stringResource(Res.string.about_contributors_title))
@@ -860,7 +861,7 @@ private fun CreatorCard(
             )
         },
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -868,17 +869,24 @@ private fun CreatorCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                modifier = Modifier.size(70.dp),
+                modifier = Modifier
+                    .size(70.dp)
+                    .drawWithCache {
+                        val outline = avatarShape.createOutline(size, layoutDirection, this)
+                        val shapePath = when (outline) {
+                            is Outline.Generic -> outline.path
+                            is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
+                            is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
+                        }
+                        onDrawBehind {
+                            rotate(avatarRotation) {
+                                drawPath(shapePath, colorScheme.primaryContainer)
+                            }
+                        }
+                    },
                 contentAlignment = Alignment.Center,
             ) {
-                // Only the decorative outer shape rotates; the portrait remains completely static.
-                Surface(
-                    modifier = Modifier
-                        .size(70.dp)
-                        .graphicsLayer { rotationZ = avatarRotation },
-                    shape = avatarShape,
-                    color = colorScheme.primaryContainer,
-                ) {}
+                // The original decorative shape rotates in place; the portrait stays still.
                 Image(
                     painter = painterResource(Res.drawable.developer_photo),
                     contentDescription = "Savan Jee",
@@ -1191,7 +1199,7 @@ private fun ProfileActionButton(
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().height(52.dp)
+        modifier = Modifier.fillMaxWidth().height(48.dp)
             .aboutGlowClickable(RoundedCornerShape(28.dp), onClick),
         shape = RoundedCornerShape(28.dp),
         color = containerColor,
@@ -1216,8 +1224,8 @@ private fun LicenseTile(onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth()
             .aboutGlowClickable(RoundedCornerShape(26.dp), onClick),
         shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
