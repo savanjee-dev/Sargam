@@ -193,11 +193,9 @@ internal fun MobileItemMenu(
                         },
                         onPlayNext = {
                             playbackController.playNext(listOf(song.fromPlaylist(queuePlaylistId)))
-                            PlaybackSnackbarEvents.emit("Added to play next")
                         },
                         onAddToQueue = {
                             playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylistId)))
-                            PlaybackSnackbarEvents.emit("Added to queue")
                         },
                         onTogglePin = pin.toggle,
                         pinMoves = pin.moves,
