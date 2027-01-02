@@ -814,23 +814,25 @@ internal fun queueActions(
     return listOfNotNull(
         onPlayNext?.let { callback ->
             action(
-                MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
-                playNextLabel,
-                onDismiss,
-            ) {
-                callback()
-                PlaybackSnackbarEvents.emit(Res.string.queued_next_confirmation)
-            }
+                icon = MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
+                title = playNextLabel,
+                onDismiss = onDismiss,
+                onClick = {
+                    callback()
+                    PlaybackSnackbarEvents.emit(Res.string.queued_next_confirmation)
+                },
+            )
         },
         onAddToQueue?.let { callback ->
             action(
-                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-                addToQueueLabel,
-                onDismiss,
-            ) {
-                callback()
-                PlaybackSnackbarEvents.emit(Res.string.queued_confirmation)
-            }
+                icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                title = addToQueueLabel,
+                onDismiss = onDismiss,
+                onClick = {
+                    callback()
+                    PlaybackSnackbarEvents.emit(Res.string.queued_confirmation)
+                },
+            )
         },
     )
 }
