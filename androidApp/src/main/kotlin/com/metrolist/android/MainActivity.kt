@@ -98,22 +98,10 @@ import kotlin.time.Duration.Companion.milliseconds
 internal class NavigationRestorationViewModel(
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    var saveKey: String =
+    val saveKey: String =
         savedState.get<String>("navigationSaveKey") ?: UUID.randomUUID().toString().also {
             savedState["navigationSaveKey"] = it
         }
-        private set
-
-    var startAtHome: Boolean = savedState.get<Boolean>("startAtHome") ?: false
-        private set
-
-    fun resetForFreshLaunch() {
-        saveKey = UUID.randomUUID().toString()
-        savedState["navigationSaveKey"] = saveKey
-        startAtHome = true
-        savedState["startAtHome"] = true
-        savedState["contentStarted"] = false
-    }
 
     fun shouldResetLibraryFilter(defaultOpenTab: String): Boolean {
         val freshStart = savedState.get<Boolean>("contentStarted") != true
@@ -124,8 +112,6 @@ internal class NavigationRestorationViewModel(
 
 class MainActivity : ComponentActivity() {
     companion object {
-        private var activityCreatedInProcess = false
-
         const val ACTION_SEARCH = "com.metrolist.music.action.SEARCH"
         const val ACTION_PLAYLIST_IMPORT = "com.metrolist.music.action.PLAYLIST_IMPORT"
         const val EXTRA_IMPORT_RESULT_MESSAGE = "import_result_message"
@@ -211,10 +197,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun initializeActivity(savedInstanceState: Bundle?) {
-        if (!activityCreatedInProcess || savedInstanceState == null) {
-            navigationRestoration.resetForFreshLaunch()
-        }
-        activityCreatedInProcess = true
         val app = application as App
         val waitingForRestore = app.restoringBackup
 
@@ -369,7 +351,6 @@ class MainActivity : ComponentActivity() {
                     if (onboardingComplete) {
                         MetrolistApp(
                             navigationSaveKey = navigationRestoration.saveKey,
-                            startAtHome = navigationRestoration.startAtHome,
                             incomingIntent = incomingIntentState.value,
                             incomingPlaybackSong = incomingPlaybackSong,
                             onExitApp = ::exitApp,
@@ -432,13 +413,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
-            navigationRestoration.resetForFreshLaunch()
-            incomingIntentState.value = null
-            setIntent(intent)
-            recreate()
-            return
-        }
         incomingPlaybackSong?.cancel()
         incomingPlaybackSong = null
         setIntent(intent)
