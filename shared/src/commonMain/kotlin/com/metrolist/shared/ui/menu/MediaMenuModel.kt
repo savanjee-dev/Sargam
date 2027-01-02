@@ -75,6 +75,7 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -811,21 +812,25 @@ internal fun queueActions(
     val addToQueueLabel = stringResource(Res.string.add_to_queue)
 
     return listOfNotNull(
-        onPlayNext?.let {
+        onPlayNext?.let { callback ->
             action(
                 MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
                 playNextLabel,
                 onDismiss,
-                it,
-            )
+            ) {
+                callback()
+                PlaybackSnackbarEvents.emit(Res.string.queued_next_confirmation)
+            }
         },
-        onAddToQueue?.let {
+        onAddToQueue?.let { callback ->
             action(
                 MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
                 addToQueueLabel,
                 onDismiss,
-                it,
-            )
+            ) {
+                callback()
+                PlaybackSnackbarEvents.emit(Res.string.queued_confirmation)
+            }
         },
     )
 }
