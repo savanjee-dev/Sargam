@@ -512,9 +512,7 @@ fun AboutScreen(
             onDismiss = { showFavouriteSongDialog = false },
             onPlay = {
                 showFavouriteSongDialog = false
-                runCatching {
-                    uriHandler.openUri("https://music.youtube.com/watch?v=-DfKOSeD2Zk")
-                }
+                onPlayFavoriteSong?.invoke("-DfKOSeD2Zk")
             },
         )
     }
