@@ -20,8 +20,8 @@ class MediaMenuPlaybackActions(
 
     fun play() = withSongs { songs ->
         playableSongs(songs).takeIf { it.isNotEmpty() }?.let {
+            // Starting playback is intentionally silent; confirmations are reserved for queue actions.
             play(it, shuffle = false)
-            PlaybackSnackbarEvents.emit("Now playing")
         }
     }
 
