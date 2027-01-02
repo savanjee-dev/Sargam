@@ -428,6 +428,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -752,6 +753,11 @@ fun MetrolistApp(
         LaunchedEffect(Unit) {
             PlaybackSnackbarEvents.messages.collect { message ->
                 showSurSargamToast(context, message)
+            }
+        }
+        LaunchedEffect(Unit) {
+            PlaybackSnackbarEvents.resourceMessages.collect { message ->
+                showSurSargamToast(context, getString(message))
             }
         }
 
