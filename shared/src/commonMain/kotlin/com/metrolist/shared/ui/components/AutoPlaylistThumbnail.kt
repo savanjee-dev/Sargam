@@ -145,9 +145,9 @@ private fun SurSargamStaticLogo(modifier: Modifier = Modifier) {
             text = "SAVAN",
             modifier = Modifier.offset(y = -(markSize * 0.055f)),
             color = tint,
-            fontSize = (markSize.value * 0.052f).sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = (markSize.value * 0.004f).sp,
+            fontSize = (markSize.value * 0.18f).sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (markSize.value * 0.006f).sp,
             maxLines = 1,
         )
     }
