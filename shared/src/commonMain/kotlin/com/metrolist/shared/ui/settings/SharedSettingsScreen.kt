@@ -104,6 +104,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.round
 import com.metrolist.shared.generated.resources.*
@@ -216,7 +217,7 @@ internal fun SharedSettingsRegistryScreen(
             compactStateHolder.removeState(page.id.name)
             pageListStates[page.id]?.let { state ->
                 // Reset list-backed pages as well as custom saveable page content.
-                settingsScope.launch { state.scrollToItem(0) }
+                settingsScope.launch(start = CoroutineStart.UNDISPATCHED) { state.scrollToItem(0) }
             }
         }
         host.onClose()
