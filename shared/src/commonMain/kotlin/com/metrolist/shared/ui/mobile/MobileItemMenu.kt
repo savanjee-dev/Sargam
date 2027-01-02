@@ -112,7 +112,7 @@ internal fun MobileItemMenu(
     onDownloadPlaylist: (String) -> Unit,
     onRemovePlaylistDownloads: (String, List<String>) -> Unit,
     onDismiss: () -> Unit,
-    onAddToPlaylist: (SongItem) -> Unit,
+    onAddToPlaylist: (List<SongItem>) -> Unit,
     onOpenItem: (YTItem) -> Unit,
     onOpenArtist: (String) -> Unit,
     onOpenAlbum: (String, String) -> Unit,
@@ -202,7 +202,7 @@ internal fun MobileItemMenu(
                         onTogglePin = pin.toggle,
                         pinMoves = pin.moves,
                         onAddToPlaylist = {
-                            onAddToPlaylist(song)
+                            onAddToPlaylist(listOf(song))
                             onDismiss()
                         },
                         onGoToArtist = { artistId ->
@@ -385,6 +385,15 @@ internal fun MobileItemMenu(
                         onShuffle = playbackActions::shuffle,
                         onPlayNext = playbackActions::playNext,
                         onAddToQueue = playbackActions::addToQueue,
+                        onAddToPlaylist = {
+                            onDismiss()
+                            scope.launch {
+                                resolveSongs()
+                                    .filterNot(SongItem::isUnavailable)
+                                    .takeIf { it.isNotEmpty() }
+                                    ?.let(onAddToPlaylist)
+                            }
+                        },
                         onTogglePin = pin.toggle,
                         pinMoves = pin.moves,
                         onShare = {
