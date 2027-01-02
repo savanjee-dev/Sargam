@@ -126,6 +126,7 @@ import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import com.metrolist.shared.ui.components.SurSargamSeasonalLogo
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -158,6 +159,8 @@ fun AboutScreen(
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
+    val aboutScrollState = rememberScrollState()
+    var savedAboutScrollOffset by rememberSaveable { mutableIntStateOf(0) }
     var showCreatorProfile by rememberSaveable { mutableStateOf(false) }
     var quoteIndex by rememberSaveable { mutableIntStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
@@ -174,6 +177,10 @@ fun AboutScreen(
 
     NavigationBackHandler(enabled = showLicenses || showCreatorProfile) {
         if (showCreatorProfile) showCreatorProfile = false else showLicenses = false
+    }
+
+    LaunchedEffect(showLicenses) {
+        if (!showLicenses) aboutScrollState.scrollTo(savedAboutScrollOffset)
     }
 
     LaunchedEffect(Unit) {
@@ -256,7 +263,7 @@ fun AboutScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .verticalScrollWithDrag(rememberScrollState())
+                .verticalScrollWithDrag(aboutScrollState)
                 .padding(contentPadding)
                 .padding(bottom = bottomInset),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -362,7 +369,10 @@ fun AboutScreen(
                 AboutSectionHeading(stringResource(Res.string.about_contributors_title))
                 ContributorsCard(showHeading = false)
 
-                LicenseTile(onClick = { showLicenses = true })
+                LicenseTile(onClick = {
+                    savedAboutScrollOffset = aboutScrollState.value
+                    showLicenses = true
+                })
 
                 Crossfade(
                     targetState = quotes[quoteIndex],
@@ -501,29 +511,7 @@ private fun ContributorsCard(showHeading: Boolean = true) {
         ContributorCard(stringResource(Res.string.about_contributor_akshat_jha), MaterialShapes.Cookie4Sided.toPolygonShape(), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
         ContributorCard(stringResource(Res.string.about_contributor_jayshiv_chaudhary), MaterialShapes.Cookie6Sided.toPolygonShape(), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
         ContributorCard(stringResource(Res.string.about_contributor_akash), MaterialShapes.Cookie9Sided.toPolygonShape(), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Text(
-                    stringResource(Res.string.about_contributors_gratitude),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    "Thank you to everyone who supported SurSargam with suggestions, testing, feedback and contributions. Your support is sincerely appreciated.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
+
 }
 
 @Composable
@@ -888,9 +876,9 @@ private fun SocialLinksRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        SocialLinkButton("Website", MetrolistIcons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f), onWebsite)
-        SocialLinkButton("Telegram", MetrolistIcons.Outlined.Info, Modifier.weight(1f), onTelegram)
-        SocialLinkButton("GitHub", MetrolistIcons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f), onGitHub)
+        SocialLinkButton("Website", MetrolistIcons.Outlined.Language, Modifier.weight(1f), onWebsite)
+        SocialLinkButton("Telegram", MetrolistIconsBrand.Telegram, Modifier.weight(1f), onTelegram)
+        SocialLinkButton("GitHub", MetrolistIconsBrand.Github, Modifier.weight(1f), onGitHub)
     }
 }
 
