@@ -72,6 +72,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -103,6 +104,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.round
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
@@ -207,13 +209,14 @@ internal fun SharedSettingsRegistryScreen(
     val compactStateHolder = rememberSaveableStateHolder()
     val homeListState = rememberLazyListState()
     val pageListStates = registry.pages.associate { page -> key(page.id) { page.id to rememberLazyListState() } }
+    val settingsScope = rememberCoroutineScope()
     fun closeSettings() {
         compactStateHolder.removeState("settingsRoot")
         registry.pages.forEach { page ->
             compactStateHolder.removeState(page.id.name)
             pageListStates[page.id]?.let { state ->
                 // Reset list-backed pages as well as custom saveable page content.
-                kotlinx.coroutines.MainScope().launch { state.scrollToItem(0) }
+                settingsScope.launch { state.scrollToItem(0) }
             }
         }
         host.onClose()
