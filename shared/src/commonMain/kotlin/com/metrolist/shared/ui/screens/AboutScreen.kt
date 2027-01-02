@@ -137,6 +137,72 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+@Composable
+private fun AppHeaderCard(
+    logo: Painter,
+    appName: String,
+    version: String,
+    architecture: String,
+    isDebug: Boolean,
+    onLogoClick: () -> Unit,
+) {
+    // Read the active Material theme directly so the tile follows live light/dark changes.
+    val tileColors = MaterialTheme.colorScheme
+    Card(
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = tileColors.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .logoStripes(logo, tileColors.primary.copy(alpha = 0.08f))
+                .padding(horizontal = 24.dp, vertical = 28.dp),
+        ) {
+            Surface(
+                onClick = onLogoClick,
+                shape = RoundedCornerShape(28.dp),
+                color = tileColors.primaryContainer,
+                modifier = Modifier.size(112.dp),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(7.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SurSargamSeasonalLogo(Modifier.fillMaxSize(), fitDecorations = true)
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                text = appName.ifBlank { stringResource(Res.string.app_name) },
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = tileColors.onSurface,
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                InfoBadge(version, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
+                InfoBadge(architecture, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
+                InfoBadge(
+                    stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
+                    tileColors.secondaryContainer,
+                    tileColors.onSecondaryContainer,
+                )
+            }
+        }
+    }
+}
+
 @Suppress("UNUSED_PARAMETER")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -765,72 +831,6 @@ private fun CreatorProfileDialog(onDismiss: () -> Unit) {
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AppHeaderCard(
-    logo: Painter,
-    appName: String,
-    version: String,
-    architecture: String,
-    isDebug: Boolean,
-    onLogoClick: () -> Unit,
-) {
-    // Read the active Material theme directly so the tile follows live light/dark changes.
-    val tileColors = MaterialTheme.colorScheme
-    Card(
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = tileColors.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxWidth()
-                .logoStripes(logo, tileColors.primary.copy(alpha = 0.08f))
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-        ) {
-            Surface(
-                onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = tileColors.primaryContainer,
-                modifier = Modifier.size(112.dp),
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize().padding(7.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    SurSargamSeasonalLogo(Modifier.fillMaxSize(), fitDecorations = true)
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Text(
-                text = appName.ifBlank { stringResource(Res.string.app_name) },
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = tileColors.onSurface,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                InfoBadge(version, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
-                InfoBadge(architecture, tileColors.surfaceContainerHighest, tileColors.onSurfaceVariant)
-                InfoBadge(
-                    stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    tileColors.secondaryContainer,
-                    tileColors.onSecondaryContainer,
-                )
             }
         }
     }
