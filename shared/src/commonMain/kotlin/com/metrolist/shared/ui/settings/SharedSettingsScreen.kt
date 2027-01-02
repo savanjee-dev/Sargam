@@ -222,18 +222,18 @@ internal fun SharedSettingsRegistryScreen(
         }
         host.onClose()
     }
-    var previousSelectedPageName by remember { mutableStateOf(selectedPageName) }
-    LaunchedEffect(selectedPageName) {
-        val previousPageName = previousSelectedPageName
-        if (previousPageName != null && previousPageName != selectedPageName) {
-            // A settings detail page is a fresh visit each time it is opened.
-            // Drop its saveable subtree and reset its list scroll before it can be revisited.
-            compactStateHolder.removeState(previousPageName)
-            runCatching { SettingsPageId.valueOf(previousPageName) }.getOrNull()?.let { pageId ->
-                pageListStates[pageId]?.scrollToItem(0)
+    var wasOnInternalPage by remember { mutableStateOf(pageStack.isNotEmpty()) }
+    LaunchedEffect(pageStack.isEmpty()) {
+        val isOnDefaultSettingsPage = pageStack.isEmpty()
+        if (isOnDefaultSettingsPage && wasOnInternalPage) {
+            // Preserve page state while navigating within the internal settings stack.
+            // Reset the complete session only when returning to default Settings.
+            registry.pages.forEach { page ->
+                compactStateHolder.removeState(page.id.name)
+                pageListStates[page.id]?.scrollToItem(0)
             }
         }
-        previousSelectedPageName = selectedPageName
+        wasOnInternalPage = !isOnDefaultSettingsPage
     }
 
     fun openPage(
