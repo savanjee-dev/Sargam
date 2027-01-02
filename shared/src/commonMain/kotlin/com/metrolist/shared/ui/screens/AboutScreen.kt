@@ -589,13 +589,13 @@ fun AboutScreen(
                             )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                             Text(
-                                text = "© 2027 SurSargam. All rights reserved.",
+                                text = "Proudly made in India 🇮🇳",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
                             Text(
-                                text = "Proudly made in India 🇮🇳",
+                                text = "© 2027 SurSargam. All rights reserved.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
