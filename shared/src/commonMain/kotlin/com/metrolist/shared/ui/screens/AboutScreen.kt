@@ -19,6 +19,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -259,6 +263,7 @@ fun AboutScreen(
     val aboutScrollState = rememberScrollState()
     var savedAboutScrollOffset by rememberSaveable { mutableIntStateOf(0) }
     var showCreatorProfile by rememberSaveable { mutableStateOf(false) }
+    var showFavouriteSongDialog by rememberSaveable { mutableStateOf(false) }
     var quoteIndex by rememberSaveable { mutableIntStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -461,6 +466,7 @@ fun AboutScreen(
                 CreatorCard(
                     colorScheme = colorScheme,
                     onClick = { showCreatorProfile = true },
+                    onLongPress = { showFavouriteSongDialog = true },
                 )
 
                 AboutSectionHeading(stringResource(Res.string.about_contributors_title))
@@ -499,6 +505,17 @@ fun AboutScreen(
 
     if (showCreatorProfile) {
         CreatorProfileDialog(onDismiss = { showCreatorProfile = false })
+    }
+    if (showFavouriteSongDialog) {
+        FavouriteSongDialog(
+            onDismiss = { showFavouriteSongDialog = false },
+            onPlay = {
+                showFavouriteSongDialog = false
+                runCatching {
+                    uriHandler.openUri("https://music.youtube.com/watch?v=-DfKOSeD2Zk")
+                }
+            },
+        )
     }
 }
 
@@ -605,9 +622,32 @@ private fun ContributorsCard(showHeading: Boolean = true) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        ContributorCard(stringResource(Res.string.about_contributor_akshat_jha), MaterialShapes.Cookie4Sided.toPolygonShape(), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-        ContributorCard(stringResource(Res.string.about_contributor_jayshiv_chaudhary), MaterialShapes.Cookie6Sided.toPolygonShape(), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
-        ContributorCard(stringResource(Res.string.about_contributor_akash), MaterialShapes.Cookie9Sided.toPolygonShape(), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            ContributorCard(
+                stringResource(Res.string.about_contributor_akshat_jha),
+                MaterialShapes.Cookie4Sided.toPolygonShape(),
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.onPrimaryContainer,
+                RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+            )
+            ContributorCard(
+                stringResource(Res.string.about_contributor_jayshiv_chaudhary),
+                MaterialShapes.Cookie6Sided.toPolygonShape(),
+                MaterialTheme.colorScheme.secondaryContainer,
+                MaterialTheme.colorScheme.onSecondaryContainer,
+                RoundedCornerShape(8.dp),
+            )
+            ContributorCard(
+                stringResource(Res.string.about_contributor_akash),
+                MaterialShapes.Cookie9Sided.toPolygonShape(),
+                MaterialTheme.colorScheme.tertiaryContainer,
+                MaterialTheme.colorScheme.onTertiaryContainer,
+                RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 26.dp, bottomEnd = 26.dp),
+            )
+        }
     }
 }
 
@@ -617,10 +657,11 @@ private fun ContributorCard(
     avatarShape: Shape,
     avatarColor: Color,
     avatarContentColor: Color,
+    tileShape: Shape,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = tileShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(
@@ -692,7 +733,9 @@ private fun DonateButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
 private fun CreatorCard(
     colorScheme: ColorScheme,
     onClick: () -> Unit,
+    onLongPress: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     val shapeTransition = rememberInfiniteTransition(label = "creatorAvatarShape")
     val avatarRotation by shapeTransition.animateFloat(
         initialValue = -5f,
@@ -705,7 +748,15 @@ private fun CreatorCard(
     )
     val avatarShape = MaterialShapes.Cookie9Sided.toPolygonShape()
     Card(
-        modifier = Modifier.fillMaxWidth().aboutGlowClickable(shape = RoundedCornerShape(26.dp), onClick = onClick),
+        modifier = Modifier.fillMaxWidth().pointerInput(onClick, onLongPress) {
+            detectTapGestures(
+                onTap = { onClick() },
+                onLongPress = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onLongPress()
+                },
+            )
+        },
         shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
     ) {
@@ -873,6 +924,76 @@ private fun CreatorProfileDialog(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FavouriteSongDialog(
+    onDismiss: () -> Unit,
+    onPlay: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(32.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Surface(
+                    shape = MaterialShapes.Cookie9Sided.toPolygonShape(),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.size(76.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            MetrolistIcons.Outlined.MusicNote,
+                            contentDescription = null,
+                            modifier = Modifier.size(38.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
+                Text(
+                    "😊 Do you want to play Savan Jee's favourite song?",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    "A little music recommendation from the creator.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Button(
+                    onClick = onPlay,
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Icon(
+                        MetrolistIcons.Outlined.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(23.dp),
+                    )
+                    Spacer(Modifier.size(9.dp))
+                    Text("Play favourite song", style = MaterialTheme.typography.titleSmall)
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(20.dp),
+                ) {
+                    Text("Not now")
                 }
             }
         }
