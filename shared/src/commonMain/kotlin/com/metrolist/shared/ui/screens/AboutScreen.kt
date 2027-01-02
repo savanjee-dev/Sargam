@@ -339,7 +339,7 @@ fun AboutScreen(
 
                 ProfileActionButton(
                     text = "Open GitHub Profile",
-                    icon = MetrolistIcons.Outlined.OpenInNew,
+                    icon = MetrolistIcons.AutoMirrored.Filled.OpenInNew,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
@@ -871,9 +871,9 @@ private fun SocialLinksRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        SocialLinkButton("Website", MetrolistIcons.Outlined.OpenInNew, Modifier.weight(1f), onWebsite)
+        SocialLinkButton("Website", MetrolistIcons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f), onWebsite)
         SocialLinkButton("Telegram", MetrolistIcons.Outlined.Info, Modifier.weight(1f), onTelegram)
-        SocialLinkButton("GitHub", MetrolistIcons.Outlined.OpenInNew, Modifier.weight(1f), onGitHub)
+        SocialLinkButton("GitHub", MetrolistIcons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f), onGitHub)
     }
 }
 
