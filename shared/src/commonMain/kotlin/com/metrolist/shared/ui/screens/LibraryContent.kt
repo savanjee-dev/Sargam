@@ -1112,7 +1112,6 @@ private fun AutoPlaylistItem(
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
                 artworkOverlay = downloadedWordmark,
-                artworkOverlay = downloadedWordmark,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
         }
@@ -1125,6 +1124,7 @@ private fun AutoPlaylistItem(
                 thumbnail = displayedThumbnail,
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                artworkOverlay = downloadedWordmark,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }
         }
