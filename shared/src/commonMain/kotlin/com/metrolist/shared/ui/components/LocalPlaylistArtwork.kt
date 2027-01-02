@@ -20,15 +20,19 @@ fun LocalPlaylistArtwork(
         modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
-        val artwork = thumbnails.firstOrNull()?.takeIf(String::isNotBlank) ?: fallbackUrl
-        if (artwork.isNullOrBlank()) {
-            PlaylistCoverImage(null, Modifier.fillMaxSize())
+        if (thumbnails.isEmpty()) {
+            SurSargamSeasonalLogo(Modifier.fillMaxSize(), fitDecorations = true)
         } else {
-            AsyncImage(
-                url = artwork,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
+            val artwork = thumbnails.firstOrNull()?.takeIf(String::isNotBlank) ?: fallbackUrl
+            if (artwork.isNullOrBlank()) {
+                SurSargamSeasonalLogo(Modifier.fillMaxSize(), fitDecorations = true)
+            } else {
+                AsyncImage(
+                    url = artwork,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
         }
     }
 }
