@@ -3,7 +3,6 @@ package com.metrolist.android.ui.menu
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SheetValue
@@ -139,12 +138,7 @@ fun SongMenu(
             onDislike = {
                 playerConnection.toggleDislike(song)
                 val isDisliked = SongLikeState.isDisliked(song.id)
-                Toast
-                    .makeText(
-                        context,
-                        if (isDisliked) dislikedText else removedDislikeText,
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                showSurSargamToast(context, if (isDisliked) dislikedText else removedDislikeText)
             },
             onStartRadio = onStartRadio?.takeUnless { song.isPodcast || song.isLocal || song.id.startsWith("local_") },
             onAddToPlaylist = {
@@ -167,7 +161,7 @@ fun SongMenu(
                 },
             onSuggestToHost = {
                 AndroidListenTogetherManager.suggestTrack(song)
-                Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()
+                showSurSargamToast(context, suggestedToHostText)
             },
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
@@ -178,12 +172,7 @@ fun SongMenu(
                 song.artists.firstOrNull { it.id != null }?.let { artist ->
                     {
                         BlockedContent.blockArtist(artist)
-                        Toast
-                            .makeText(
-                                context,
-                                blockedArtistText,
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                        showSurSargamToast(context, blockedArtistText)
                     }
                 },
             onHideFromLibrary = onHideFromLibrary,
@@ -221,7 +210,7 @@ fun SongMenu(
                     .orEmpty(),
             onSave = { title, artist ->
                 withContext(Dispatchers.IO) { editSongMetadata(database, song, title, artist) }
-                Toast.makeText(context, getString(Res.string.song_updated), Toast.LENGTH_SHORT).show()
+                showSurSargamToast(context, getString(Res.string.song_updated))
             },
             onSaved = {
                 showEditDialog = false
