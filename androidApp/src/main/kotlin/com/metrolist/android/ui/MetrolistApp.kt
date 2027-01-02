@@ -365,6 +365,7 @@ import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
 import com.metrolist.shared.ui.menu.LocalContextMenuAnchor
+import com.metrolist.android.ui.menu.showSurSargamToast
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.menu.settingsPage
 import com.metrolist.shared.ui.mobile.rememberSongsPlaylistAdder
@@ -437,6 +438,7 @@ private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 @Composable
 fun MetrolistApp(
     navigationSaveKey: String,
+    startAtHome: Boolean = false,
     incomingIntent: Intent? = null,
     incomingPlaybackSong: Deferred<SongItem>? = null,
     onExitApp: () -> Unit = {},
@@ -529,9 +531,11 @@ fun MetrolistApp(
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
-                    startRoute = initialStartRoute,
+                    startRoute = if (startAtHome) Screen.Home else initialStartRoute,
                     topLevelRoutes = topLevelRoutes,
-                    initialDestination = remember { defaultOpenTabScreen(Settings.shared.defaultOpenTab) },
+                    initialDestination = remember(startAtHome) {
+                        if (startAtHome) Screen.Home else defaultOpenTabScreen(Settings.shared.defaultOpenTab)
+                    },
                 )
             }
 
@@ -750,7 +754,7 @@ fun MetrolistApp(
         val hasMedia = currentSong != null
         LaunchedEffect(Unit) {
             PlaybackSnackbarEvents.messages.collect { message ->
-                snackbarHostState.showSnackbar(message)
+                showSurSargamToast(context, message)
             }
         }
 
