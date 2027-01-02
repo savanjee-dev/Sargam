@@ -438,7 +438,6 @@ private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 @Composable
 fun MetrolistApp(
     navigationSaveKey: String,
-    startAtHome: Boolean = false,
     incomingIntent: Intent? = null,
     incomingPlaybackSong: Deferred<SongItem>? = null,
     onExitApp: () -> Unit = {},
@@ -531,11 +530,9 @@ fun MetrolistApp(
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
-                    startRoute = if (startAtHome) Screen.Home else initialStartRoute,
+                    startRoute = initialStartRoute,
                     topLevelRoutes = topLevelRoutes,
-                    initialDestination = remember(startAtHome) {
-                        if (startAtHome) Screen.Home else defaultOpenTabScreen(Settings.shared.defaultOpenTab)
-                    },
+                    initialDestination = remember { defaultOpenTabScreen(Settings.shared.defaultOpenTab) },
                 )
             }
 
