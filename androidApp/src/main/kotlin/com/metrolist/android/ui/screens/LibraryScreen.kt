@@ -120,6 +120,7 @@ import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
@@ -128,11 +129,14 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.LibraryFilterType
+import com.metrolist.shared.model.PlaylistSongSort
+import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.initialLibraryFilter
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
@@ -169,6 +173,8 @@ import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -248,6 +254,50 @@ fun LibraryScreen(
     val activeLibraryGridState = rememberLibrarySearchScrollState(searchQuery, libraryGridState)
     val currentLibraryGridState by rememberUpdatedState(activeLibraryGridState)
     val uiState by viewModel.shared.uiState.collectAsStateWithLifecycle()
+    val playlistSongSort = Settings.shared.playlistSongSort
+    val playlistSongSortDirection = Settings.shared.playlistSongSortDirection
+    val playlistPlaybackValues = SongMetadataState.playbackValues(playlistSongSort)
+    val localPlaylistArtwork by remember(
+        database,
+        uiState.items,
+        playlistSongSort,
+        playlistSongSortDirection,
+        playlistPlaybackValues,
+    ) {
+        val localPlaylists =
+            uiState.items.filterIsInstance<PlaylistItem>()
+                .filter { it.isLocal && it.customThumbnail.isNullOrBlank() }
+        if (localPlaylists.isEmpty()) {
+            flowOf(emptyMap())
+        } else {
+            combine(
+                localPlaylists.map { playlist ->
+                    database.dao().playlistSongs(playlist.id).map { storedSongs ->
+                        val firstArtwork =
+                            storedSongs
+                                .map { it.toSongItem() }
+                                .sortedForPlaylist(
+                                    playlistSongSort,
+                                    playlistSongSortDirection,
+                                    playbackValues = playlistPlaybackValues.orEmpty(),
+                                )
+                                .firstNotNullOfOrNull { it.thumbnail?.takeIf(String::isNotBlank) }
+                        playlist.id to firstArtwork
+                    }
+                },
+            ) { entries -> entries.toMap() }
+        }
+    }.collectAsStateWithLifecycle(emptyMap())
+    val libraryItems =
+        remember(uiState.items, localPlaylistArtwork) {
+            uiState.items.map { item ->
+                if (item is PlaylistItem && item.isLocal && item.customThumbnail.isNullOrBlank()) {
+                    item.copy(artworkThumbnails = listOfNotNull(localPlaylistArtwork[item.id]))
+                } else {
+                    item
+                }
+            }
+        }
     val contentMatchedSongs by viewModel.shared.contentMatchedSongs.collectAsStateWithLifecycle()
     val contentSearchHasMore by viewModel.shared.contentSearchHasMore.collectAsStateWithLifecycle()
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
@@ -556,7 +606,7 @@ fun LibraryScreen(
                 LibraryContent(
                     presentation = viewModel.shared.presentation,
                     text = libraryContentText(),
-                    items = uiState.items,
+                    items = libraryItems,
                     albumItems = uiState.albums,
                     downloadedItems = uiState.downloadedSongs,
                     downloadedCollectionItems = downloadedCollectionItems,
