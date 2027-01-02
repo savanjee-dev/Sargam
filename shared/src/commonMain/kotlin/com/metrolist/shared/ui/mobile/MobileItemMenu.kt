@@ -33,6 +33,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.PlayerSession
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
@@ -190,8 +191,14 @@ internal fun MobileItemMenu(
                         onAltShare = {
                             onCopyText(ShareUrls.song(song.id))
                         },
-                        onPlayNext = { playbackController.playNext(listOf(song.fromPlaylist(queuePlaylistId))) },
-                        onAddToQueue = { playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylistId))) },
+                        onPlayNext = {
+                            playbackController.playNext(listOf(song.fromPlaylist(queuePlaylistId)))
+                            PlaybackSnackbarEvents.emit("Added to play next")
+                        },
+                        onAddToQueue = {
+                            playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylistId)))
+                            PlaybackSnackbarEvents.emit("Added to queue")
+                        },
                         onTogglePin = pin.toggle,
                         pinMoves = pin.moves,
                         onAddToPlaylist = {
