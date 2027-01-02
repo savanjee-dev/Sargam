@@ -939,13 +939,13 @@ fun MobileApp(
                     snackbarHost = {
                         Column(Modifier.fillMaxWidth()) {
                             PlaylistImportProgressCard()
-                            if (!playerSheetCoversSnackbars) {
-                                PlaylistSnackbarHost(
-                                    hostState = snackbarHostState,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                                ) { snackbarData ->
-                                    DynamicNotificationPill(snackbarData)
-                                }
+                            // Keep the shared host mounted while the player sheet is expanded too.
+                            // Hiding it here discarded confirmations emitted by menu actions.
+                            PlaylistSnackbarHost(
+                                hostState = snackbarHostState,
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                            ) { snackbarData ->
+                                DynamicNotificationPill(snackbarData)
                             }
                         }
                     },
