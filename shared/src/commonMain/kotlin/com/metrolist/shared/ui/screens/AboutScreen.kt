@@ -429,7 +429,7 @@ fun AboutScreen(
 
                 ProfileActionButton(
                     text = "Sponsor Developer",
-                    icon = null,
+                    icon = MetrolistIconsBrand.BuyMeACoffee,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = {
