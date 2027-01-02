@@ -203,6 +203,36 @@ private fun AppHeaderCard(
     }
 }
 
+private fun Modifier.logoStripes(
+    logo: Painter,
+    tint: Color,
+): Modifier = drawWithCache {
+    val iconSize = 20.dp.toPx()
+    val columnSpacing = 36.dp.toPx()
+    val rowSpacing = 56.dp.toPx()
+    val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
+    val reach = size.width + size.height
+    onDrawBehind {
+        clipRect {
+            rotate(-45f) {
+                var row = 0
+                var y = center.y - reach
+                while (y < center.y + reach) {
+                    var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
+                    while (x < center.x + reach) {
+                        translate(x, y) {
+                            with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) }
+                        }
+                        x += columnSpacing
+                    }
+                    y += rowSpacing
+                    row++
+                }
+            }
+        }
+    }
+}
+
 @Suppress("UNUSED_PARAMETER")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -830,36 +860,6 @@ private fun CreatorProfileDialog(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                }
-            }
-        }
-    }
-}
-
-private fun Modifier.logoStripes(
-    logo: Painter,
-    tint: Color,
-): Modifier = drawWithCache {
-    val iconSize = 20.dp.toPx()
-    val columnSpacing = 36.dp.toPx()
-    val rowSpacing = 56.dp.toPx()
-    val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
-    val reach = size.width + size.height
-    onDrawBehind {
-        clipRect {
-            rotate(-45f) {
-                var row = 0
-                var y = center.y - reach
-                while (y < center.y + reach) {
-                    var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
-                    while (x < center.x + reach) {
-                        translate(x, y) {
-                            with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) }
-                        }
-                        x += columnSpacing
-                    }
-                    y += rowSpacing
-                    row++
                 }
             }
         }
