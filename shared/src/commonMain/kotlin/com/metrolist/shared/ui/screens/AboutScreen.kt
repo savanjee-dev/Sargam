@@ -337,16 +337,6 @@ fun AboutScreen(
                     onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
                 )
 
-                AboutSectionHeading("Creator")
-
-                CreatorCard(
-                    colorScheme = colorScheme,
-                    onClick = { showCreatorProfile = true },
-                )
-
-                AboutSectionHeading(stringResource(Res.string.about_contributors_title))
-                ContributorsCard(showHeading = false)
-
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -361,6 +351,16 @@ fun AboutScreen(
                         textAlign = TextAlign.Start,
                     )
                 }
+
+                AboutSectionHeading("Creator")
+
+                CreatorCard(
+                    colorScheme = colorScheme,
+                    onClick = { showCreatorProfile = true },
+                )
+
+                AboutSectionHeading(stringResource(Res.string.about_contributors_title))
+                ContributorsCard(showHeading = false)
 
                 LicenseTile(onClick = { showLicenses = true })
 
