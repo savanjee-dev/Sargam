@@ -430,8 +430,8 @@ fun AboutScreen(
                 ProfileActionButton(
                     text = "Sponsor Developer",
                     icon = MetrolistIconsBrand.BuyMeACoffee,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = {
                         runCatching {
                             uriHandler.openUri("upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam")
