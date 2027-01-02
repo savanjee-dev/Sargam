@@ -1,0 +1,36 @@
+name: Build SurSargam Test-27 APK and Source
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/sursargam-1.0.18-test-27
+
+concurrency:
+  group: android-test-27-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android Test-27
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: write
+    with:
+      run-verification: true
+      skip-ktlint: true
+      variant: foss
+      upload-artifact: true
+      artifact-name: SurSargam-Test-27
+      publish-release: false
+      require-signing: true
+      app-version: 1.0.18-test-27
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+# Test-27 carries forward the installed Test-24 source state and runs signed APK plus source ZIP verification. Stable publishing is disabled. Playlist feedback and playback confirmations use the shared SurSargam toast host. AboutScreen scope fix a5fd287 verification trigger. LibraryContent offset import fix d2341ae verification trigger. About page expressive refresh cafa4d9. Vertical contributor tiles and creator long-press dialog a861372. Internal player callback wired to resolver and PlayerConnection 398c85d.
