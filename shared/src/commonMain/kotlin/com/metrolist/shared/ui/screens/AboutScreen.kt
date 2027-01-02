@@ -481,9 +481,9 @@ private fun ContributorsCard() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        ContributorCard("01", stringResource(Res.string.about_contributor_akshat_jha))
-        ContributorCard("02", stringResource(Res.string.about_contributor_jayshiv_chaudhary))
-        ContributorCard("03", stringResource(Res.string.about_contributor_akash))
+        ContributorCard(stringResource(Res.string.about_contributor_akshat_jha), MaterialShapes.Cookie4Sided.toPolygonShape(), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+        ContributorCard(stringResource(Res.string.about_contributor_jayshiv_chaudhary), MaterialShapes.Cookie6Sided.toPolygonShape(), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+        ContributorCard(stringResource(Res.string.about_contributor_akash), MaterialShapes.Cookie9Sided.toPolygonShape(), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
@@ -510,7 +510,12 @@ private fun ContributorsCard() {
 }
 
 @Composable
-private fun ContributorCard(number: String, name: String) {
+private fun ContributorCard(
+    name: String,
+    avatarShape: Shape,
+    avatarColor: Color,
+    avatarContentColor: Color,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -522,16 +527,16 @@ private fun ContributorCard(number: String, name: String) {
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.size(42.dp),
+                shape = avatarShape,
+                color = avatarColor,
+                modifier = Modifier.size(52.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        number,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        name.trim().take(1).uppercase(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = avatarContentColor,
                     )
                 }
             }
