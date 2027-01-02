@@ -231,7 +231,6 @@ fun PlaylistContent(
     val canEdit = playlist?.canEdit == true
     val onAddSong = onAddSong.takeIf { canEdit }
     val onEdit = onEdit.takeIf { canEdit }
-    val headerPlaylist = remember(playlist, artworkSongs) { playlist?.withLocalArtwork(artworkSongs) }
     val reportedSongCount = playlist?.songCount?.takeIf { it.isNotBlank() }
     val totalSongLabel =
         reportedSongCount?.toIntOrNull()?.let { text.songCount(it) }
@@ -518,7 +517,7 @@ fun PlaylistContent(
                                             isMixed = isMixed,
                                             onMixedChange = onMixedChange,
                                             modifier = Modifier.onSecondaryClick(onMoreOptions),
-                                            playlist = headerPlaylist,
+                                            playlist = playlist?.withLocalArtwork(displayedSongs),
                                             onEdit = onEdit,
                                             cover = cover,
                                             previewThumbnail = previewThumbnail,
@@ -721,7 +720,7 @@ fun PlaylistContent(
                                             isMixed = isMixed,
                                             onMixedChange = onMixedChange,
                                             modifier = Modifier.onSecondaryClick(onMoreOptions),
-                                            playlist = headerPlaylist,
+                                            playlist = playlist?.withLocalArtwork(displayedSongs),
                                             titleModifier =
                                                 Modifier.onGloballyPositioned {
                                                     titleBottom =
