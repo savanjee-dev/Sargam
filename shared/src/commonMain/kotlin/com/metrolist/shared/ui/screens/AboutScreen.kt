@@ -1154,7 +1154,9 @@ private fun SocialLinkButton(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(26.dp))
+            icon?.let { socialIcon ->
+                Icon(socialIcon, contentDescription = null, modifier = Modifier.size(26.dp))
+            }
             Spacer(Modifier.height(6.dp))
             Text(
                 text = label,
