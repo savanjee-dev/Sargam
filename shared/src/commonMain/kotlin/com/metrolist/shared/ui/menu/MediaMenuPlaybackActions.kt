@@ -5,6 +5,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.ui.playback.PlaybackController
 import kotlinx.coroutines.CancellationException
@@ -17,16 +18,41 @@ class MediaMenuPlaybackActions(
 ) {
     private fun playableSongs(songs: List<SongItem>) = songs.filterNot { it.isUnavailable }.fromPlaylist((item as? PlaylistItem)?.id)
 
-    fun play() = withSongs { songs -> play(playableSongs(songs), shuffle = false) }
+    fun play() = withSongs { songs ->
+        playableSongs(songs).takeIf { it.isNotEmpty() }?.let {
+            play(it, shuffle = false)
+            PlaybackSnackbarEvents.emit("Now playing")
+        }
+    }
 
-    fun shuffle() = withSongs { songs -> play(playableSongs(songs), shuffle = true) }
+    fun shuffle() = withSongs { songs ->
+        playableSongs(songs).takeIf { it.isNotEmpty() }?.let {
+            play(it, shuffle = true)
+            PlaybackSnackbarEvents.emit("Shuffled queue")
+        }
+    }
 
     // Podcast episodes load newest first.
-    fun playOldestFirst() = withSongs { songs -> play(playableSongs(songs).asReversed(), shuffle = false) }
+    fun playOldestFirst() = withSongs { songs ->
+        playableSongs(songs).asReversed().takeIf { it.isNotEmpty() }?.let {
+            play(it, shuffle = false)
+            PlaybackSnackbarEvents.emit("Playing oldest episodes first")
+        }
+    }
 
-    fun playNext() = withSongs { songs -> playableSongs(songs).takeIf { it.isNotEmpty() }?.let(playback::playNext) }
+    fun playNext() = withSongs { songs ->
+        playableSongs(songs).takeIf { it.isNotEmpty() }?.let {
+            playback.playNext(it)
+            PlaybackSnackbarEvents.emit("Added to play next")
+        }
+    }
 
-    fun addToQueue() = withSongs { songs -> playableSongs(songs).takeIf { it.isNotEmpty() }?.let(playback::addToQueue) }
+    fun addToQueue() = withSongs { songs ->
+        playableSongs(songs).takeIf { it.isNotEmpty() }?.let {
+            playback.addToQueue(it)
+            PlaybackSnackbarEvents.emit("Added to queue")
+        }
+    }
 
     private fun play(
         songs: List<SongItem>,
