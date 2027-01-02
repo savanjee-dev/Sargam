@@ -27,8 +27,8 @@ class MediaMenuPlaybackActions(
 
     fun shuffle() = withSongs { songs ->
         playableSongs(songs).takeIf { it.isNotEmpty() }?.let {
+            // Shuffle starts playback and should not show a toast.
             play(it, shuffle = true)
-            PlaybackSnackbarEvents.emit("Shuffled queue")
         }
     }
 
