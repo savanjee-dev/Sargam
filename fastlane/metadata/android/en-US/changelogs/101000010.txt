@@ -1,0 +1,7 @@
+SurSargam 1.0.10 includes the approved Test-12 changes and final About-page refinements.
+
+Donate button: placed below the Lead Developer tile with a clear label and compact outlined design.
+
+Contributor cards: refined spacing and consistent presentation; the “With gratitude” acknowledgement remains.
+
+Playback, settings, updater, package identity and existing functionality are preserved.

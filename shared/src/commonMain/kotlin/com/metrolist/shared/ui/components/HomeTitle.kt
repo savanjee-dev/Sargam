@@ -1,0 +1,306 @@
+package com.metrolist.shared.ui.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.app_name
+import com.metrolist.shared.generated.resources.sursargam_cassette_logo
+import com.metrolist.shared.ui.theme.rememberReducedMotion
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+private enum class HolidaySeason {
+    CHRISTMAS,
+    NEW_YEAR,
+}
+
+// Keep the selected seasonal artwork active across calendar changes.
+// Update this single value only when a new seasonal treatment is intentionally introduced.
+private val ACTIVE_HOLIDAY_SEASON = HolidaySeason.NEW_YEAR
+
+@Composable
+private fun rememberHolidaySeason(): HolidaySeason = remember { ACTIVE_HOLIDAY_SEASON }
+
+/**
+ * The logo followed by the app name. The logo wears a hat in December and gets fireworks around New Year.
+ * Without [showName] the logo stands alone and is announced as the app name.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun HomeTitle(
+    modifier: Modifier = Modifier,
+    showName: Boolean = true,
+) {
+    val season = rememberHolidaySeason()
+    val appName = stringResource(Res.string.app_name)
+    val style = MaterialTheme.typography.titleLargeEmphasized
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        SeasonalLogo(
+            season,
+            Modifier
+                // The snow and fireworks reach past the logo.
+                .padding(end = if (season == null) 0.dp else 8.dp)
+                // The artwork has empty margins, so this lines the glyph up with the content below.
+                .offset(x = (-4).dp)
+                .size(32.dp)
+                .then(if (showName) Modifier else Modifier.semantics { contentDescription = appName }),
+        )
+        if (showName) {
+            Text(
+                text = appName,
+                modifier = Modifier.weight(1f, fill = false),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                // The floating bar leaves little room beside its buttons on narrow phones.
+                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
+                style = style,
+            )
+        }
+    }
+}
+
+/** Reusable seasonal SAVAN cassette mark without the Home title text. */
+@Composable
+fun SurSargamSeasonalLogo(
+    modifier: Modifier = Modifier,
+    fitDecorations: Boolean = false,
+) {
+    SeasonalLogo(rememberHolidaySeason(), modifier, fitDecorations)
+}
+
+@Composable
+private fun SeasonalLogo(
+    season: HolidaySeason?,
+    modifier: Modifier,
+    fitDecorations: Boolean = false,
+) {
+    val logo = painterResource(Res.drawable.sursargam_cassette_logo)
+    val colorScheme = MaterialTheme.colorScheme
+    val tint = colorScheme.primary
+    val onDark = LocalContentColor.current.luminance() > 0.5f
+    val snow = if (onDark) LightIce else DarkIce
+    val sparks = listOf(colorScheme.primary, colorScheme.tertiary, if (onDark) LightGold else DarkGold)
+    val reducedMotion = rememberReducedMotion()
+    // The effect plays once per visit and then rests, so an idle Home page draws no frames for it.
+    val progress = remember(season) { Animatable(0f) }
+    LaunchedEffect(season, reducedMotion) {
+        if (season == null || reducedMotion) {
+            progress.snapTo(1f)
+        } else {
+            progress.animateTo(1f, tween(EFFECT_MILLIS, easing = LinearEasing))
+        }
+    }
+    val hat = remember { hatPath() }
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val markSize = minOf(maxWidth, maxHeight)
+        Canvas(Modifier.matchParentSize()) {
+            when (season) {
+                HolidaySeason.CHRISTMAS -> drawSnow(progress.value, snow)
+                HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks, fitDecorations)
+                null -> Unit
+            }
+            with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
+            if (season == HolidaySeason.CHRISTMAS) drawHat(hat)
+        }
+        Text(
+            text = "SAVAN",
+            modifier = Modifier.offset(y = -(markSize * 0.055f)),
+            color = tint,
+            fontSize = maxOf(2.6f, markSize.value * 0.081f).sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = maxOf(0.32f, markSize.value * 0.01f).sp,
+            maxLines = 1,
+        )
+    }
+}
+
+private const val EFFECT_MILLIS = 6_000
+
+private val LightIce = Color(0xFFCFE8FF)
+private val DarkIce = Color(0xFF4A8FC7)
+private val LightGold = Color(0xFFFFD166)
+private val DarkGold = Color(0xFFB27A00)
+private val HatRed = Color(0xFFD32F2F)
+private val HatTrim = Color(0xFFFAF7F2)
+private val HatOutline = Color(0xFF7F1D1D)
+
+/** The logo artwork's viewport, which the hat is drawn in. */
+private const val LOGO_UNITS = 1000f
+
+private fun hatPath() =
+    Path().apply {
+        moveTo(420f, 170f)
+        cubicTo(430f, 0f, 520f, -130f, 650f, -120f)
+        cubicTo(740f, -110f, 800f, -40f, 815f, 50f)
+        cubicTo(770f, 0f, 730f, -5f, 690f, 10f)
+        cubicTo(715f, 60f, 725f, 110f, 725f, 170f)
+        close()
+    }
+
+private fun DrawScope.drawHat(hat: Path) {
+    withTransform({
+        scale(size.width / LOGO_UNITS, size.height / LOGO_UNITS, Offset.Zero)
+        rotate(-8f, Offset(560f, 170f))
+    }) {
+        val outline = Stroke(width = 28f)
+        val brimTopLeft = Offset(385f, 125f)
+        val brimSize = Size(375f, 100f)
+        val brimCorner = CornerRadius(50f)
+        val pompom = Offset(815f, 65f)
+        drawPath(hat, HatRed)
+        drawPath(hat, HatOutline, style = outline)
+        drawRoundRect(HatOutline, brimTopLeft, brimSize, brimCorner, style = outline)
+        drawRoundRect(HatTrim, brimTopLeft, brimSize, brimCorner)
+        drawCircle(HatOutline, 55f, pompom, style = outline)
+        drawCircle(HatTrim, 55f, pompom)
+    }
+}
+
+/** Where a flake rests, as a fraction of the logo from its top left, and how it falls. */
+private class Snowflake(
+    val x: Float,
+    val y: Float,
+    val radius: Float,
+    val falls: Int,
+)
+
+private val Snowflakes =
+    listOf(
+        Snowflake(0.06f, 0.16f, 2.6f, 2),
+        Snowflake(-0.06f, 0.78f, 1.8f, 2),
+        Snowflake(1.02f, 0.10f, 1.8f, 3),
+        Snowflake(1.16f, 0.50f, 2.6f, 2),
+        Snowflake(0.88f, 0.86f, 2.1f, 2),
+    )
+
+private fun DrawScope.drawSnow(
+    progress: Float,
+    color: Color,
+) {
+    // Flakes fall through the bar's height and wrap, a whole number of times so they end where they rest.
+    val top = -0.35f
+    val height = 1.6f
+    Snowflakes.forEach { flake ->
+        val y = top + (flake.y - top + progress * flake.falls * height).mod(height)
+        val edge = minOf(y - top, top + height - y) / 0.2f
+        val sway = 0.05f * sin(progress * flake.falls * 2f * PI.toFloat())
+        val center = Offset((flake.x + sway) * size.width, y * size.height)
+        // Three crossed strokes make the six arms.
+        repeat(3) { arm ->
+            val angle = PI.toFloat() * (arm / 3f + 0.5f)
+            val reach = Offset(cos(angle), sin(angle)) * flake.radius.dp.toPx()
+            drawLine(
+                color = color,
+                start = center - reach,
+                end = center + reach,
+                strokeWidth = 0.9.dp.toPx(),
+                cap = StrokeCap.Round,
+                alpha = edge.coerceIn(0f, 1f),
+            )
+        }
+    }
+}
+
+/** A firework around the logo. [center] and [radius] are fractions of the logo; bursts run from [start] to [end]. */
+private class Firework(
+    val center: Offset,
+    val radius: Float,
+    val rays: Int,
+    val color: Int,
+    val start: Float,
+    val end: Float,
+    val rests: Boolean = false,
+)
+
+private val FittedFireworks =
+    listOf(
+        Firework(Offset(0.13f, 0.18f), 0.13f, 9, 2, 0f, 0.28f),
+        Firework(Offset(0.87f, 0.20f), 0.12f, 8, 1, 0.14f, 0.42f),
+        Firework(Offset(0.86f, 0.80f), 0.12f, 8, 0, 0.30f, 0.58f),
+        Firework(Offset(0.16f, 0.78f), 0.12f, 9, 2, 0.46f, 0.74f),
+        Firework(Offset(0.80f, 0.16f), 0.12f, 9, 2, 0.62f, 0.90f, rests = true),
+        Firework(Offset(0.18f, 0.82f), 0.11f, 8, 1, 0.70f, 0.96f, rests = true),
+        Firework(Offset(0.82f, 0.78f), 0.10f, 7, 0, 0.76f, 1f, rests = true),
+    )
+
+private val Fireworks =
+    listOf(
+        Firework(Offset(1.02f, 0.14f), 0.34f, 9, 2, 0f, 0.28f),
+        Firework(Offset(0.02f, 0.24f), 0.30f, 8, 1, 0.14f, 0.42f),
+        Firework(Offset(1.08f, 0.72f), 0.28f, 8, 0, 0.30f, 0.58f),
+        Firework(Offset(0.20f, 0.12f), 0.32f, 9, 2, 0.46f, 0.74f),
+        Firework(Offset(0.98f, 0.10f), 0.34f, 9, 2, 0.62f, 0.90f, rests = true),
+        Firework(Offset(0.02f, 0.28f), 0.26f, 8, 1, 0.70f, 0.96f, rests = true),
+        Firework(Offset(1.10f, 0.70f), 0.22f, 7, 0, 0.76f, 1f, rests = true),
+    )
+
+/** How far a resting burst has opened: far enough to read as a firework, before it fades. */
+private const val RESTING_BURST = 0.55f
+
+private fun DrawScope.drawFireworks(
+    progress: Float,
+    colors: List<Color>,
+    fitToBounds: Boolean = false,
+) {
+    (if (fitToBounds) FittedFireworks else Fireworks).forEach { firework ->
+        val elapsed = ((progress - firework.start) / (firework.end - firework.start)).coerceIn(0f, 1f)
+        val burst = if (firework.rests) elapsed * RESTING_BURST else elapsed
+        if (burst <= 0f || burst >= 1f) return@forEach
+        val radius = firework.radius * size.width
+        val center = Offset(firework.center.x * size.width, firework.center.y * size.height)
+        // Sparks shoot out fast and slow down, and their tails catch up as they fade.
+        val head = 1f - (1f - burst) * (1f - burst)
+        val tail = burst * burst
+        val alpha = ((1f - burst) / 0.4f).coerceAtMost(1f)
+        repeat(firework.rays) { ray ->
+            val angle = 2f * PI.toFloat() * ray / firework.rays - PI.toFloat() / 2f
+            val direction = Offset(cos(angle), sin(angle)) * radius
+            drawLine(
+                color = colors[firework.color],
+                start = center + direction * tail.coerceAtLeast(0.25f * head),
+                end = center + direction * head,
+                strokeWidth = 1.5.dp.toPx(),
+                cap = StrokeCap.Round,
+                alpha = alpha,
+            )
+        }
+    }
+}

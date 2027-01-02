@@ -1,0 +1,41 @@
+name: SurSargam Stable Release
+
+on:
+  push:
+    branches:
+      - release/sursargam-1.0.17-update-safety
+    paths:
+      - .github/release-trigger/sursargam-1.0.17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/release/sursargam-1.0.17-update-safety'
+    name: Build and publish SurSargam Stable
+    uses: ./.github/workflows/reusable-android-build.yml
+    with:
+      run-verification: true
+      assemble: true
+      variant: release
+      upload-artifact: true
+      artifact-name: SurSargam-Stable-1.0.17
+      publish-release: true
+      build-number: '299'
+      require-signing: true
+      cache-read-only: false
+    secrets:
+      # Keep compatibility with the repository's established signing secret names.
+      # KEYSTORE_PATH may be supplied directly; KEYSTORE is the legacy Base64 keystore.
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

@@ -1,0 +1,34 @@
+name: Build SurSargam Test-13 APK and Source
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/sursargam-1.0.18-test-13
+
+concurrency:
+  group: android-test-13-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android Test-13
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: write
+    with:
+      run-verification: true
+      skip-ktlint: true
+      variant: foss
+      upload-artifact: true
+      artifact-name: SurSargam-Test-13
+      publish-release: false
+      require-signing: true
+      app-version: 1.0.18-test-13
+      cache-read-only: false
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.SIGNING_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'sargam-release' }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
