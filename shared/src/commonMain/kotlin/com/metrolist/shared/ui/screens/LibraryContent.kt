@@ -70,11 +70,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.shared.constants.AlbumFilter
@@ -1080,6 +1082,26 @@ private fun AutoPlaylistItem(
     // The Downloaded tile must always mirror the live, sort-aware folder artwork.
     // A saved custom collection cover must not mask the current first downloaded song.
     val displayedThumbnail = dynamicDownloadedCover ?: customCover
+    val showSavanWordmark = playlist.type == "downloaded" && displayedThumbnail == null
+    val downloadedWordmark: (@Composable BoxScope.() -> Unit)? =
+        if (showSavanWordmark) {
+            {
+                BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val markSize = minOf(maxWidth, maxHeight)
+                    Text(
+                        text = "SAVAN",
+                        modifier = Modifier.offset(y = -(markSize * 0.055f)),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = (markSize.value * 0.18f).sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (markSize.value * 0.006f).sp,
+                        maxLines = 1,
+                    )
+                }
+            }
+        } else {
+            null
+        }
     if (isGridView) {
         Box(Modifier.fillMaxWidth()) {
             GridCard(
@@ -1089,6 +1111,8 @@ private fun AutoPlaylistItem(
                 thumbnail = displayedThumbnail,
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                artworkOverlay = downloadedWordmark,
+                artworkOverlay = downloadedWordmark,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
         }
