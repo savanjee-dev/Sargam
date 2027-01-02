@@ -33,4 +33,4 @@ jobs:
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-# Test-25 carries forward the verified Test-24 source state. Stable publishing is disabled.
+# Test-25 carries forward the installed Test-24 source state and runs signed APK plus source ZIP verification. Stable publishing is disabled.
