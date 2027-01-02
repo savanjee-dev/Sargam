@@ -33,4 +33,4 @@ jobs:
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.SIGNING_PASSWORD }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-# Test-25 carries forward the installed Test-24 source state and runs signed APK plus source ZIP verification. Stable publishing is disabled. AboutScreen scope fix a5fd287 verification trigger. LibraryContent offset import fix d2341ae verification trigger.
+# Test-25 carries forward the installed Test-24 source state and runs signed APK plus source ZIP verification. Stable publishing is disabled. AboutScreen scope fix a5fd287 verification trigger. LibraryContent offset import fix d2341ae verification trigger. About page expressive refresh cafa4d9.
