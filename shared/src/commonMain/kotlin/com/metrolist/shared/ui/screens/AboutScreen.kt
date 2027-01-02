@@ -429,7 +429,7 @@ fun AboutScreen(
 
                 ProfileActionButton(
                     text = "Sponsor Developer",
-                    icon = MetrolistIcons.Outlined.HandCoins,
+                    icon = null,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = {
@@ -441,7 +441,7 @@ fun AboutScreen(
 
                 ProfileActionButton(
                     text = "Open GitHub Profile",
-                    icon = MetrolistIcons.AutoMirrored.Filled.OpenInNew,
+                    icon = MetrolistIconsBrand.Github,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
@@ -1036,7 +1036,7 @@ private fun SocialLinksRow(
 @Composable
 private fun SocialLinkButton(
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
     shape: Shape,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -1076,8 +1076,10 @@ private fun ProfileActionButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(21.dp))
-            Spacer(Modifier.size(8.dp))
+            icon?.let {
+                Icon(it, contentDescription = null, modifier = Modifier.size(21.dp))
+                Spacer(Modifier.size(8.dp))
+            }
             Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
     }
