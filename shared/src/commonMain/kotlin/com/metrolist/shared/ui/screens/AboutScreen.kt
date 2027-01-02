@@ -893,7 +893,7 @@ private fun CreatorCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(62.dp)
-                        .clip(avatarShape),
+                        .clip(CircleShape),
                 )
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1224,8 +1224,8 @@ private fun LicenseTile(onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth()
             .aboutGlowClickable(RoundedCornerShape(26.dp), onClick),
         shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.32f),
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
@@ -1236,7 +1236,7 @@ private fun LicenseTile(onClick: () -> Unit) {
                 MetrolistIcons.Outlined.Description,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.tertiary,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
