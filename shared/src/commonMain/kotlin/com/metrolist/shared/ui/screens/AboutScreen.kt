@@ -310,6 +310,12 @@ fun AboutScreen(
                     onLogoClick = ::handleLogoClick,
                 )
 
+                SocialLinksRow(
+                    onWebsite = { runCatching { uriHandler.openUri("https://savanjee-dev.github.io/sursargam-website/") } },
+                    onTelegram = { runCatching { uriHandler.openUri("https://t.me/SurSargam_by_Savanjee") } },
+                    onGitHub = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev/Sargam") } },
+                )
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -330,67 +336,29 @@ fun AboutScreen(
                     onClick = { showCreatorProfile = true },
                 )
 
-                DonateButton(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ProfileActionButton(
+                    text = "Open GitHub Profile",
+                    icon = MetrolistIcons.Outlined.OpenInNew,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    onClick = { runCatching { uriHandler.openUri("https://github.com/savanjee-dev") } },
+                )
+
+                ProfileActionButton(
+                    text = "Sponsor Developer",
+                    icon = MetrolistIcons.Outlined.HandCoins,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = {
                         runCatching {
-                            uriHandler.openUri(
-                                "upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam",
-                            )
+                            uriHandler.openUri("upi://pay?pa=savansingh@kotakbank&pn=Savan%20Jee&cu=INR&tn=Support%20SurSargam")
                         }
                     },
                 )
 
                 ContributorsCard()
 
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Connect", style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                    AboutInfoRow("Website", "The official SurSargam website") {
-                        runCatching { uriHandler.openUri("https://savanjee-dev.github.io/sursargam-website/") }
-                    }
-                    AboutInfoRow("Telegram", "Join the SurSargam community") {
-                        runCatching { uriHandler.openUri("https://t.me/SurSargam_by_Savanjee") }
-                    }
-                }
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aboutGlowClickable(shape = MaterialTheme.shapes.large) { showLicenses = true },
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            MetrolistIcons.Outlined.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                stringResource(Res.string.about_licenses_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                stringResource(Res.string.about_licenses_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Icon(
-                            MetrolistIcons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                LicenseTile(onClick = { showLicenses = true })
 
                 Crossfade(
                     targetState = quotes[quoteIndex],
@@ -883,6 +851,109 @@ private fun Modifier.logoStripes(
                     row++
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SocialLinksRow(
+    onWebsite: () -> Unit,
+    onTelegram: () -> Unit,
+    onGitHub: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        SocialLinkButton("Website", MetrolistIcons.Outlined.OpenInNew, Modifier.weight(1f), onWebsite)
+        SocialLinkButton("Telegram", MetrolistIcons.Outlined.Send, Modifier.weight(1f), onTelegram)
+        SocialLinkButton("GitHub", MetrolistIcons.Outlined.Code, Modifier.weight(1f), onGitHub)
+    }
+}
+
+@Composable
+private fun SocialLinkButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Surface(
+        modifier = modifier.height(62.dp).aboutGlowClickable(RoundedCornerShape(18.dp), onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(21.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun ProfileActionButton(
+    text: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    containerColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(68.dp)
+            .aboutGlowClickable(CircleShape, onClick),
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(25.dp))
+            Spacer(Modifier.size(12.dp))
+            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun LicenseTile(onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth()
+            .aboutGlowClickable(MaterialTheme.shapes.large, onClick),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(
+                MetrolistIcons.Outlined.Info,
+                contentDescription = null,
+                modifier = Modifier.size(25.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    stringResource(Res.string.about_licenses_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    stringResource(Res.string.about_licenses_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
